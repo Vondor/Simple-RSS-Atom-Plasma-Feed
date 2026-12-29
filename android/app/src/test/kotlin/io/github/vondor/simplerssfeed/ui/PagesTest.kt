@@ -3,7 +3,6 @@
 
 package io.github.vondor.simplerssfeed.ui
 
-import androidx.compose.runtime.saveable.SaverScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,8 +43,7 @@ class PagesTest {
     fun comesBackAfterAndroidEndedTheApp() {
         val pages = Pages(list)
         pages.open(settings)
-        val saved = with(Pages.Saver) { SaverScope { true }.save(pages) }!!
-        val restored = Pages.Saver.restore(saved)!!
+        val restored = Pages.restore(pages.toSave())
         assertEquals(pages.current, restored.current)
         restored.back()
         assertEquals(list, restored.current.page)

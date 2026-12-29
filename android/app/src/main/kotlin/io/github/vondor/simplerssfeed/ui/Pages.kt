@@ -5,7 +5,6 @@ package io.github.vondor.simplerssfeed.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 
 internal enum class Screen { START, LIST, SETTINGS, ABOUT, LICENCE, PRIVACY, LIBRARIES }
@@ -54,28 +53,21 @@ internal class Pages private constructor(
         list = listOf(Opened(page, nextKey()))
     }
 
+    /** The open pages as plain values, for when Android ends the app or the phone is turned. */
+    fun toSave(): ArrayList<Any> =
+        list.flatMapTo(ArrayList()) { (page, key) -> listOf(page.screen.name, page.widgetId, page.search, key) }
+
     /** The keys of the pages closed since the last call, whose state can be forgotten. */
     fun takeClosed(): List<Int> = closed.toList().also { closed.clear() }
 
     private fun nextKey() = ++lastKey
 
     companion object {
-        val Saver =
-            Saver<Pages, ArrayList<Any>>(
-                save = { pages ->
-                    pages.list.flatMapTo(ArrayList()) { (page, key) ->
-                        listOf(page.screen.name, page.widgetId, page.search, key)
-                    }
-                },
-                restore = { saved ->
-                    Pages(
-                        saved.chunked(4).map { (screen, widgetId, search, key) ->
-                            Opened(
-                                Page(Screen.valueOf(screen as String), widgetId as Int, search as Boolean),
-                                key as Int,
-                            )
-                        },
-                    )
+        /** The pages that [toSave] gave. */
+        fun restore(saved: List<*>) =
+            Pages(
+                saved.chunked(4).map { (screen, widgetId, search, key) ->
+                    Opened(Page(Screen.valueOf(screen as String), widgetId as Int, search as Boolean), key as Int)
                 },
             )
     }

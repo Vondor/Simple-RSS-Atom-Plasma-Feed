@@ -18,8 +18,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleCallback
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import io.github.vondor.simplerssfeed.BuildConfig
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.core.list.FeedResult
+import io.github.vondor.simplerssfeed.core.net.LoadFailure
 import io.github.vondor.simplerssfeed.widget.FakeBrowser
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -58,6 +63,40 @@ class StartScreenTest {
         feeds,
         ShownTimes(app.context).updated(time),
     )
+
+    /** Android ended the app in the background, and the widget opens it again: the new intent comes before any drawing. */
+    @Test
+    fun opensFromTheWidgetAfterAndroidEndedTheApp() {
+        app.addWidget(1, "Morning news", OpenedApp.morningNews())
+        app.open()
+        app.waitFor(hasText("Morning news"))
+        val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val early =
+            ActivityLifecycleCallback { activity, stage ->
+                if (stage == Stage.CREATED) {
+                    instrumentation.callActivityOnNewIntent(activity, AppIntents.list(app.context, 1, false))
+                }
+            }
+        instrumentation.runOnMainSync { monitor.addLifecycleCallback(early) }
+        try {
+            app.recreate()
+        } finally {
+            instrumentation.runOnMainSync { monitor.removeLifecycleCallback(early) }
+        }
+        app.waitFor(hasText("How to grow tomatoes", substring = true))
+    }
+
+    @Test
+    fun saysWhenFeedsCouldNotBeLoaded() {
+        val feeds =
+            mapOf<String, FeedResult<LoadFailure>>(
+                "https://example.org/feed" to FeedResult.Failed(LoadFailure.NoAnswer),
+            )
+        app.addWidget(1, "Broken news", feeds)
+        app.open()
+        app.waitForText(R.string.app_all_failed)
+    }
 
     @Test
     fun theFirstStepAddsAWidget() {
@@ -191,13 +230,14 @@ class StartScreenTest {
                 R.string.app_add_widget
             }
         compose.onNode(app.button(button)).performScrollTo().performClick()
+        // Asked as adb: the app itself may not see which home screen the phone has.
         val home =
-            app.context.packageManager
-                .resolveActivity(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
-                    0,
-                )!!
-                .activityInfo.packageName
+            OpenedApp
+                .shell("cmd package resolve-activity --brief -a ${Intent.ACTION_MAIN} -c ${Intent.CATEGORY_HOME}")
+                .trim()
+                .lines()
+                .last()
+                .substringBefore('/')
         val end = SystemClock.uptimeMillis() + 30_000
         while (home !in focusedWindow()) {
             check(SystemClock.uptimeMillis() < end) { "the dialog of $home did not open: ${focusedWindow()}" }

@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import java.io.File
@@ -140,8 +139,18 @@ class WidgetStore internal constructor(
         }
 
     /** Runs to its end even if the caller is cancelled, so a widget is never half deleted. */
-    private suspend fun <T> locked(block: suspend () -> T): T =
-        withContext(NonCancellable + Dispatchers.IO) { lock.withLock { block() } }
+    private suspend fun <T> locked(block: suspend () -> T): T {
+        // Queued in the order of the calls, before the thread changes: who reads after a write gets what was written.
+        lock.lock()
+        return withContext(NonCancellable + Dispatchers.IO) {
+            // Let go of here and not by the caller, whose thread may itself be waiting for the lock.
+            try {
+                block()
+            } finally {
+                lock.unlock()
+            }
+        }
+    }
 
     private fun folderOf(widgetId: Int) = File(folder, widgetId.toString())
 

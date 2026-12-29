@@ -10,7 +10,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.core.os.BundleCompat
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.ui.App
 import io.github.vondor.simplerssfeed.ui.AppIntents
@@ -33,10 +33,17 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         parts = AppParts.create(this)
+        // Here and not in the first drawing: Android may hand over a new intent before it.
+        val saved = savedInstanceState?.let { BundleCompat.getSerializable(it, PAGES, ArrayList::class.java) }
+        pages = saved?.let(Pages::restore) ?: Pages(AppIntents.page(intent, parts.widgets.ids()))
         setContent {
-            pages = rememberSaveable(saver = Pages.Saver) { Pages(AppIntents.page(intent, parts.widgets.ids())) }
             App(parts, pages, save = ::save, leave = ::finish)
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putSerializable(PAGES, pages.toSave())
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -75,6 +82,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val PAGES = "pages"
+
         /** Outlives the window. It begins at once, so a list that opens next already waits for the new settings. */
         val saving = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     }

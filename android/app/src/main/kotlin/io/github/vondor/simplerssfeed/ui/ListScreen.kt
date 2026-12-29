@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -169,19 +170,25 @@ private fun SearchField(
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    var opened by rememberSaveable { mutableStateOf(false) }
+    // Also typing on after the phone was turned.
+    var typing by rememberSaveable { mutableStateOf(openKeyboard) }
     LaunchedEffect(Unit) {
-        if (openKeyboard && !opened) {
+        if (typing) {
             focus.requestFocus()
             keyboard?.show()
         }
-        opened = true
     }
+    var focused by remember { mutableStateOf(false) }
     Field(
         value = query,
         onValueChange = onChange,
         placeholder = stringResource(R.string.app_search),
-        modifier = Modifier.padding(horizontal = SIDE, vertical = 6.dp).focusRequester(focus),
+        modifier =
+            Modifier.padding(horizontal = SIDE, vertical = 6.dp).focusRequester(focus).onFocusChanged {
+                // The first call comes before the field has got back what it had.
+                if (focused || it.hasFocus) typing = it.hasFocus
+                focused = it.hasFocus
+            },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         // The list is already narrowed down; the key makes room to read it.
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),

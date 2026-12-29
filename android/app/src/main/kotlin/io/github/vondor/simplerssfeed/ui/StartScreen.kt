@@ -123,11 +123,19 @@ private fun widgetCards(parts: AppParts): List<WidgetCard>? {
             ids?.map { id ->
                 orNullOnFullPhone {
                     val settings = parts.store.settings(id)
-                    val updated = parts.store.content(id).lastUpdated
+                    val content = parts.store.content(id)
                     WidgetCard(
                         id = id,
                         name = resources.widgetName(settings.title, settings.feedsToLoad),
-                        details = resources.feedsLine(settings.feedsToLoad.size, updated?.let { times.updated(it) }),
+                        details =
+                            if (content.failed.isEmpty()) {
+                                val updated = content.lastUpdated?.let { times.updated(it) }
+                                resources.feedsLine(settings.feedsToLoad.size, updated)
+                            } else if (content.allFeedsFailed) {
+                                resources.updatedLine(content, times)
+                            } else {
+                                resources.failedLine(content).orEmpty()
+                            },
                     )
                 }
                     ?: WidgetCard(

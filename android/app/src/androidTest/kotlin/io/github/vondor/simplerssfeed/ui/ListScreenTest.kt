@@ -110,6 +110,7 @@ class ListScreenTest {
         app.recreate()
         app.waitFor(hasText("How to grow tomatoes", substring = true))
         compose.onNode(searchField).assert(hasText("garden"))
+        compose.onNode(searchField).assertIsFocused()
         compose.onNodeWithText("Plasma 6.6", substring = true).assertDoesNotExist()
 
         compose.onNode(app.button(R.string.app_refresh)).performClick()
