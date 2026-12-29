@@ -11,9 +11,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,8 +36,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -44,6 +49,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -55,11 +61,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.list.ArticleList
 import io.github.vondor.simplerssfeed.core.model.Article
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -68,6 +77,10 @@ import kotlin.time.Duration.Companion.seconds
 // A feed's title can be as long as the whole feed; nobody reads more than this.
 private const val MAX_TITLE = 1_000
 private const val MAX_SOURCE = 200
+
+// Together a second and a half.
+private const val KEYBOARD_TRIES = 10
+private const val KEYBOARD_WAIT_MS = 150L
 
 // Loading a feed ends after 15 seconds, and Android may take a moment to begin.
 private val LONGEST_REFRESH = 30.seconds
@@ -162,6 +175,7 @@ private fun RefreshAction(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchField(
     query: String,
@@ -172,10 +186,18 @@ private fun SearchField(
     val keyboard = LocalSoftwareKeyboardController.current
     // Also typing on after the phone was turned.
     var typing by rememberSaveable { mutableStateOf(openKeyboard) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val window = LocalWindowInfo.current
+    val keyboardIsOpen by rememberUpdatedState(WindowInsets.isImeVisible)
     LaunchedEffect(Unit) {
-        if (typing) {
-            focus.requestFocus()
+        if (!typing) return@LaunchedEffect
+        focus.requestFocus()
+        // Android opens a keyboard only for the window in front, and not while it still connects the two.
+        snapshotFlow { window.isWindowFocused }.first { it }
+        repeat(KEYBOARD_TRIES) {
+            if (!typing || keyboardIsOpen) return@LaunchedEffect
             keyboard?.show()
+            delay(KEYBOARD_WAIT_MS)
         }
     }
     var focused by remember { mutableStateOf(false) }
@@ -186,7 +208,9 @@ private fun SearchField(
         modifier =
             Modifier.padding(horizontal = SIDE, vertical = 6.dp).focusRequester(focus).onFocusChanged {
                 // The first call comes before the field has got back what it had.
-                if (focused || it.hasFocus) typing = it.hasFocus
+                // The last one comes when Android takes the window down, still in time to be saved: nobody left the field.
+                val left = focused && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                if (left || it.hasFocus) typing = it.hasFocus
                 focused = it.hasFocus
             },
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
