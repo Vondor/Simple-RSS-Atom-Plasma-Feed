@@ -130,6 +130,27 @@ class LongFeedTest {
         assertEquals(2_000, mergeInTime("50 patterns, 2,000 articles", articles, List(50) { "^.*x${it + 50}y" }))
     }
 
+    /** The limit grows with the list, so the last article is hidden like the first. */
+    @Test
+    fun ordinaryPatternsWorkToTheEndOfALongList() {
+        val title = "A headline of ordinary length about a garden, a bridge and three old chairs: part"
+        val articles =
+            List(5_000) { Article("$title $it", "S!", null, "", "$it") } +
+                Article("$title sponsored", "S!", null, "", "ad")
+        val words = List(200) { "hidden$it" } + "sponsored"
+        assertEquals(5_000, mergeInTime("200 words, 5,000 articles", articles, words))
+        val both = List(5) { "(?=.*chairs)(?=.*hidden$it)" } + "(?=.*chairs)(?=.*sponsored)"
+        // Unusual patterns that look through the title once for each of its places: slow, but still right.
+        assertEquals(1_000, mergeInTime("6 lookaheads, 1,000 articles", articles.takeLast(1_001), both, 8_000))
+    }
+
+    /** What nobody types must not fill the memory either. */
+    @Test
+    fun anAbsurdlyLongPatternIsInvalid() {
+        assertEquals(null, JsRegex.compile("[^a]".repeat(50_000)))
+        assertEquals(false, JsRegex.compile("[^a]".repeat(1_250))!!.containsMatchIn("short"))
+    }
+
     /** Every article holds the title of its feed as its source. */
     @Test
     fun aVeryLongFeedTitleIsNotCopied() {
@@ -145,12 +166,13 @@ class LongFeedTest {
         name: String,
         articles: List<Article>,
         patterns: List<String>,
+        allowedMs: Long = 2_000,
     ): Int {
         val start = System.nanoTime()
         val shown = ArticleList.merge(articles, patterns)
         val ms = (System.nanoTime() - start) / 1_000_000
         println("$name: ${articles.size} articles, ${shown.size} shown, $ms ms")
-        assertTrue("$name took $ms ms", ms < 2000)
+        assertTrue("$name took $ms ms", ms < allowedMs)
         return shown.size
     }
 

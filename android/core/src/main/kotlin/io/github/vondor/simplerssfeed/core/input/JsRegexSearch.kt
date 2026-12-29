@@ -40,7 +40,7 @@ internal class JsRegexSearch(
                 // Each place further on costs a step, so later places are never reached.
                 val places = text.size.coerceAtMost(maxSteps) + 1L
                 val words = places * program.choices / 64 + 1
-                count((words / 8).coerceAtMost(maxSteps.toLong()).toInt())
+                count((words / 8).coerceAtMost(maxSteps + 1L).toInt())
                 tried = LongArray(words.toInt())
             }
             // A pattern that begins with "^" is found at the start or not at all.

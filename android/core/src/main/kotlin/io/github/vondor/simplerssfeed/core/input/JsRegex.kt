@@ -41,13 +41,18 @@ class JsRegex private constructor(
     }
 
     companion object {
-        /** The pattern, or null when JavaScript would call it invalid. */
-        fun compile(source: String): JsRegex? =
-            try {
+        /** Far more than anyone types; a longer pattern could fill the phone's memory. */
+        private const val LONGEST = 5_000
+
+        /** The pattern, or null when JavaScript would call it invalid or it is longer than [LONGEST]. */
+        fun compile(source: String): JsRegex? {
+            if (source.length > LONGEST) return null
+            return try {
                 JsRegex(JsRegexProgram.compile(JsRegexParser(source)))
             } catch (_: JsRegexSyntaxException) {
                 null
             }
+        }
 
         /** JavaScript's comparison form: upper case where that is one character and keeps ASCII apart. */
         private val FOLDED: CharArray by lazy {
@@ -75,29 +80,23 @@ class JsRegex private constructor(
  * How much work the hidden patterns may do for one list. One step is about one
  * character compared, so ordinary patterns need a few hundred for a title.
  *
- * Each search of one pattern in one text gets [PER_SEARCH] steps. After
- * [PER_LIST] steps in all, each further search gets only [PER_SEARCH_LATER],
- * so that a feed made to waste time does not stop ordinary patterns from
- * working on the articles of other feeds. After twice [PER_LIST] nothing more
- * is searched.
+ * Every search may use [ALWAYS] steps, however many articles and patterns there
+ * are, so ordinary patterns never stop working. A search that needs more takes
+ * the rest from [EXTRA_PER_LIST], up to [PER_SEARCH] at once. Once that is used
+ * up by a feed or pattern that wastes time, only [ALWAYS] is left.
  */
 class SearchLimit {
-    private var total = 0L
+    private var extraUsed = 0L
 
-    internal fun nextSearch(): Int =
-        when {
-            total < PER_LIST -> PER_SEARCH
-            total < 2 * PER_LIST -> PER_SEARCH_LATER
-            else -> 0
-        }
+    internal fun nextSearch(): Int = if (extraUsed < EXTRA_PER_LIST) PER_SEARCH else ALWAYS
 
     internal fun used(steps: Int) {
-        total += steps
+        extraUsed += (steps - ALWAYS).coerceAtLeast(0)
     }
 
     companion object {
+        const val ALWAYS = 25_000
         const val PER_SEARCH = 250_000
-        const val PER_SEARCH_LATER = 5_000
-        const val PER_LIST = 30_000_000L
+        const val EXTRA_PER_LIST = 30_000_000L
     }
 }
