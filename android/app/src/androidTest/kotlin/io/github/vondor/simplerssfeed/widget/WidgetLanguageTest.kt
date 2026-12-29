@@ -43,9 +43,12 @@ class WidgetLanguageTest {
 
     @After
     fun stop() {
-        home.close()
-        WidgetArticles.source = WidgetArticles.stored
-        PhoneLanguage.reset()
+        try {
+            home.close()
+        } finally {
+            WidgetArticles.source = WidgetArticles.stored
+            PhoneLanguage.reset()
+        }
     }
 
     /** What a widget with four feeds shows after a refresh in which [count] of them failed. */

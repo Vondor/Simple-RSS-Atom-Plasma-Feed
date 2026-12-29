@@ -39,8 +39,11 @@ class LanguageScreenTest {
 
     @After
     fun stop() {
-        app.close()
-        PhoneLanguage.reset()
+        try {
+            app.close()
+        } finally {
+            PhoneLanguage.reset()
+        }
     }
 
     private fun text(
