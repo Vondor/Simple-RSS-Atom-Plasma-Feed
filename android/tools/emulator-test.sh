@@ -1,0 +1,45 @@
+#!/bin/sh
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Starts an emulator with plain Android (no Google apps), runs the tests that
+# need a phone on it, and stops it again. Uses Google's own SDK tools only.
+#
+# Usage:  sh android/tools/emulator-test.sh <API level>     (28 = Android 9, 36 = Android 16)
+# Needs:  ANDROID_HOME, Java, /dev/kvm that this user may use.
+
+set -eu
+api=$1
+cd "$(dirname "$0")/.."
+bin="${ANDROID_HOME}/cmdline-tools/latest/bin"
+image="system-images;android-${api};default;x86_64"
+avd="start-test-${api}"
+serial="emulator-5554"
+adb="${ANDROID_HOME}/platform-tools/adb"
+mkdir -p build
+log="build/emulator-${api}.log"
+
+yes | "${bin}/sdkmanager" --install platform-tools emulator "${image}" > /dev/null
+echo no | "${bin}/avdmanager" create avd --force --name "${avd}" --package "${image}" --device pixel_6
+
+"${ANDROID_HOME}/emulator/emulator" -avd "${avd}" -port 5554 -no-window -no-audio -no-boot-anim \
+    -no-snapshot -no-metrics -gpu swiftshader_indirect -accel on > "${log}" 2>&1 &
+emulator=$!
+trap '"${adb}" -s "${serial}" emu kill >/dev/null 2>&1 || true; wait "${emulator}" || true' EXIT
+
+waited=0
+until [ "$("${adb}" -s "${serial}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
+    if ! kill -0 "${emulator}" 2>/dev/null || [ "${waited}" -ge 480 ]; then
+        echo "::error::the emulator did not start; its last lines:"
+        tail -n 40 "${log}"
+        exit 1
+    fi
+    sleep 5
+    waited=$((waited + 5))
+done
+echo "Android $("${adb}" -s "${serial}" shell getprop ro.build.version.release | tr -d '\r') started after ${waited} s"
+"${adb}" -s "${serial}" shell input keyevent 82
+for animation in window_animation_scale transition_animation_scale animator_duration_scale; do
+    "${adb}" -s "${serial}" shell settings put global "${animation}" 0
+done
+
+ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest

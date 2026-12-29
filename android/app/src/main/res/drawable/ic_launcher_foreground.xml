@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!--
+The Plasma widget's icon (contents/screenshot.png, 512 x 512) redrawn as shapes in
+the picture's own coordinates. The group maps its dark circle (radius 247) to the
+72 dp that home screens show; everything stays inside the 66 dp safe zone.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.1457"
+        android:scaleY="0.1457"
+        android:translateX="16.7"
+        android:translateY="16.7">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M90,252 a32,32 0 1,0 64,0 a32,32 0 1,0 -64,0 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M199,130 A145,145 0 0,1 199,375 L163,339 A95.5,95.5 0 0,0 163,166 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M281,48.5 A259,259 0 0,1 281,456 L239,414 A201,201 0 0,0 239,90.5 Z" />
+    </group>
+</vector>

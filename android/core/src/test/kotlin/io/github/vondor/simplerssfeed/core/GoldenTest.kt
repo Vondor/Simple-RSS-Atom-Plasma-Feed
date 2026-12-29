@@ -151,7 +151,8 @@ class GoldenTest(
         }
     }
 
-    private fun strings(value: JsonElement): List<String> = (value as? JsonArray).orEmpty().map { it.jsonPrimitive.content }
+    private fun strings(value: JsonElement): List<String> =
+        (value as? JsonArray).orEmpty().map { it.jsonPrimitive.content }
 
     /** The original's articles; its formatted date is not part of the app's. */
     private fun articles(value: JsonElement): List<Article> =

@@ -22,8 +22,9 @@ object ArticleList {
         val hidden = hiddenPatterns.filter { it.jsTrim() != "" }.mapNotNull(JsRegex::compile)
         val seen = HashSet<String>()
         return articles
-            .filterNot { article -> hidden.any { it.containsMatchIn(article.title) || it.containsMatchIn(article.source) } }
-            .filter { seen.add(it.link.ifEmpty { it.source + "|" + it.title }) }
+            .filterNot { article ->
+                hidden.any { it.containsMatchIn(article.title) || it.containsMatchIn(article.source) }
+            }.filter { seen.add(it.link.ifEmpty { it.source + "|" + it.title }) }
             .sortedByDescending { it.time ?: 0L }
     }
 

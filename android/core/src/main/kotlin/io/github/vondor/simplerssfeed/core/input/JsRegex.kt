@@ -434,7 +434,8 @@ private class JsRegexTranslator(
         private val DIGITS = setOf(::isAsciiDigit)
         private val WORD = setOf(::isJsWord)
         private val SPACE = setOf(::isJsSpace)
-        private val ANY_IN_LINE = set(complement(setOf { it == '\n' || it == '\r' || it == '\u2028' || it == '\u2029' }))
+        private val ANY_IN_LINE =
+            set(complement(setOf { it == '\n' || it == '\r' || it == '\u2028' || it == '\u2029' }))
         private val WORD_EDGE = set(WORD).let { "(?:(?<=$it)(?!$it)|(?<!$it)(?=$it))" }
         private val NO_WORD_EDGE = set(WORD).let { "(?:(?<=$it)(?=$it)|(?<!$it)(?!$it))" }
 

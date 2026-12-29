@@ -16,7 +16,9 @@ class LongFeedTest {
     fun readsAFeedOfFullLengthInTime() {
         val item =
             "<item><title>News &amp; <![CDATA[<b>more</b>]]></title><link>https://example.org/1</link>" +
-                "<description>${"Text &lt;p&gt; ".repeat(1500)}</description><pubDate>Tue, 17 Nov 2026 10:00:00 GMT</pubDate></item>"
+                "<description>${"Text &lt;p&gt; ".repeat(
+                    1500,
+                )}</description><pubDate>Tue, 17 Nov 2026 10:00:00 GMT</pubDate></item>"
         val articles = parseInTime("full feed", "<rss><channel><title>F</title>" + fill(item))
         assertEquals(fullLength / item.length, articles)
     }
@@ -65,7 +67,11 @@ class LongFeedTest {
             )
         for ((start, end) in frames) {
             for (piece in pieces) {
-                parseInTime("$start$piece...$end", start + fill(piece, fullLength - start.length - end.length) + end, report = false)
+                parseInTime(
+                    "$start$piece...$end",
+                    start + fill(piece, fullLength - start.length - end.length) + end,
+                    report = false,
+                )
             }
         }
     }
