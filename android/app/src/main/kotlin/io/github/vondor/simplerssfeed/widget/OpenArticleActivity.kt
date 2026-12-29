@@ -13,6 +13,9 @@ import io.github.vondor.simplerssfeed.R
 /**
  * Opens a tapped article in the browser and shows nothing itself. The address
  * comes from a feed, so it is checked here again, right before it is opened.
+ *
+ * The manifest names every change of the phone for it: Android would otherwise
+ * start it anew when the phone is turned at that moment, and open the article twice.
  */
 class OpenArticleActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {

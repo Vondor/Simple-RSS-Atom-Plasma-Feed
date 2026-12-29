@@ -47,6 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity
             android:name=".widget.OpenArticleActivity"
+            android:configChanges="colorMode|density|fontScale|fontWeightAdjustment|grammaticalGender|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|orientation|screenLayout|screenSize|smallestScreenSize|touchscreen|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=""

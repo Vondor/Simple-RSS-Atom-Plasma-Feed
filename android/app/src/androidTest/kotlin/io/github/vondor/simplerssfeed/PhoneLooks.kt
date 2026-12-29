@@ -49,6 +49,6 @@ enum class PhoneLooks(
             .targetContext.applicationContext.resources.configuration
 
     companion object {
-        fun changeBack() = LIGHT.send()
+        fun changeBack() = LIGHT.set()
     }
 }
