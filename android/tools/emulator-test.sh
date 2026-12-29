@@ -46,10 +46,21 @@ echo "Android $("${adb}" -s "${serial}" shell getprop ro.build.version.release |
 for animation in window_animation_scale transition_animation_scale animator_duration_scale; do
     "${adb}" -s "${serial}" shell settings put global "${animation}" 0
 done
-# A slow start often makes Android say that a part of the system does not
-# respond. That dialog lies above every app until someone presses a button. An
-# app that crashes or hangs still fails its test.
+# After a slow start Android may say that its own home screen does not respond.
+# That dialog lies above every app until someone presses a button, so none may
+# open from here on, and one that is open goes with the app it is about. This
+# app is not started yet; if it crashes or hangs later, its test still fails.
 "${adb}" -s "${serial}" shell settings put global hide_error_dialogs 1
+tries=0
+while [ "${tries}" -lt 12 ]; do
+    stuck=$("${adb}" -s "${serial}" shell dumpsys window | tr -d '\r' |
+        sed -n 's/.*mCurrentFocus=.*Application Not Responding: \([A-Za-z0-9_.]*\).*/\1/p' | head -n 1)
+    if [ -z "${stuck}" ]; then break; fi
+    echo "Closing Android's dialog that ${stuck} does not respond."
+    "${adb}" -s "${serial}" shell am force-stop "${stuck}"
+    sleep 5
+    tries=$((tries + 1))
+done
 # Room for the whole run: the widget tests search the log for transfer errors.
 "${adb}" -s "${serial}" logcat -G 16M
 
