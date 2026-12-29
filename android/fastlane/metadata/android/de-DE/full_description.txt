@@ -1,0 +1,30 @@
+Simple RSS Feed ist ein Widget für deinen Startbildschirm. Es sammelt die Artikel aller deiner RSS- und Atom-Feeds in einer Liste, die neuesten zuerst. Tippe auf einen Artikel, und er öffnet sich in deinem Browser.
+
+Was es kann
+
+• So viele Feeds, wie du möchtest, RSS und Atom gemischt. Ein Artikel, der doppelt kommt, steht nur einmal in der Liste.
+• Suche: findet Artikel nach einem Wort im Titel oder im Namen der Quelle. Die Suche öffnet sich in der App.
+• Ausgeblendete Wörter: Artikel, in deren Titel oder Quelle eines dieser Wörter vorkommt, erscheinen nicht in der Liste. Reguläre Ausdrücke gehen auch, falls du sie kennst.
+• Aktualisiert sich von selbst, alle 15 Minuten bis einmal am Tag, wie du es einstellst. Dein Handy kann das verzögern, um Akku zu sparen. Es gibt auch einen Knopf zum Aktualisieren.
+• Mehrere Widgets nebeneinander, jedes mit eigenen Feeds, eigenem Titel, eigenen ausgeblendeten Wörtern und eigenem Intervall.
+• Wenn ein Feed nicht geladen werden kann, bleiben seine letzten Artikel in der Liste, und die App sagt dir, woran es lag.
+• Hell oder dunkel, wie dein Handy.
+
+Keine Anmeldung, keine Werbung, kein Tracking
+
+• Die App hat kein Benutzerkonto, keine Werbung und keine Nutzungsanalyse.
+• Sie verbindet sich nur mit den Feeds in deiner Liste und dorthin, wohin diese weiterleiten. Ein neues Widget beginnt mit einem Feed, den Ankündigungen des KDE-Projekts (kde.org), damit du gleich etwas siehst. Du kannst ihn in den Einstellungen entfernen.
+• Deine Feeds und Einstellungen bleiben auf deinem Handy. In der Sicherung von Android fehlen sie, nach einem Handywechsel fügst du deine Feeds also neu hinzu.
+• Der Server eines Feeds sieht beim Laden deine Internetadresse, wie bei jeder Website. Feeds, deren Adresse mit http:// beginnt, werden unverschlüsselt geladen.
+
+Gut zu wissen
+
+• Die App zeigt Titel, Quelle und Datum. Den Artikel selbst liest du im Browser.
+• Sie übernimmt bis zu 100 Artikel aus jedem Feed.
+• Sie merkt sich nicht, was du gelesen hast, und gleicht nichts zwischen Geräten ab.
+• Du brauchst die Adresse eines Feeds. Viele Websites verlinken ihren als „RSS“ oder „Feed“.
+
+Sprachen: Deutsch und Englisch. Als Extra gibt es Klingonisch und Quenya, beides Entwürfe, in denen manche Texte noch englisch sind.
+
+Simple RSS Feed ist freie Software unter der GNU General Public License, Version 3 oder später. Der Quellcode liegt auf GitHub:
+https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed
