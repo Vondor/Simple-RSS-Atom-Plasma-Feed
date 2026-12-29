@@ -3,6 +3,9 @@
 
 package io.github.vondor.simplerssfeed.ui
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -88,7 +91,7 @@ class ListScreenTest {
     fun theKeyboardOpensOnlyFromTheSearchFieldOfTheWidget() {
         app.addWidget(1, "Morning news", OpenedApp.morningNews())
         openList(search = true)
-        app.waitUntil { keyboardIsOpen() }
+        waitForKeyboard()
         compose.onNode(searchField).assertIsFocused()
 
         openList()
@@ -96,6 +99,23 @@ class ListScreenTest {
         compose.onNode(searchField).assertIsNotFocused()
         app.waitUntil { !keyboardIsOpen() }
     }
+
+    private fun waitForKeyboard() =
+        try {
+            app.waitUntil { keyboardIsOpen() }
+        } catch (late: ComposeTimeoutException) {
+            val state =
+                OpenedApp.shell("dumpsys input_method").lines().filter { line ->
+                    KEYBOARD_STATE.any { it in line }
+                }
+            val field =
+                compose
+                    .onNode(searchField)
+                    .fetchSemanticsNode()
+                    .config
+                    .getOrNull(SemanticsProperties.Focused)
+            throw AssertionError("no keyboard, field focused: $field\n" + state.joinToString("\n") { it.trim() }, late)
+        }
 
     private fun keyboardIsOpen() = "mInputShown=true" in OpenedApp.shell("dumpsys input_method")
 
@@ -110,7 +130,7 @@ class ListScreenTest {
         app.recreate()
         app.waitFor(hasText("How to grow tomatoes", substring = true))
         compose.onNode(searchField).assert(hasText("garden"))
-        app.waitUntil { keyboardIsOpen() }
+        waitForKeyboard()
         compose.onNode(searchField).assertIsFocused()
         compose.onNodeWithText("Plasma 6.6", substring = true).assertDoesNotExist()
 
@@ -206,5 +226,11 @@ class ListScreenTest {
     fun aWidgetThatIsGoneOpensTheStartScreen() {
         app.open(AppIntents.list(app.context, 99))
         app.waitForText(R.string.app_start_heading)
+    }
+
+    private companion object {
+        /** The lines of Android's report that say why no keyboard is open. */
+        val KEYBOARD_STATE =
+            listOf("mCurFocusedWindow", "mCurClient", "mServedView", "mShowRequested", "mInputShown", "mCurMethodId")
     }
 }

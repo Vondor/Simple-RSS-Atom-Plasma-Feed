@@ -11,9 +11,12 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +65,7 @@ import io.github.vondor.simplerssfeed.core.list.ArticleList
 import io.github.vondor.simplerssfeed.core.model.Article
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -69,6 +74,10 @@ import kotlin.time.Duration.Companion.seconds
 // A feed's title can be as long as the whole feed; nobody reads more than this.
 private const val MAX_TITLE = 1_000
 private const val MAX_SOURCE = 200
+
+// Together a second and a half.
+private const val KEYBOARD_TRIES = 10
+private const val KEYBOARD_WAIT_MS = 150L
 
 // Loading a feed ends after 15 seconds, and Android may take a moment to begin.
 private val LONGEST_REFRESH = 30.seconds
@@ -163,6 +172,7 @@ private fun RefreshAction(
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SearchField(
     query: String,
@@ -171,6 +181,7 @@ private fun SearchField(
 ) {
     val focus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val keyboardIsOpen by rememberUpdatedState(WindowInsets.isImeVisible)
     // Also typing on after the phone was turned.
     var typing by rememberSaveable { mutableStateOf(openKeyboard) }
     // Android opens no keyboard for a window that is not in front yet, such as one just built anew.
@@ -178,7 +189,12 @@ private fun SearchField(
     LaunchedEffect(inFront) {
         if (inFront && typing) {
             focus.requestFocus()
-            keyboard?.show()
+            // Android ignores the wish while it still connects a new window with the keyboard.
+            repeat(KEYBOARD_TRIES) {
+                if (!typing || keyboardIsOpen) return@LaunchedEffect
+                keyboard?.show()
+                delay(KEYBOARD_WAIT_MS)
+            }
         }
     }
     var focused by remember { mutableStateOf(false) }
