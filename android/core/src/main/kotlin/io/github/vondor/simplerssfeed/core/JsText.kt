@@ -34,3 +34,18 @@ internal fun String.hasAsciiIgnoreCase(
         (if (c in 'A'..'Z') c + 32 else c) == prefix[i]
     }
 }
+
+/**
+ * Lower case as the original's engine does it: each character on its own, so a
+ * Greek sigma at the end of a word stays the same letter as inside one.
+ */
+internal fun String.jsLowercase(): String {
+    val out = StringBuilder(length)
+    var i = 0
+    while (i < length) {
+        val cp = codePointAt(i)
+        if (cp == 0x130) out.append("i\u0307") else out.appendCodePoint(Character.toLowerCase(cp))
+        i += Character.charCount(cp)
+    }
+    return out.toString()
+}

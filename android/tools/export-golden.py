@@ -10,6 +10,7 @@ The Kotlin tests compare with those files, so no expectation is written by hand.
 
     widget.json   every case of ci/test-parser.py whose function the app has
     reading.json  more feeds, for the places where Kotlin and JavaScript differ
+    lists.json    the same for lists, search and what is typed in the settings
     berlin.json   dates without a zone, read in the zone Europe/Berlin
 
 Run it after a change to feedparser.js, ci/test-parser.py or the cases below:
@@ -21,6 +22,7 @@ Needs:  PySide6 6.12, as ci/test-parser.py. Every feed here is synthetic.
 
 import json
 import os
+import random
 import subprocess
 import sys
 from pathlib import Path
@@ -32,9 +34,8 @@ GOLDEN = REPO / "android" / "core" / "src" / "test" / "resources" / "golden"
 # Functions the app does not have: old formats of Plasma's settings, and the
 # date pictures, which Android makes itself in the phone's own format.
 LEFT_OUT = {"parseSources", "plainSourcesJson", "restoresStoredSettings", "parseExcludes", "formatDateTime", "formatTime"}
-USED = {"parseFeed", "isFeedText"}
-# Lists, search and settings input follow with their Kotlin code (step A4).
-LATER = {"combineResults", "mergeArticles", "filterArticles", "normalizeFeedUrl", "blacklistPattern", "isValidPattern"}
+USED = {"parseFeed", "isFeedText", "combineResults", "mergeArticles", "filterArticles", "normalizeFeedUrl",
+        "blacklistPattern", "isValidPattern"}
 
 
 def load_widget_tests(zone):
@@ -60,6 +61,13 @@ def answer(call, fn, args):
     args = [expand(a) for a in args]
     if fn == "parseDate":
         return call(fn, *args)
+    if fn == "hides":
+        # Which texts a hidden pattern hides, or None when the pattern is invalid.
+        pattern, texts = args
+        if not call("isValidPattern", pattern):
+            return None
+        shown = {a["title"] for a in call("mergeArticles", [article(t, t, link="l%d" % i) for i, t in enumerate(texts)], [pattern])}
+        return [t not in shown for t in texts]
     result = call(fn, *args)
     if fn == "parseFeed":
         # The formatted date is the phone's business; only text that is no date is kept.
@@ -70,6 +78,10 @@ def answer(call, fn, args):
             a["time"] = timestamp if readable else None
             a["rawDate"] = "" if readable else date
     return result
+
+
+def article(title, source="S", ts=0, link=""):
+    return {"title": title, "source": source, "date": "", "timestamp": ts, "link": link}
 
 
 def item(body):
@@ -99,6 +111,53 @@ Thu, 01 Jan 1970 00:00:00 GMT|Fri, 31 Dec 1999 23:59:59 -1200|  17 Nov 2026 10:0
 LOCAL_DATES = ["2026-11-17T10:00:00", "2026-07-17T10:00:00", "2026-03-29T02:30:00", "2026-10-25T02:30:00", "2026-11-17", "2026-11-17 10:00",
                "2026/07/17 10:00", "7/17/2026 10:00 PM", "Jul 17, 2026 10:00", "17 July 2026", "Tue Nov 17 10:00:00 2026",
                "Tue, 17 Nov 2026 10:00:00", "2026-07-17T10:00:00Z", "2026-11-17T10"]
+
+# (pattern, texts to try it on)
+PATTERNS = [
+    ("C++", ["C++"]), ("[a[b]", ["[", "b", "c"]), ("a{", ["a{", "a"]), ("a{1", ["a{1"]), ("a{,3}", ["a{,3}", "aaa"]), ("{1}", ["x"]),
+    ("a{2,1}", ["aa"]), ("^a{2}$", ["a", "aa", "aaa"]), ("^a{2,}$", ["a", "aaa"]), ("a{1 }", ["a{1 }"]), ("a{16777217}", ["a"]),
+    ("^a{0,99999999999}$", ["aa"]), ("a{99999999999}", ["a"]), ("a**", ["a"]), ("a++", ["a"]), ("a*?b", ["aab"]), ("a{1}??", ["a"]),
+    ("+", ["+"]), ("^*", ["a"]), ("\\b+", ["a"]), ("(?=a)*b", ["b"]), ("(?=a){2}b", ["b"]), ("a|*", ["a"]), ("|", ["", "x"]), ("()", ["x"]),
+    ("(unclosed", ["(unclosed"]), ("a)", ["a)"]), ("[z", ["z"]), ("[\\]", ["]"]), ("\\", ["\\"]), ("]", ["]", "x"]), ("}", ["}"]),
+    ("(?i)x", ["X"]), ("(?i:x)", ["X"]), ("(?<=a)b", ["ab"]), ("(?<!a)b", ["b"]), ("(?>a)", ["a"]), ("(?#x)", ["x"]), ("(?P<n>a)", ["a"]),
+    ("(?:a|b)c", ["AC", "bc", "c"]), ("a(?!b)", ["ab", "ac"]), ("a(?=b)", ["ab", "ac"]),
+    ("(?<n>a)\\k<n>", ["aA", "ab"]), ("(?<n>a)(?<n>b)", ["ab"]), ("(?<1>a)", ["a"]), ("(?<\u00e9>x)", ["x"]), ("(?<$a>x)", ["x"]), ("(?<>x)", ["x"]),
+    ("(?<\\u0061>x)", ["x"]), ("\\k<n>x", ["x", "k<n>x"]), ("\\kx", ["kx", "x"]), ("(a)\\1", ["aA", "ab"]), ("(\u00e4)\\1", ["\u00c4\u00e4", "\u00e4b"]),
+    ("(a)|b\\1c", ["bc", "xbac"]), ("^(?:(a)|b)*\\1c$", ["abc", "c"]), ("(?!(a))\\1b", ["b"]), ("\\1(a)", ["a", "x"]), ("(a\\1)", ["a"]), ("(a)\\2", ["a\u0002", "a2"]),
+    ("(a)\\18", ["a\u00018", "aa8"]), ("(a)\\8", ["a8"]), ("\\8", ["8"]), ("[\\1]", ["\u0001", "1"]), ("[\\8]", ["8", "\\"]),
+    ("\\0", ["\u0000", "0"]), ("\\012", ["\n"]), ("\\377", ["\u00ff"]), ("\\400", [" 0", "\u0100"]),
+    ("\\x41", ["a", "x41"]), ("\\x4", ["x4"]), ("\\u0061", ["A"]), ("\\u12", ["u12"]), ("\\u{2}", ["uu", "\u0002"]), ("[\\u{2}]", ["u", "{", "3"]),
+    ("\\cA", ["\u0001", "cA"]), ("\\c", ["\\c", "c"]), ("\\c1", ["\\c1", "\u0011"]), ("[\\c1]", ["\u0011", "\\", "1"]), ("[\\c]", ["\\", "c"]),
+    ("[\\c-e]", ["\\", "d", "c"]), ("\\p{L}", ["p{L}", "x"]), ("\\Q.\\E", ["qxe", "."]), ("\\A", ["a", "b"]), ("\\z", ["z", "a"]), ("\\h\\R\\e\\a", ["hrea", " "]),
+    ("\\_\\-\\/\\#\\ ", ["_-/# "]), ("\\\u00e9", ["\u00c9"]),
+    ("[]", ["", "a"]), ("[^]", ["a", "\n", ""]), ("[]a]", ["a", "a]"]), ("[^]a]", ["xa]", "a]"]), ("[^a]", ["a", "A", "b"]), ("[b-a]", ["a"]),
+    ("[a-]", ["-", "a", "b"]), ("[-a]", ["-", "a", "b"]), ("[a-c-e]", ["b", "-", "d", "e"]), ("[\\w-a]", ["-", "x", "%"]), ("[a-\\d]", ["a", "-", "5", "b"]),
+    ("[\\w-\\d]", ["-", "%"]), ("[\\w-a-z]", ["-", "q", "%"]), ("[a-\\d-z]", ["-", "z", "q"]), ("[!--]", ["#", "-", "."]), ("[a&&b]", ["&", "b", "x"]),
+    ("[[:alpha:]]", ["a]", ":]", "b]"]), ("[\\b]", ["\b", "b"]), ("[\\B]", ["b", "\\"]), ("[\\\\]", ["\\"]), ("[^\\s]", ["\u00a0", "a"]), ("[\\s\\S]", ["\n", ""]),
+    ("[\\D]", ["1", "a"]), ("[^\\W]", ["\u00e9", "s", "k"]), ("[A-z]", ["_", "b", "1"]), ("[Z-a]", ["z", "A", "b", "["]), ("[^\u00e4]", ["\u00c4", "\u00e4"]),
+    ("^b", ["a\nb", "B"]), ("a$", ["a\n", "ba"]), ("^$", ["", "\n"]), (".", ["\n", "\r", "\u2028", "\u2029", "\u0085", "\u000b"]),
+    ("\\s", ["\ufeff", "\u00a0", "\u0085", "\u200b", "\u2028", "\u001c", "\u180e", "\u3000"]), ("^\\S$", ["\u0085", "\u00a0"]),
+    ("\\w", ["\u00e9", "_", "\u0661"]), ("\\W", ["\u00e9", "a", "\u017f"]), ("\\d", ["\u0661", "7"]), ("\\b\u00c4", ["\u00c4", "a\u00c4", " \u00c4"]),
+    ("\\bad\\b", ["ad", "bad", "an ad!", "\u00e4ad"]), ("a\\B", ["ab", "a", "a\u00e4"]),
+    ("\u00e4", ["\u00c4", "a"]), ("\u00df", ["\u1e9e", "SS", "\u00df"]), ("s", ["\u017f", "S"]), ("k", ["\u212a"]), ("\u00e5", ["\u00c5", "\u212b"]), ("\u03c3", ["\u03c2", "\u03a3"]),
+    ("\u00b5", ["\u03bc", "\u039c"]), ("\u0130", ["i", "\u0130"]), ("i", ["\u0130", "\u0131", "I"]), ("\u01c6", ["\u01c5", "\u01c4"]), ("\u0436", ["\u0416"]),
+    ("[\u03b1-\u03c9]", ["\u03a3", "\u0391", "a"]), ("\u1fb3", ["\u1fbc"]),
+    ("^.$", ["\U0001f600", "a"]), ("^..$", ["\U0001f600"]), ("[\U0001f600]", ["\U0001f601", "x"]), ("\U0001f600", ["a\U0001f600", "\U0001f601"]),
+    ("\U0001f600{2}", ["\U0001f600\U0001f600"]), ("\\ud83d", ["\U0001f600"]), ("\U00010400", ["\U00010428", "\U00010400"]),
+    ("sponsor(ed)?", ["Sponsored", "SPONSOR", "spons"]), ("^ad:|\\[ad\\]", ["Ad: x", "x [AD]", "bad: x"]), ("#", ["#1"]), ("a b", ["ab", "A b"]),
+    ("(a*)*b", ["b", "aab", "c"]), ("(?:a|)*b", ["aab"]), ("(a+)+$", ["aaaaaaaaaaaaaaaab"]),
+]
+
+
+def generated_patterns(seed, count):
+    """Random patterns from the pieces that differ most between engines."""
+    rnd = random.Random(seed)
+    pieces = ["a", "b", "\u00c4", "1", "-", "[", "]", "[^", "(", ")", "(?:", "(?=", "(?!", "|", "*", "+", "?", "{", "}", "{2}", "{1,2}", "{0,", ",", "^", "$",
+              ".", "\\", "\\b", "\\B", "\\d", "\\W", "\\s", "\\1", "\\2", "\\8", "\\c", "\\x61", "\\u0062", "\\k", "&&", "_", " "]
+    texts = ["", "a", "b", "ab", "aab", "\u00e4", "1-a", "a{2}", "[a]", "\\", "a b_1"]
+    for _ in range(count):
+        yield "".join(rnd.choice(pieces) for _ in range(rnd.randint(2, 7))), texts
+
 
 def reading_cases():
     """Reading feeds."""
@@ -166,6 +225,41 @@ def reading_cases():
         yield "feed check: %s" % xml, "isFeedText", [xml]
 
 
+def list_cases():
+    """Lists, search and what is typed in the settings."""
+    for pattern, texts in PATTERNS:
+        yield "pattern: %s" % pattern, "hides", [pattern, texts]
+    for pattern, texts in generated_patterns(2026, 400):
+        yield "generated pattern: %s" % pattern, "hides", [pattern, texts]
+    for text in ["", "  ", "C++", "a{", "(x", "[ad]", "\ufeffx\u00a0", "a.b(c", "\\", "(?i)x", "50% [off", "*neu*", "($5/^2){3|4}[", "\u00c4+*"]:
+        yield "stored pattern: %s" % text, "blacklistPattern", [text]
+    for text in ["", "x", "(", "(?<=a)b"]:
+        yield "valid pattern: %s" % text, "isValidPattern", [text]
+
+    for text in ["HTTPS://Example.org/Feed", "\u00a0https://example.org/\ufeff", "example.org", "example.org:8080/x", "example.org:123456", "example.org:", "user@example.org",
+                 "https://user:pw@example.org/", "https://", "https:///x", "https://[::1]/feed", "https://[::1]:80", "https://[]/", "https://[x]/", "https://[::1", "[::1]/a.b",
+                 "https://example.org/a b", "https://example.org/\u00e4?q=\u00df#x", "http:example.org", "http:/example.org", "//example.org/x", "/a.b", "?a.b", "a/b.c", ".", "..",
+                 "file:///etc/passwd", "feed://example.org/x", "mailto:a@example.org", "x+y.z://example.org", "1a://example.org", "https://ex\u00e4mple.org", "https://a\\b.org/",
+                 "https://example.org\u00a0/x", "https://example.org?x", "https://example.org#x", "https://example.org]", "a.b://c", "https://https://example.org/"]:
+        yield "feed url: %s" % text, "normalizeFeedUrl", [text]
+
+    words = [article(t, s) for t, s in [("Stra\u00dfe", "S"), ("STRASSE", "S"), ("\u039f\u0394\u039f\u03a3", "S"), ("\u0130stanbul", "S"), ("\u00c4rger", "S"), ("a\u00a0b", "S"),
+                                        ("x", "\u00c4mter"), ("\U00010400", "S"), ("C++ 1", "S"), ("", "")]]
+    for query in ["\u00df", "SS", "\u03bf\u03b4\u03bf\u03c3", "\u03bf\u03b4\u03bf\u03c2", "\u0130", "i", "\u00e4", "\ufeffx\u00a0", "a b", "\U00010428", "C++", ".", "s", "\ud801"]:
+        yield "search: %s" % ascii(query), "filterArticles", [words, query]
+
+    yield "merge: equal dates keep their order", "mergeArticles", [[article("t%d" % i, ts=i % 3, link="l%d" % i) for i in range(12)], []]
+    yield "merge: link of one article is the source and title of another", "mergeArticles", [[article("T", "S"), article("x", "y", 1, "S|T")], []]
+    yield "merge: link that is a name every JavaScript object has", "mergeArticles", [[article("t", link="constructor")], []]
+    yield "merge: empty list", "mergeArticles", [[], ["a"]]
+    yield "merge: a hidden duplicate does not hide its twin", "mergeArticles", [[article("ad", ts=2, link="l"), article("news", ts=1, link="l")], ["^ad$"]]
+    yield "merge: no-break space alone is an empty pattern", "mergeArticles", [[article("a\u00a0b")], ["\u00a0"]]
+    one = [article("A", ts=1, link="a")]
+    yield "combine: address listed twice", "combineResults", [["u", "u"], {"u": {"articles": one}}, {}]
+    yield "combine: failed address listed twice", "combineResults", [["u", "u"], {"u": {"error": "x"}}, {"u": one}]
+    yield "combine: feed that became empty", "combineResults", [["u"], {"u": {"articles": []}}, {"u": one}]
+
+
 def build(name):
     zone = "Europe/Berlin" if name == "berlin" else "UTC"
     widget = load_widget_tests(zone)
@@ -173,14 +267,16 @@ def build(name):
     if name == "widget":
         cases = []
         for title, fn, args, _, _ in widget["CASES"]:
-            if fn not in USED | LEFT_OUT | LATER:
+            if fn not in USED | LEFT_OUT:
                 sys.exit("%s uses %s, which this script does not know: does the app need it?" % (title, fn))
-            if fn in LEFT_OUT | LATER:
+            if fn in LEFT_OUT:
                 left_out.append(title)
             else:
                 cases.append((title, fn, args))
     elif name == "reading":
         cases = reading_cases()
+    elif name == "lists":
+        cases = list_cases()
     else:
         cases = [("local date: %s" % d, "parseDate", [d]) for d in LOCAL_DATES]
     lines = [json.dumps({"name": n, "fn": fn, "args": args, "result": answer(widget["call"], fn, args)}) for n, fn, args in cases]
@@ -194,7 +290,7 @@ def main():
         return
     check = sys.argv[1:] == ["--check"]
     outdated = []
-    for name in ["widget", "reading", "berlin"]:
+    for name in ["widget", "reading", "lists", "berlin"]:
         # Qt reads the time zone once, so each file is made by its own process.
         run = subprocess.run([sys.executable, __file__, "--build", name], stdout=subprocess.PIPE, encoding="utf-8", check=True)
         path = GOLDEN / (name + ".json")
