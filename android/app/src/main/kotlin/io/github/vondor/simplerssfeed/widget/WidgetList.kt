@@ -4,13 +4,15 @@ package io.github.vondor.simplerssfeed.widget
 
 import android.content.Context
 import android.text.format.DateFormat
+import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /** Loads a widget's content and turns it into rows and pages, the same way for the frame and for its list. */
 internal class WidgetList private constructor(
-    val title: String,
+    /** Also says when the articles came and which feeds failed. */
+    val content: WidgetContent,
     val rows: List<ArticleRow>,
 ) {
     val pages: List<IntRange> = WidgetPages.of(rows)
@@ -29,7 +31,7 @@ internal class WidgetList private constructor(
                 content.articles.map { article ->
                     ArticleRow.of(article, article.time?.let { date.format(Date(it)) } ?: article.rawDate)
                 }
-            return WidgetList(content.title, rows)
+            return WidgetList(content, rows)
         }
 
         /** Day and time in the order of the phone's language, with its 12 or 24 hours. */

@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
     <string name="widget_no_articles">No articles yet</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="refreshing">Loading the feeds</string>
+    <!-- Shown for an article whose feed gives no title. -->
+    <string name="no_title">No Title</string>
     <string name="widget_newer">Newer</string>
     <string name="widget_older">Older</string>
     <!-- Which articles of a very long list are shown, for example "1–640 of 2000". -->

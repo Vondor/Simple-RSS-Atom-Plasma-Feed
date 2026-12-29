@@ -39,11 +39,17 @@ import java.io.IOException
 class WidgetStore internal constructor(
     private val folder: File,
     /** Whether Android has this widget. Nothing is ever stored for one that was removed. */
-    private val isWidget: (Int) -> Boolean = { true },
+    private val known: (Int) -> Boolean = { true },
 ) {
     // One for all widgets: only files are read and written under it, never the network.
     private val lock = Mutex()
     private val open = HashMap<Int, WidgetFiles>()
+
+    /** Whether Android has this widget. */
+    internal fun isWidget(widgetId: Int): Boolean = known(widgetId)
+
+    /** Whether there is anything about this widget yet; a new one has nothing. */
+    internal fun isStored(widgetId: Int): Boolean = folderOf(widgetId).isDirectory
 
     /**
      * The widget's settings; a new widget gets the defaults and its folder. A
@@ -132,7 +138,7 @@ class WidgetStore internal constructor(
     private fun files(widgetId: Int): WidgetFiles? {
         val widgetFolder = folderOf(widgetId)
         if (!widgetFolder.isDirectory) {
-            if (!isWidget(widgetId)) return null
+            if (!known(widgetId)) return null
             if (!widgetFolder.mkdirs()) throw IOException("cannot make the widget's folder")
         }
         return open.getOrPut(widgetId) { WidgetFiles(widgetFolder) }

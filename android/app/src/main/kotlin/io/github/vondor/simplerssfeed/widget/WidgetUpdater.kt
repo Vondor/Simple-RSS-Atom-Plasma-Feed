@@ -20,7 +20,9 @@ object WidgetUpdater {
         context: Context,
         appWidgetId: Int,
         page: Int = 0,
-    ) {
+    ) = synchronized(this) {
+        // One after the other: an older picture never replaces a newer one, and
+        // the large transfers of several widgets do not add up.
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
         val views = frame(app, appWidgetId, page)
@@ -46,8 +48,9 @@ object WidgetUpdater {
         val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
         val views = RemoteViews(context.packageName, layout)
 
-        views.setTextViewText(R.id.widget_title, list.title)
-        views.setViewVisibility(R.id.widget_title, visibleIf(list.title.isNotEmpty()))
+        views.setTextViewText(R.id.widget_title, list.content.title)
+        views.setViewVisibility(R.id.widget_title, visibleIf(list.content.title.isNotEmpty()))
+        views.setOnClickPendingIntent(R.id.widget_refresh, RssWidget.refresh(context, appWidgetId))
         views.setViewVisibility(R.id.widget_empty, visibleIf(list.rows.isEmpty()))
         views.setViewVisibility(R.id.widget_list, visibleIf(list.rows.isNotEmpty()))
         // The newer way sends all rows at once on every Android version from 12 on; see WidgetPages.

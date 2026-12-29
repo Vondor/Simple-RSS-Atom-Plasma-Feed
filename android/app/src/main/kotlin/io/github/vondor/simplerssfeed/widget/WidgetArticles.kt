@@ -3,18 +3,15 @@
 package io.github.vondor.simplerssfeed.widget
 
 import android.content.Context
-import io.github.vondor.simplerssfeed.core.model.Article
-
-/** What one home screen widget shows: its title ("" for none) and its articles, newest first. */
-data class WidgetContent(
-    val title: String,
-    val articles: List<Article>,
-)
+import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
+import io.github.vondor.simplerssfeed.data.WidgetStore
+import kotlinx.coroutines.runBlocking
 
 /**
- * Where a widget gets its articles from. Called on a background thread, also in
- * a process that Android has just started for the widget, so an implementation
- * reads what is stored and keeps nothing that only a screen could have set up.
+ * Where a widget gets what it shows. Called on a background thread, also in a
+ * process that Android has just started for the widget, so an implementation
+ * keeps nothing that only a screen could have set up. An [java.io.IOException]
+ * leaves the widget as it is.
  */
 fun interface ArticleSource {
     fun load(
@@ -23,9 +20,11 @@ fun interface ArticleSource {
     ): WidgetContent
 }
 
-/** The place where the storage of feeds plugs in. */
 object WidgetArticles {
-    /** Until storage exists: nothing in a release, test articles in a debug build. */
+    /** The articles of the last good refresh. */
+    val stored = ArticleSource { context, id -> runBlocking { WidgetStore.of(context).content(id) } }
+
+    /** Only tests put another one here. */
     @Volatile
-    var source: ArticleSource = buildTypeArticles
+    var source: ArticleSource = stored
 }

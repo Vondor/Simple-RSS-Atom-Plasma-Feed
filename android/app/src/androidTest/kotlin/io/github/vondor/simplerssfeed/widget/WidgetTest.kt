@@ -35,14 +35,14 @@ class WidgetTest {
     fun stop() {
         home?.close()
         browser.remove()
-        WidgetArticles.source = buildTypeArticles
+        WidgetArticles.source = WidgetArticles.stored
     }
 
     private fun homeScreen() = TestHomeScreen().also { home = it }
 
     @Test
     fun saysSoWhenThereAreNoArticles() {
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", emptyList()) }
+        WidgetArticles.source = TestArticles.source("", emptyList())
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("note that there are no articles", widget) {
@@ -56,7 +56,7 @@ class WidgetTest {
     fun aTapOpensWebPagesOnly() {
         val articles = TestArticles.list(2)
         val unsafe = articles[0].copy(link = "javascript:alert(1)")
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", listOf(unsafe, articles[1])) }
+        WidgetArticles.source = TestArticles.source("", listOf(unsafe, articles[1]))
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("two articles", widget) { widget.shownRows().size == 2 }
@@ -70,7 +70,7 @@ class WidgetTest {
     @Test
     fun aLinkWithASpaceOrBackslashOpensEncoded() {
         val article = TestArticles.list(1)[0].copy(link = "https://news.example.org/a b\\c")
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", listOf(article)) }
+        WidgetArticles.source = TestArticles.source("", listOf(article))
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("the article", widget) { widget.shownRows().size == 1 }
