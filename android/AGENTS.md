@@ -78,4 +78,4 @@ So the widget uses `RemoteViewsService`, and from Android 15 on it splits a list
 
 `0.YYMMDD.N` until the owner declares the first stable version, from git like the widget's (D-025). App tags start with `android-v`, so they never start the widget's release (`v*`).
 
-Only the release pull request changes `version.properties` (`tools/next-version.sh --write`). Its merge starts `.github/workflows/android-release.yml`, which leaves a signed draft; only a person publishes it. The draft is a pre-release so that the widget's stays the repository's "latest release". Steps and release key: [`RELEASE.md`](RELEASE.md).
+Only the release pull request changes `version.properties` (`tools/next-version.sh --write`). Its merge starts `.github/workflows/android-release.yml`, which builds, waits for the owner's approval, signs, and leaves a draft; only a person publishes it. **An agent never approves the environment `android-release` and never publishes a draft.** A run's files are public, so it uploads only unsigned ones. The draft is a pre-release so that the widget's stays the repository's "latest release". Steps and release key: [`RELEASE.md`](RELEASE.md).

@@ -18,13 +18,16 @@
 set -eu
 cd "$(dirname "$0")/.."
 write=false
-if [ "${1:-}" = --write ]; then
-    write=true
-    shift
-fi
-if [ $# -gt 0 ]; then
-    base=$1
-else
+base=""
+for argument; do
+    case "${argument}" in
+        --write) write=true ;;
+        -*) echo "next-version.sh: unknown option ${argument}" >&2; exit 1 ;;
+        *) [ -z "${base}" ] || { echo "next-version.sh: only one commit, please" >&2; exit 1; }
+           base=${argument} ;;
+    esac
+done
+if [ -z "${base}" ]; then
     git fetch -q --no-tags origin main
     base=FETCH_HEAD
 fi
@@ -36,6 +39,6 @@ numbers=$(sh tools/build-version.sh --properties "${next}")
 echo "${numbers}"
 
 if "${write}"; then
-    comments=$(grep '^#' version.properties)
+    comments=$(grep '^#' version.properties || true)
     printf '%s\n%s\n' "${comments}" "${numbers}" > version.properties
 fi

@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The public fingerprint of the owner's release key: one line of 64 characters
+# below this comment. tools/sign-release.sh signs with no other key. The line is
+# missing until the owner has made the key (RELEASE.md) and never changes after
+# the first release.

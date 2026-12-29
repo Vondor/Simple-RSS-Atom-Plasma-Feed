@@ -54,8 +54,13 @@ at() { GIT_COMMITTER_DATE="$1" sh "${next}" HEAD | head -n 1; }
 expect "next: a third merge on the same day" versionName=0.270118.2 at "2027-01-18T23:59:59Z"
 expect "next: the first merge of the next day" versionName=0.270119.0 at "2027-01-19T00:00:00Z"
 printf '# a comment\n' > android/version.properties
+written=$(printf '# a comment\nversionName=0.270118.2\nversionCode=27011802')
 GIT_COMMITTER_DATE="2027-01-18T23:30:00Z" sh "${next}" --write HEAD > /dev/null
-expect "next: written into the file" "$(printf '# a comment\nversionName=0.270118.2\nversionCode=27011802')" cat android/version.properties
+expect "next: written into the file" "${written}" cat android/version.properties
+printf '# a comment\n' > android/version.properties
+GIT_COMMITTER_DATE="2027-01-18T23:30:00Z" sh "${next}" HEAD --write > /dev/null
+expect "next: --write may stand last" "${written}" cat android/version.properties
+expect "next: unknown option" stopped sh "${next}" HEAD --wirte
 git add .
 commit "2027-01-18T23:45:00Z"
 expect "next: the merge gets the promised number" 27011802 sh "${script}" --code
