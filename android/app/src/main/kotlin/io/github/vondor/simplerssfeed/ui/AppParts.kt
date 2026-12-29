@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import io.github.vondor.simplerssfeed.data.WidgetStore
 import io.github.vondor.simplerssfeed.widget.RssWidget
+import io.github.vondor.simplerssfeed.work.RefreshScheduler
 
 /** What the screens need from the phone and from the rest of the app. */
 internal class AppParts(
@@ -26,7 +27,7 @@ internal class AppParts(
                 store = store,
                 widgets = PhoneWidgets(context.applicationContext),
                 // The place where the refreshing in the background plugs in.
-                refreshes = RefreshWhileOpen.of(context.applicationContext, store),
+                refreshes = RefreshScheduler(context),
             )
         }
     }

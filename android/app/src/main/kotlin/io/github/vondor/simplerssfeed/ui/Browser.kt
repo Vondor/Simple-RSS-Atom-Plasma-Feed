@@ -12,7 +12,7 @@ import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.widget.ArticleLinks
 
 /** The address to open for a link of a feed, or null when it is no web page (AGENTS.md, hard rule 5). */
-internal fun webAddress(link: String): String? = link.takeIf(ArticleLinks::mayOpen)
+internal fun webAddress(link: String): String? = ArticleLinks.toOpen(link)
 
 /** Opens a web page in the browser; anything else opens nothing. */
 internal fun openWebPage(

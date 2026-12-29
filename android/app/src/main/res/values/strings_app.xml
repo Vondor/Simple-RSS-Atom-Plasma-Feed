@@ -6,7 +6,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <!-- The texts of the app's screens. -->
 <resources>
     <!-- From the Plasma widget, word for word, so that its translations fit (translate/*.po). -->
-    <string name="app_no_title">No Title</string>
     <string name="app_never">Never</string>
     <string name="app_search">Search articles…</string>
     <string name="app_clear_search">Clear search</string>

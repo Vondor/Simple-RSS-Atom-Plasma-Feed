@@ -141,7 +141,7 @@ class WidgetStore internal constructor(
 
     /** Runs to its end even if the caller is cancelled, so a widget is never half deleted. */
     private suspend fun <T> locked(block: suspend () -> T): T =
-        lock.withLock { withContext(NonCancellable + Dispatchers.IO) { block() } }
+        withContext(NonCancellable + Dispatchers.IO) { lock.withLock { block() } }
 
     private fun folderOf(widgetId: Int) = File(folder, widgetId.toString())
 
