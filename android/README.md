@@ -11,7 +11,7 @@ Licence: GPL-3.0-or-later, with an additional permission for app stores: [`LICEN
 Needs Java 21 and the Android SDK (`ANDROID_HOME`) with `platforms;android-37.1` and `build-tools;36.0.0`. Run in this folder:
 
 ```
-sh tools/gradle.sh -p core test         # feed logic; needs no Android SDK
+sh tools/gradle.sh -p core test         # feed logic and loading; needs no Android SDK
 python3 tools/export-golden.py --check  # the test data still matches the widget (PySide6 6.12)
 sh tools/gradle.sh :app:assembleDebug            # test version, app/build/outputs/apk/debug/app-debug.apk
 sh tools/gradle.sh :app:lintDebug :app:lintRelease

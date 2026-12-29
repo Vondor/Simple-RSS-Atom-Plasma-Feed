@@ -91,6 +91,11 @@ android {
     }
 }
 
+// Android has its own HTTP code behind the JDK's classes, so the feed loader's tests run there too.
+android.sourceSets.named("androidTest") {
+    kotlin.directories += listOf("../core/src/testServer/kotlin", "../core/src/phoneTest/kotlin")
+}
+
 dependencies {
     if (findProject(":core") != null) {
         implementation(project(":core"))
@@ -100,6 +105,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
+    implementation(libs.coroutines.core)
 
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
