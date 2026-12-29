@@ -38,6 +38,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_nothing_hidden">ghItlh So\'lu\'be\'.</string>
     <string name="app_new_pattern">mu\' yIchel…</string>
     <string name="app_hidden_hint">ghItlh pong mung ghap mu\'vammey ngaSchugh, ghItlh So\'lu\'. mu\' pat lo\'laH je.</string>
+    <string name="app_show_search">nejmeH chovnatlh yI\'ang</string>
     <string name="no_title">pong Hutlh</string>
 
     <!-- Stays English. -->

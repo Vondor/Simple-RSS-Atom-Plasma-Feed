@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rssreader\n"
 "Report-Msgid-Bugs-To: dev@serpentsoftware.de\n"
-"POT-Creation-Date: 2026-11-18 11:05+0000\n"
+"POT-Creation-Date: 2026-12-29 17:29+0000\n"
 "PO-Revision-Date: 2026-07-23 18:15+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Quenya <https://eldamo.org/>\n"
@@ -36,6 +36,10 @@ msgstr "Á lav lusta, ar essë ua tanina"
 #: contents/ui/configGeneral.qml
 msgid "Refresh Interval:"
 msgstr "Envinyatiéno lúmë:"
+
+#: contents/ui/configGeneral.qml
+msgid "Show the search field"
+msgstr "Tana i cesta-nómë"
 
 #: contents/ui/configGeneral.qml
 msgid "RSS Feed Sources:"

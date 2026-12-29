@@ -37,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_nothing_hidden">Ua ëar nurtainë sinyar.</string>
     <string name="app_new_pattern">Á napanë quetta…</string>
     <string name="app_hidden_hint">Sinyar yaiva essë hya ehtelë samë quetta sine nar nurtainë. Tengwi alte hya pityë ua valir. Tengwi Regex mahtar yando.</string>
+    <string name="app_show_search">Tana i cesta-nómë</string>
     <string name="no_title">Ú essëo</string>
 
     <!-- Stays English. -->

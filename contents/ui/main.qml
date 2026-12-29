@@ -28,6 +28,8 @@ PlasmoidItem {
     property bool initializing: false  // blocks Connections writes during startup restore
     property bool removedByUser: false // the user removed this widget and has not undone it
 
+    readonly property bool showSearch: Plasmoid.configuration.showSearch
+
     property string currentTitle: {
         try {
             return Plasmoid.configuration.customTitle.trim();
@@ -95,6 +97,8 @@ PlasmoidItem {
         property string excludeRegexJson: "[]"
         property string customTitle: ""
         property int refreshTime: 15
+        // A file written before this setting existed has no value: the field stays (D-032).
+        property bool showSearch: true
         // Becomes true after the first successful seed so Component.onCompleted
         // knows to RESTORE from here rather than seed from Plasmoid.configuration.
         property bool seeded: false
@@ -129,6 +133,7 @@ PlasmoidItem {
             instanceSettings.excludeRegexJson = "[]";
             instanceSettings.customTitle = "";
             instanceSettings.refreshTime = 15;
+            instanceSettings.showSearch = true;
             instanceSettings.seeded = false;
             instanceSettings.sync();
         } catch (e) {}
@@ -152,6 +157,10 @@ PlasmoidItem {
         function onCustomTitleChanged() {
             if (!root.initializing)
                 instanceSettings.customTitle = Plasmoid.configuration.customTitle;
+        }
+        function onShowSearchChanged() {
+            if (!root.initializing)
+                instanceSettings.showSearch = Plasmoid.configuration.showSearch;
         }
         function onRefreshTimeChanged() {
             if (!root.initializing) {
@@ -226,6 +235,13 @@ PlasmoidItem {
 
             QQC2.TextField {
                 id: searchInput
+                // Hiding the field ends a search, or articles would stay away
+                // without a sign why. Not "onVisibleChanged": that also runs
+                // when the popup closes.
+                readonly property bool shown: root.showSearch
+                onShownChanged: if (!shown)
+                    text = ""
+                visible: shown
                 placeholderText: i18n("Search articles…")
                 Layout.fillWidth: true
                 text: root.searchQuery
@@ -537,6 +553,7 @@ PlasmoidItem {
             Plasmoid.configuration.excludeRegexJson = instanceSettings.excludeRegexJson;
             Plasmoid.configuration.customTitle = instanceSettings.customTitle;
             Plasmoid.configuration.refreshTime = instanceSettings.refreshTime;
+            Plasmoid.configuration.showSearch = instanceSettings.showSearch;
         } else {
             // First run of this widget: seed Settings from Plasmoid.configuration so that
             // any sources already configured (in older versions) are preserved. Also the
@@ -546,6 +563,7 @@ PlasmoidItem {
             instanceSettings.excludeRegexJson = Plasmoid.configuration.excludeRegexJson;
             instanceSettings.customTitle = Plasmoid.configuration.customTitle;
             instanceSettings.refreshTime = Plasmoid.configuration.refreshTime;
+            instanceSettings.showSearch = Plasmoid.configuration.showSearch;
             instanceSettings.seeded = true;
             instanceSettings.removed = false;
         }

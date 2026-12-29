@@ -20,5 +20,8 @@
     <entry name="excludeRegexJson" type="String">
       <default>[]</default>
     </entry>
+    <entry name="showSearch" type="Bool">
+      <default>true</default>
+    </entry>
   </kgroup>
 </kcfg>

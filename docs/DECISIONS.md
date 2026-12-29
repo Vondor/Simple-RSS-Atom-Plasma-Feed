@@ -37,7 +37,7 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | D-029 | 2026-12-29 | The app is native Kotlin with Compose and Glance, with the dependencies in `android/THIRD_PARTY.md` and none that are non-free. Proposed by Claude (Opus 5.6); takes effect when the owner merges. | The product is a home screen widget, which is native code in any framework; F-Droid accepts free software only. | this PR |
 | D-030 | | Reserved: the app's application id (proposal `io.github.vondor.simplerssfeed`). | | `android/AGENTS.md` |
 | D-031 | | Reserved: Glance or `RemoteViewsService` for long widget lists (step A7). | | `docs/ROADMAP.md` |
-| D-032 | | Reserved: spare, Android app. | | |
+| D-032 | 2026-12-29 | The search field can be hidden with "Show the search field", for each widget and on by default, in the Plasma widget and in the Android app. Settings stored before keep the field. Hiding it ends a running search. Decided by the owner. | More room for articles for those who do not search. | this PR |
 | D-033 | | Reserved: spare, Android app. | | |
 | D-034 | 2026-12-29 | CI runs a check only when the change can affect it: the widget's package and distribution tests for changes of the widget, the app's build and test phones for changes of `android/`. `ci/changed-parts.sh` sorts the paths; an unknown path, a run by hand and the weekly run check everything of the workflow. Sign-off, licence headers and lint always run. Decided by the owner. | No waiting for checks that cannot find anything. | this PR |
 

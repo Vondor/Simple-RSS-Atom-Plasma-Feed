@@ -14,7 +14,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <plurals name="app_minutes">
         <item quantity="other">lúminci</item>
     </plurals>
-    <string name="app_show_search">Á tana i cestalë</string>
     <string name="app_interval_less">Lúmë ambë sinta</string>
     <string name="app_interval_more">Lúmë ambë anda</string>
     <string name="app_add_widget">Á napanë i carmo</string>
