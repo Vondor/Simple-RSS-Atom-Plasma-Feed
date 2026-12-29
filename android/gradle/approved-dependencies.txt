@@ -1,0 +1,82 @@
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Read by gradle/dependency-check.gradle.kts in every build.
+#
+# group:name:version  a library the app asks for itself. The owner approves it,
+#                     and it is in THIRD_PARTY.md. Adding one is a human gate.
+# group:name          a library that one of those brings along, in any version;
+#                     group:* stands for the whole group.
+#
+# In both lists only free licences, taken from the packages' own metadata:
+# everything is Apache-2.0 except the protobuf copies inside DataStore and Glance
+# (BSD-3-Clause) and, in the tests only, JUnit (EPL-1.0) and Hamcrest (BSD).
+
+# --- Asked for by the app ----------------------------------------------------
+org.jetbrains.kotlin:kotlin-stdlib:2.4.21
+org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0
+org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0
+org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0
+androidx.activity:activity-compose:1.13.1
+androidx.compose:compose-bom:2026.12.00
+androidx.compose.foundation:foundation:1.13.1
+androidx.compose.material3:material3:1.5.0
+androidx.compose.ui:ui:1.13.1
+androidx.datastore:datastore:1.3.0
+androidx.glance:glance-appwidget:1.2.0
+androidx.work:work-runtime:2.12.0
+
+# --- Asked for by the tests --------------------------------------------------
+androidx.compose.ui:ui-test-junit4:1.13.1
+androidx.test:runner:1.7.0
+androidx.test.ext:junit:1.3.0
+androidx.test.uiautomator:uiautomator:2.4.1
+junit:junit:4.13.2
+
+# --- Brought along, app ------------------------------------------------------
+androidx.activity:*
+androidx.annotation:*
+androidx.arch.core:*
+androidx.autofill:*
+androidx.collection:*
+androidx.compose.animation:*
+androidx.compose.foundation:*
+androidx.compose.material3:*
+androidx.compose.material:*
+androidx.compose.runtime:*
+androidx.compose.ui:*
+androidx.concurrent:*
+androidx.core:*
+androidx.customview:*
+androidx.datastore:*
+androidx.emoji2:*
+androidx.glance:*
+androidx.graphics:*
+androidx.interpolator:*
+androidx.lifecycle:*
+androidx.navigationevent:*
+androidx.profileinstaller:*
+androidx.room:*
+androidx.savedstate:*
+androidx.sqlite:*
+androidx.startup:*
+androidx.tracing:*
+androidx.versionedparcelable:*
+androidx.window:*
+androidx.work:*
+com.google.guava:listenablefuture
+com.squareup.okio:*
+org.jetbrains:annotations
+org.jetbrains.kotlin:kotlin-stdlib
+org.jetbrains.kotlinx:*
+org.jspecify:jspecify
+
+# --- Brought along, tests ----------------------------------------------------
+androidx.test:*
+androidx.test.espresso:*
+androidx.test.services:*
+androidx.test.uiautomator:*
+com.google.code.findbugs:jsr305
+com.google.errorprone:error_prone_annotations
+javax.inject:javax.inject
+org.hamcrest:*

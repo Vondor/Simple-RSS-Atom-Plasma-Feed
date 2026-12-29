@@ -5,3 +5,20 @@ The Android version of the RSS Feed Plasmoid: a home screen widget that merges a
 It does the same as the Plasma widget: search, hidden words, title, refresh interval, several independent widgets. No login, no ads, no tracking, no server. Where Android forces a difference, see [`AGENTS.md`](AGENTS.md), "Differences from the Plasma widget".
 
 Licence: GPL-3.0-or-later, with an additional permission for app stores: [`LICENSE-APP-STORE.md`](LICENSE-APP-STORE.md).
+
+## Build and check
+
+Needs Java 21 and the Android SDK (`ANDROID_HOME`) with `platforms;android-37.1` and `build-tools;36.0.0`. Run in this folder:
+
+```
+sh tools/gradle.sh -p core test         # feed logic; needs no Android SDK
+python3 tools/export-golden.py --check  # the test data still matches the widget (PySide6 6.12)
+sh tools/gradle.sh :app:assembleDebug            # test version, app/build/outputs/apk/debug/app-debug.apk
+sh tools/gradle.sh :app:lintDebug :app:lintRelease
+sh tools/gradle.sh checkDependencies             # only approved, free libraries (every build runs it too)
+sh tools/ktlint.sh                      # code style; --format fixes it
+sh tools/test-build-version.sh          # version number
+sh tools/emulator-test.sh 36            # starts the app on Android 16 (28: Android 9); needs /dev/kvm
+```
+
+Name, application id and addresses are in `brand.properties`. The version number comes from git (`tools/build-version.sh`); `version.properties` is only for a source archive without git, and only a release changes it. GitHub runs the same checks (`.github/workflows/android.yml`) when something in this folder changes.

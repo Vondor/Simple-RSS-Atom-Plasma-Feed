@@ -1,0 +1,121 @@
+name: Android
+
+# Checks of the Android app (android/AGENTS.md). Runs only when the app, the
+# widget's feed reading it copies, or this file changes, so none of these jobs may become a required check in the main
+# ruleset: a pull request for the widget would then wait for them forever.
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: android
+
+# Java 21 and the Android SDK come with the runner image; Gradle comes through
+# tools/gradle.sh, with its checksum. No third-party actions.
+jobs:
+  core:
+    name: "Android: core tests"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Full history: the version number counts the day's merges (D-025).
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Use Java 21
+        run: echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+      - name: Version number
+        run: |
+          sh tools/test-build-version.sh
+          sh tools/build-version.sh --properties
+      - name: Feed logic
+        if: hashFiles('android/core/build.gradle.kts') != ''
+        run: sh tools/gradle.sh --console=plain -p core test
+      # The app must read feeds like the widget. This fails when feedparser.js
+      # changed and the app's test data did not; the pin is the one in ci.yml.
+      - name: Same answers as the widget
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/qt"
+          "${RUNNER_TEMP}/qt/bin/pip" install -q "pyside6-essentials==6.12.0"
+          "${RUNNER_TEMP}/qt/bin/python" tools/export-golden.py --check
+
+  app:
+    name: "Android: app, lint and dependencies"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Use Java 21
+        run: echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+      - name: Code style (ktlint)
+        run: sh tools/ktlint.sh
+      - name: Android SDK
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Dependencies
+        run: sh tools/gradle.sh --console=plain checkDependencies
+      - name: Build (test version, release, bundle) and Android lint
+        run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleRelease :app:bundleRelease :app:lintDebug :app:lintRelease
+      - name: Name, id and version in the APKs
+        run: |
+          sh tools/check-apk.sh debug app/build/outputs/apk/debug/app-debug.apk
+          sh tools/check-apk.sh release app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -l app/build/outputs/apk/*/*.apk app/build/outputs/bundle/release/*.aab
+      - uses: actions/upload-artifact@v6
+        with:
+          name: android-test-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: android-lint-report
+          path: android/app/build/reports/lint-results-*.html
+
+  emulator:
+    name: "Android: starts on Android ${{ matrix.android }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { android: 9, api: 28 }
+          - { android: 16, api: 36 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Use Java 21
+        run: echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+      - name: Let the emulator use the processor's virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Android SDK
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Start test
+        run: sh tools/emulator-test.sh ${{ matrix.api }}
+      - uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: android-start-test-${{ matrix.android }}
+          path: |
+            android/build/emulator-*.log
+            android/app/build/reports/androidTests/
