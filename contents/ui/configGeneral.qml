@@ -22,6 +22,7 @@ Item {
 
     property alias cfg_refreshTime: refreshTimeSpinBox.value
     property alias cfg_customTitle: titleField.text
+    property alias cfg_showSearch: showSearchCheckBox.checked
     property string cfg_sourcesJson: ""
     property string cfg_excludeRegexJson: ""
 
@@ -31,6 +32,7 @@ Item {
     // opens without warnings.
     property int cfg_refreshTimeDefault
     property string cfg_customTitleDefault
+    property bool cfg_showSearchDefault
     property string cfg_sourcesJsonDefault
     property string cfg_excludeRegexJsonDefault
 
@@ -225,6 +227,14 @@ Item {
             Item {
                 Layout.fillWidth: true
             }
+        }
+
+        // --- Search field ----------------------------------------------
+        QQC2.CheckBox {
+            id: showSearchCheckBox
+            text: i18n("Show the search field")
+            Layout.fillWidth: true
+            Layout.leftMargin: page.formLabelWidth + Kirigami.Units.smallSpacing
         }
 
         Kirigami.Separator {

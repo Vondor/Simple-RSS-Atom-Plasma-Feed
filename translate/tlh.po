@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rssreader\n"
 "Report-Msgid-Bugs-To: dev@serpentsoftware.de\n"
-"POT-Creation-Date: 2026-11-18 11:05+0000\n"
+"POT-Creation-Date: 2026-12-29 17:29+0000\n"
 "PO-Revision-Date: 2026-07-23 18:11+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Klingon <https://www.kli.org/>\n"
@@ -35,6 +35,10 @@ msgstr "pong DaneHbe'chugh, yImoHaq"
 #: contents/ui/configGeneral.qml
 msgid "Refresh Interval:"
 msgstr "chu'moHmeH poH:"
+
+#: contents/ui/configGeneral.qml
+msgid "Show the search field"
+msgstr "nejmeH chovnatlh yI'ang"
 
 #: contents/ui/configGeneral.qml
 msgid "RSS Feed Sources:"

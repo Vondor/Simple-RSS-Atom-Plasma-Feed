@@ -46,7 +46,6 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 | A15 | Whole-app test, test version | open |
 | A16 | Signed release, F-Droid readiness | open |
 | A17 | Store texts and handover | open |
-| A18 | Plasma widget: mention the app on its About page and in the README, once the app can be downloaded | open |
 
 ## User Sprints
 <!-- one block per Sprint (testers, dates), then one line per kept item with a blank line between items, so parallel steps setting their own status never touch neighbouring lines -->

@@ -86,6 +86,7 @@ Right-click the widget and choose **Configure RSS Feed Plasmoid…**
 | --- | --- |
 | **Widget Title** | Optional heading. Leave it empty to hide the title and save space. |
 | **Refresh Interval** | How often all feeds are reloaded, in minutes (default: 15). |
+| **Show the search field** | Turn it off to hide the search field and leave more room for articles (default: on). |
 | **RSS Feed Sources** | The feed addresses to read. RSS and Atom feeds can be mixed freely. Paste an address and press **Add**; `https://` is added when it is missing, and an address you pasted but did not add is still saved when you press **OK** or **Apply**. The default source is the KDE announcements feed. |
 | **Hide Articles Matching** | Words that hide every article whose title or source contains one of them, not case-sensitive. Regular expressions work too, for example `sponsored|advert`; text that is not a valid expression, such as `C++`, is matched as written. |
 

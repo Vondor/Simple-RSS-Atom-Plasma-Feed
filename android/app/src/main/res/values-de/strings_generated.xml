@@ -39,6 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_nothing_hidden">Es werden keine Artikel ausgeblendet.</string>
     <string name="app_new_pattern">Wort hinzufügen …</string>
     <string name="app_hidden_hint">Artikel, deren Titel oder Quelle eines dieser Wörter enthält, werden ausgeblendet. Groß- und Kleinschreibung spielt keine Rolle. Reguläre Ausdrücke funktionieren auch.</string>
+    <string name="app_show_search">Suchfeld anzeigen</string>
     <string name="no_title">Ohne Titel</string>
 
     <!-- Stays English. -->

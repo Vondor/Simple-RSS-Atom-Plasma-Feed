@@ -20,7 +20,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$d bis %2$d Minute. Das Handy kann die Aktualisierung verzögern, um Akku zu sparen.</item>
         <item quantity="other">%1$d bis %2$d Minuten. Das Handy kann die Aktualisierung verzögern, um Akku zu sparen.</item>
     </plurals>
-    <string name="app_show_search">Suchfeld anzeigen</string>
     <string name="app_show_search_hint">Im Widget auf dem Startbildschirm. Die ganze Liste in der App hat immer eins.</string>
     <string name="app_interval_less">Kürzeres Intervall</string>
     <string name="app_interval_more">Längeres Intervall</string>
