@@ -116,7 +116,7 @@ internal class TestHomeScreen : AutoCloseable {
         }
     }
 
-    /** Pulls the widget to another size, as a user does. */
+    /** Pulls the widget to another size, as a user does; the sizes are those the app gets for its own content. */
     fun resize(
         widget: HostView,
         widthDp: Int,
@@ -133,10 +133,18 @@ internal class TestHomeScreen : AutoCloseable {
         val density = context.resources.displayMetrics.density
         view.layoutParams =
             view.layoutParams.apply {
-                width = (widthDp * density).toInt()
-                height = (heightDp * density).toInt()
+                width = (widthDp * density).toInt() + view.paddingLeft + view.paddingRight
+                height = (heightDp * density).toInt() + view.paddingTop + view.paddingBottom
             }
-        view.updateAppWidgetSize(Bundle(), widthDp, lying.second, lying.first, heightDp)
+        // Android's own function for this takes off its margin, which not every version puts around a widget.
+        val sizes =
+            Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, widthDp)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, lying.second)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, lying.first)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
+            }
+        manager.updateAppWidgetOptions(view.appWidgetId, sizes)
     }
 
     /** Something like a wallpaper, for the pictures. */

@@ -248,7 +248,8 @@ class WidgetStatesTest(
                 home.waitFor("room at $width x $height, state $number", widget) {
                     val list = widget.list
                     val density = widget.resources.displayMetrics.density
-                    widget.shownRows().isNotEmpty() && widget.height == (height * density).toInt() &&
+                    widget.shownRows().isNotEmpty() &&
+                        widget.height - widget.paddingTop - widget.paddingBottom == (height * density).toInt() &&
                         list!!.height >= ROOM_DP * density
                 }
             }
