@@ -24,6 +24,30 @@
 | 9: issue #34, settings of a reused `Plasmoid.id` (D-022) | high | Owner's choice of the clear-on-removal option; settings storage, owner gate | after 8 | per issue |
 | 10: issue #38, cleanups (D-023) | low | Owner merges (workflow change is a CI gate) | docs any time; workflow after step 9 | per issue |
 
+## Android app (D-026)
+A 1:1 Android version of the widget, stage Alpha. One pull request per step.
+
+| Step | What | Status |
+|---|---|---|
+| A1 | Folder, rules, licence, dependency list | this PR |
+| A2 | Build, version number, automatic checks, emulator | open |
+| A3 | Feed reading, checked against `feedparser.js` | open |
+| A4 | Hidden words, duplicates, order, search | open |
+| A5 | Loading feeds | open |
+| A6 | Storage per widget | open |
+| A7 | Trial: long list in a home screen widget | open |
+| A8 | Refresh in the background | open |
+| A9 | Home screen widget | open |
+| A10 | Full list with search | open |
+| A11 | Settings page | open |
+| A12 | Start page and About | open |
+| A13 | Four languages | open |
+| A14 | Accessibility | open |
+| A15 | Whole-app test, test version | open |
+| A16 | Signed release, F-Droid readiness | open |
+| A17 | Store texts and handover | open |
+| A18 | Plasma widget: mention the app on its About page and in the README, once the app can be downloaded | open |
+
 ## User Sprints
 <!-- one block per Sprint (testers, dates), then one line per kept item with a blank line between items, so parallel steps setting their own status never touch neighbouring lines -->
 
