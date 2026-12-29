@@ -1,15 +1,16 @@
 name: Android
 
 # Checks of the Android app (android/AGENTS.md). Runs only when the app, the
-# widget's feed reading or translations it copies, or this file changes, so none
+# widget's feed reading or translations it copies, a script it needs, the licence text it shows, or this file changes. Of those,
+# a change of the widget runs only the quick job that compares the copies. So none
 # of these jobs may become a required check in the main ruleset: a pull request
 # for the widget would then wait for them forever.
 on:
   push:
     branches: [main]
-    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", "ci/build-version.sh", "ci/changed-parts.sh", "LICENSE", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", "ci/build-version.sh", "ci/changed-parts.sh", "LICENSE", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +27,24 @@ defaults:
 # Java 21 and the Android SDK come with the runner image; Gradle comes through
 # tools/gradle.sh, with its checksum. No third-party actions.
 jobs:
+  # Whether the app itself changed, ci/changed-parts.sh (D-034). If this job
+  # fails, the others run.
+  changes:
+    name: "Android: what changed"
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.parts.outputs.app }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      # A pull request is checked out merged, so its first parent is main.
+      - name: Parts that this change can affect
+        id: parts
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: sh ../ci/changed-parts.sh "${BEFORE}" | tee -a "${GITHUB_OUTPUT}"
+
   core:
     name: "Android: core tests"
     runs-on: ubuntu-latest
@@ -57,6 +76,8 @@ jobs:
 
   app:
     name: "Android: app, lint and dependencies"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -91,6 +112,8 @@ jobs:
 
   emulator:
     name: "Android: starts on Android ${{ matrix.android }}"
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:

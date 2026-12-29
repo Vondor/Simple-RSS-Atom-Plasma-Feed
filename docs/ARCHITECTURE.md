@@ -14,7 +14,7 @@ A Plasma 6 KPackage (`Plasma/Applet`) of plain QML. `main.qml` reads the instanc
 | `contents/ui/configGeneral.qml` | settings page (title, interval, sources, blacklist) | QtQuick, Controls, Layouts, Kirigami |
 | `contents/config/main.xml`, `config.qml` | settings schema and settings pages | KConfigXT |
 | `contents/locale/` | compiled translations, built from `translate/*.po` | gettext at build time only |
-| `ci/` | package checks, format lints (`lint.sh`), feed parser cases (`test-parser.py`, D-015), translation check, `.plasmoid` build, stock-distro install test | Python 3, zip, gettext, shellcheck, qmlformat and PySide6 (CI only), containers |
+| `ci/` | package checks, format lints (`lint.sh`), feed parser cases (`test-parser.py`, D-015), translation check, `.plasmoid` build, stock-distro install test, which parts a change can affect (`changed-parts.sh`, D-034) | Python 3, zip, gettext, shellcheck, qmlformat and PySide6 (CI only), containers |
 
 The Android app in `android/` is a separate program that shares no code with the widget; its rules are in `android/AGENTS.md`.
 
