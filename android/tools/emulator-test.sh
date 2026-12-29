@@ -15,7 +15,10 @@ image="system-images;android-${api};default;x86_64"
 avd="start-test-${api}"
 serial="emulator-5554"
 adb="${ANDROID_HOME}/platform-tools/adb"
-mkdir -p build
+# avdmanager and the emulator look in different folders when XDG_CONFIG_HOME is
+# set, as on GitHub, so name one for both.
+export ANDROID_AVD_HOME="${PWD}/build/avd"
+mkdir -p build "${ANDROID_AVD_HOME}"
 log="build/emulator-${api}.log"
 
 yes | "${bin}/sdkmanager" --install platform-tools emulator "${image}" > /dev/null

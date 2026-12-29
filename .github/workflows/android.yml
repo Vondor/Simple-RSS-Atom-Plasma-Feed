@@ -1,14 +1,14 @@
 name: Android
 
-# Checks of the Android app (android/AGENTS.md). Runs only when the app or this
-# file changes, so none of these jobs may become a required check in the main
+# Checks of the Android app (android/AGENTS.md). Runs only when the app, the
+# widget's feed reading it copies, or this file changes, so none of these jobs may become a required check in the main
 # ruleset: a pull request for the widget would then wait for them forever.
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,13 @@ jobs:
       - name: Feed logic
         if: hashFiles('android/core/build.gradle.kts') != ''
         run: sh tools/gradle.sh --console=plain -p core test
+      # The app must read feeds like the widget. This fails when feedparser.js
+      # changed and the app's test data did not; the pin is the one in ci.yml.
+      - name: Same answers as the widget
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/qt"
+          "${RUNNER_TEMP}/qt/bin/pip" install -q "pyside6-essentials==6.12.0"
+          "${RUNNER_TEMP}/qt/bin/python" tools/export-golden.py --check
 
   app:
     name: "Android: app, lint and dependencies"
