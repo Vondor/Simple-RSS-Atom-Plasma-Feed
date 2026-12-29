@@ -113,15 +113,20 @@ jobs:
   emulator:
     name: "Android: starts on Android ${{ matrix.android }}"
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    # Not again after the merge: the pull request was tested merged with main.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { android: 9, api: 28 }
-          - { android: 16, api: 36 }
+          # Two machines share the tests of one phone, because some machines
+          # need twice as long as others.
+          - { android: "9, half 1", api: 28, half: 1 }
+          - { android: "9, half 2", api: 28, half: 2 }
+          - { android: "16, half 1", api: 36, half: 1 }
+          - { android: "16, half 2", api: 36, half: 2 }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -138,18 +143,18 @@ jobs:
       - name: Build
         run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Start test
-        run: sh tools/emulator-test.sh ${{ matrix.api }}
+        run: sh tools/emulator-test.sh ${{ matrix.api }} ${{ matrix.half }}
       # Also when all is well: how the widget looks, and how long its updates took.
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: android-widget-${{ matrix.android }}
+          name: android-widget-${{ matrix.api }}-${{ matrix.half }}
           path: android/build/widget-test-*/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: android-start-test-${{ matrix.android }}
+          name: android-start-test-${{ matrix.api }}-${{ matrix.half }}
           path: |
             android/build/emulator-*.log
             android/app/build/reports/androidTests/

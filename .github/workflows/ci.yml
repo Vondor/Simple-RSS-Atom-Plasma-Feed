@@ -180,11 +180,12 @@ jobs:
     container: fedora:44
     steps: *distro-test
 
-  # Early warning for the next releases; allowed to fail.
+  # Early warning for the next releases; allowed to fail. Only in the weekly run
+  # and by hand: they change by themselves, not through a pull request.
   ubuntu-next:
     name: Ubuntu devel (next)
     needs: package
-    if: *package-is-built
+    if: ${{ !cancelled() && needs.package.result == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     container: ubuntu:devel
     continue-on-error: true
@@ -193,7 +194,7 @@ jobs:
   fedora-next:
     name: Fedora Rawhide (next)
     needs: package
-    if: *package-is-built
+    if: ${{ !cancelled() && needs.package.result == 'success' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     container: fedora:rawhide
     continue-on-error: true
