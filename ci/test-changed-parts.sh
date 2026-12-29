@@ -9,37 +9,42 @@ set -eu
 cd "$(dirname "$0")/.."
 bad=0
 
-check() { # <what> <expected widget> <expected app> <what the script said>
-    if [ "$4" = "widget=$2
-app=$3" ]; then
+check() { # <what> <expected widget> <expected app> <expected copies> <what the script said>
+    if [ "$5" = "widget=$2
+app=$3
+copies=$4" ]; then
         echo "ok: $1"
     else
-        echo "WRONG: $1: expected $2 $3, got: $4"
+        echo "WRONG: $1: expected $2 $3 $4, got: $5"
         bad=1
     fi
 }
-files() { # <expected widget> <expected app> <path>...
+files() { # <expected widget> <expected app> <expected copies> <path>...
     widget=$1
     app=$2
-    shift 2
-    check "$*" "$widget" "$app" "$(printf '%s\n' "$@" | sh ci/changed-parts.sh --files)"
+    copies=$3
+    shift 3
+    check "$*" "$widget" "$app" "$copies" "$(printf '%s\n' "$@" | sh ci/changed-parts.sh --files)"
 }
 
-files true false contents/ui/main.qml
-files true false translate/de.po metadata.json
-files true false ci/lint.sh
-files true false .github/workflows/ci.yml
-files true true ci/changed-parts.sh
-files true true ci/build-version.sh
-files true true LICENSE
-files false true android/app/build.gradle.kts
-files false true android/THIRD_PARTY.md
-files false true .github/workflows/android.yml
-files false false docs/ROADMAP.md README.md android/AGENTS.md
-files false true docs/ROADMAP.md android/core/build.gradle.kts
-files true true contents/ui/main.qml android/app/build.gradle.kts
-files true true REUSE.toml
-files true true a-new-folder/file
+files true false false contents/ui/main.qml
+files true false true translate/de.po metadata.json
+files true false true contents/ui/feedparser.js
+files true false true ci/test-parser.py
+files true false false translate/build.sh
+files true false false ci/lint.sh
+files true false false .github/workflows/ci.yml
+files true true false ci/changed-parts.sh
+files true true false ci/build-version.sh
+files true true false LICENSE
+files false true false android/app/build.gradle.kts
+files false true false android/THIRD_PARTY.md
+files false true false .github/workflows/android.yml
+files false false false docs/ROADMAP.md README.md android/AGENTS.md
+files false true false docs/ROADMAP.md android/core/build.gradle.kts
+files true true false contents/ui/main.qml android/app/build.gradle.kts
+files true true false REUSE.toml
+files true true false a-new-folder/file
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -54,12 +59,12 @@ save() {
 save first
 echo b > "$work/android/b ä"
 save app
-check "a commit for the app" false true "$(sh "$work/ci/changed-parts.sh" HEAD~1)"
+check "a commit for the app" false true false "$(sh "$work/ci/changed-parts.sh" HEAD~1)"
 git -C "$work" mv contents/a android/a
 save move
-check "a file moved from the widget to the app" true true "$(sh "$work/ci/changed-parts.sh" HEAD~1 HEAD)"
-check "nothing changed" false false "$(sh "$work/ci/changed-parts.sh" HEAD)"
-check "no commit given" true true "$(sh "$work/ci/changed-parts.sh" 2>/dev/null)"
-check "a commit that is not there" true true \
+check "a file moved from the widget to the app" true true false "$(sh "$work/ci/changed-parts.sh" HEAD~1 HEAD)"
+check "nothing changed" false false false "$(sh "$work/ci/changed-parts.sh" HEAD)"
+check "no commit given" true true true "$(sh "$work/ci/changed-parts.sh" 2>/dev/null)"
+check "a commit that is not there" true true true \
     "$(sh "$work/ci/changed-parts.sh" 0000000000000000000000000000000000000000 2>/dev/null)"
 exit "$bad"
