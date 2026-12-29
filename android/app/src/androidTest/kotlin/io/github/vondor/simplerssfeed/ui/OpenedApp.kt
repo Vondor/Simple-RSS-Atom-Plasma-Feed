@@ -15,9 +15,12 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -130,6 +133,25 @@ internal class OpenedApp(
         id: Int,
         vararg values: Any,
     ) = waitFor(hasText(text(id, *values)))
+
+    /**
+     * Waits until the list on the screen has the text, then goes back to its top.
+     * A list builds only what fits on the screen, so [waitFor] misses what is further down.
+     */
+    fun waitInList(matcher: SemanticsMatcher) {
+        val list = rule.onNode(hasScrollToNodeAction())
+        rule.waitUntil("a list with a node that ${matcher.description}", WAIT_MS) {
+            try {
+                list.performScrollToNode(matcher)
+                true
+            } catch (_: AssertionError) {
+                false
+            } catch (_: IllegalStateException) {
+                false
+            }
+        }
+        list.performScrollToIndex(0)
+    }
 
     /** Waits for something that is not on the screen, such as a file. */
     fun waitUntil(ready: () -> Boolean) = rule.waitUntil(WAIT_MS, ready)

@@ -168,7 +168,7 @@ class PicturesTest(
             compose.onNode(app.button(row)).performScrollTo().performClick()
             app.waitFor(app.button(R.string.app_back))
             // The long texts come from a file a moment later.
-            if (name == "licence") app.waitFor(hasText("Additional permission for app stores"))
+            if (name == "licence") app.waitInList(hasText("Additional permission for app stores"))
             picture(name)
             app.checkNothingIsCutOff()
             app.checkControls()
