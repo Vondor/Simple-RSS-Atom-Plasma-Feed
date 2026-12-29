@@ -18,6 +18,7 @@ import io.github.vondor.simplerssfeed.ui.AppParts
 import io.github.vondor.simplerssfeed.ui.Page
 import io.github.vondor.simplerssfeed.ui.Pages
 import io.github.vondor.simplerssfeed.ui.Screen
+import io.github.vondor.simplerssfeed.widget.WidgetPreview
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -36,6 +37,8 @@ class MainActivity : ComponentActivity() {
         // Here and not in the first drawing: Android may hand over a new intent before it.
         val saved = savedInstanceState?.let { BundleCompat.getSerializable(it, PAGES, ArrayList::class.java) }
         pages = saved?.let(Pages::restore) ?: Pages(AppIntents.page(intent, parts.widgets.ids()))
+        // Also for a new version or another language of the phone.
+        saving.launch(Dispatchers.IO) { WidgetPreview.handOver(applicationContext) }
         setContent {
             App(parts, pages, save = ::save, leave = ::finish)
         }

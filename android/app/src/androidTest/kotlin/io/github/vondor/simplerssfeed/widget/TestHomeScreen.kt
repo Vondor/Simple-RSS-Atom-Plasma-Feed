@@ -11,6 +11,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -19,12 +20,14 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.ListView
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
-import io.github.vondor.simplerssfeed.MainActivity
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.data.WidgetStore
@@ -55,9 +58,12 @@ internal class TestHomeScreen : AutoCloseable {
         shell("wm dismiss-keyguard")
         shell("mkdir -p $PICTURES")
         shell("appwidget grantbind --package ${context.packageName} --user 0")
+        SteadyWidgets.keep(context)
         activity =
             instrumentation.startActivitySync(
-                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                // Declared in the manifest of the debug build, which says why.
+                Intent(context, Activity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             )
         screen = FrameLayout(context)
         onMain {
@@ -73,12 +79,14 @@ internal class TestHomeScreen : AutoCloseable {
      * @param settings stored before Android tells the app about the widget. The
      * widget then counts as known and loads nothing by itself. With null it is
      * new, as for a user, and loads the default feed.
+     * @param lying the size when the phone lies on its side, as a home screen reports it
      */
     fun addWidget(
         settings: WidgetSettings? = WidgetSettings(feeds = emptyList()),
         widthDp: Int = 360,
         heightDp: Int = 520,
         gravity: Int = Gravity.CENTER,
+        lying: Pair<Int, Int> = widthDp to heightDp,
     ): HostView {
         val id = host.allocateAppWidgetId()
         ids += id
@@ -94,18 +102,153 @@ internal class TestHomeScreen : AutoCloseable {
             "Android did not let the test add the widget: the 'appwidget grantbind' command had no effect"
         }
         val info = checkNotNull(manager.getAppWidgetInfo(id)) { "Android does not know the widget $id" }
-        val density = context.resources.displayMetrics.density
         return onMain {
             val view = host.createView(activity, id, info) as HostView
-            val size = FrameLayout.LayoutParams((widthDp * density).toInt(), (heightDp * density).toInt(), gravity)
-            screen.addView(view, size)
-            view.updateAppWidgetSize(Bundle(), widthDp, heightDp, widthDp, heightDp)
+            screen.addView(view, FrameLayout.LayoutParams(0, 0, gravity))
+            setSize(view, widthDp, heightDp, lying)
             view
         }.also {
             // Without its list connected, Android's part here would crash when the widget is removed soon after.
-            waitFor("the widget's first content", it) { it.updates > 0 && ArticleListService.loadsOf(id) > 0 }
+            waitFor("the widget's first content", it) {
+                it.updates > 0 &&
+                    (ArticleListService.loadsOf(id) > 0 || it.findViewById<View>(R.id.widget_small) != null)
+            }
         }
     }
+
+    /** Pulls the widget to another size, as a user does; the sizes are those the app gets for its own content. */
+    fun resize(
+        widget: HostView,
+        widthDp: Int,
+        heightDp: Int,
+        lying: Pair<Int, Int> = widthDp to heightDp,
+    ) = onMain { setSize(widget, widthDp, heightDp, lying) }
+
+    private fun setSize(
+        view: HostView,
+        widthDp: Int,
+        heightDp: Int,
+        lying: Pair<Int, Int>,
+    ) {
+        val density = context.resources.displayMetrics.density
+        view.layoutParams =
+            view.layoutParams.apply {
+                width = (widthDp * density).toInt() + view.paddingLeft + view.paddingRight
+                height = (heightDp * density).toInt() + view.paddingTop + view.paddingBottom
+            }
+        // Android's own function for this takes off its margin, which not every version puts around a widget.
+        val sizes =
+            Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, widthDp)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, lying.second)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, lying.first)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, heightDp)
+            }
+        manager.updateAppWidgetOptions(view.appWidgetId, sizes)
+    }
+
+    /** Something like a wallpaper, for the pictures. */
+    fun showWallpaper() =
+        onMain {
+            screen.background =
+                GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF35506B.toInt(), 0xFF6B8A8F.toInt(), 0xFFC9B79A.toInt()),
+                )
+        }
+
+    /** Shows any view in the middle of the screen, without a widget around it. */
+    fun showAlone(
+        view: View,
+        widthDp: Int,
+        heightDp: Int,
+    ) = onMain {
+        val density = context.resources.displayMetrics.density
+        val size =
+            FrameLayout.LayoutParams((widthDp * density).toInt(), (heightDp * density).toInt(), Gravity.CENTER)
+        screen.removeAllViews()
+        screen.addView(view, size)
+    }
+
+    /** Taps [target] and returns the window that opens; the caller closes it. */
+    fun <T : Activity> open(
+        window: Class<T>,
+        target: View,
+    ): T {
+        tap(target)
+        return waitForWindow(window)
+    }
+
+    /** Waits until a window of this kind, other than this home screen, is in front. */
+    fun <T : Activity> waitForWindow(window: Class<T>): T {
+        val end = SystemClock.uptimeMillis() + OPEN_MS
+        while (true) {
+            val resumed =
+                onMain { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).toList() }
+            resumed.firstOrNull { it !== activity && window.isInstance(it) }?.let { return window.cast(it)!! }
+            check(SystemClock.uptimeMillis() < end) { "no ${window.simpleName} opened within $OPEN_MS ms" }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    /** Waits for a text in the window that is in front, and finds it as a screen reader does. */
+    fun waitForText(text: String): AccessibilityNodeInfo {
+        val end = SystemClock.uptimeMillis() + OPEN_MS
+        while (true) {
+            val root = instrumentation.uiAutomation.rootInActiveWindow
+            root?.all()?.firstOrNull { it.text?.toString() == text }?.let { return it }
+            check(SystemClock.uptimeMillis() < end) {
+                "\"$text\" is not on the screen, but ${root?.all()?.mapNotNull { it.text }?.toList()}"
+            }
+            SystemClock.sleep(POLL_MS)
+        }
+    }
+
+    /** Presses the button with this text in the window that is in front. */
+    fun click(text: String) {
+        val button = generateSequence(waitForText(text)) { it.parent }.first { it.isClickable }
+        check(button.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { "\"$text\" could not be pressed" }
+    }
+
+    // Compose does not answer Android's own search by text.
+    private fun AccessibilityNodeInfo.all(): Sequence<AccessibilityNodeInfo> =
+        sequence {
+            yield(this@all)
+            for (index in 0 until childCount) getChild(index)?.let { yieldAll(it.all()) }
+        }
+
+    /** Fails when a control has no name for a screen reader or less than 48 x 48 dp to touch. */
+    fun checkControls(widget: HostView) =
+        onMain {
+            val least = (48 * context.resources.displayMetrics.density).toInt() - 1
+            val controls = widget.all().filter { it.isShown && it.isClickable && it !== widget }
+            // A row at the end of the list may be cut off until it is scrolled.
+            val small = controls.filter { it.width < least || it.height < least }
+            val nameless =
+                controls.filter { control ->
+                    control.contentDescription.isNullOrBlank() &&
+                        control.all().none { (it as? TextView)?.text?.isNotBlank() == true }
+                }
+            val names = { views: List<View> -> views.map { "${name(it)} ${it.width} x ${it.height}" } }
+            check(small.isEmpty() && nameless.isEmpty()) {
+                "too small: ${names(small)}, without a name: ${names(nameless)}"
+            }
+            check(controls.isNotEmpty()) { "the widget has no controls" }
+        }
+
+    /** Fails when a text ends in "…"; rows below the edge of the list can be scrolled. */
+    fun checkNothingIsCutOff(widget: HostView) =
+        onMain {
+            val cut =
+                widget.all().filterIsInstance<TextView>().filter { text ->
+                    val lines = text.layout
+                    text.isShown && lines != null && lines.getEllipsisCount(lines.lineCount - 1) > 0
+                }
+            check(cut.isEmpty()) { "cut off: ${cut.map { "${name(it)} \"${it.text}\"" }}" }
+        }
+
+    private fun name(view: View) =
+        if (view.id == View.NO_ID) view.javaClass.simpleName else view.resources.getResourceEntryName(view.id)
 
     fun removeWidget(widget: HostView) =
         onMain {
@@ -123,7 +266,7 @@ internal class TestHomeScreen : AutoCloseable {
     fun waitFor(
         what: String,
         view: HostView,
-        timeoutMs: Long = 30_000,
+        timeoutMs: Long = WAIT_MS,
         ready: () -> Boolean,
     ) {
         val end = SystemClock.uptimeMillis() + timeoutMs
@@ -245,13 +388,17 @@ internal class TestHomeScreen : AutoCloseable {
         fun describe(): String {
             val titles = shownRows().map { it.findViewById<TextView>(R.id.article_title).text.take(TITLE_START) }
             return "id $appWidgetId, $updates updates, $rows rows, range ${text(R.id.widget_range)}, " +
-                "error view ${failure != null}, visible: $titles, views: ${names(this)}"
+                "error view ${failure != null}, shown $isShown, visible: $titles, views: ${names(this)}"
         }
 
         private fun names(view: View): String =
             view.javaClass.simpleName +
+                (if (view.visibility == VISIBLE) "" else " (hidden)") +
                 if (view is ViewGroup) List(view.childCount) { names(view.getChildAt(it)) }.toString() else ""
     }
+
+    private fun View.all(): List<View> =
+        listOf(this) + if (this is ViewGroup) List(childCount) { getChildAt(it).all() }.flatten() else emptyList()
 
     private class Host(
         context: Context,
@@ -268,8 +415,11 @@ internal class TestHomeScreen : AutoCloseable {
         private const val TAG = "WidgetTrial"
         private const val PICTURES = "/data/local/tmp/widget-test"
         private const val HOST_ID = 4711
+        private const val OPEN_MS = 60_000L
+
+        // An emulator without help from the processor needs more than 30 seconds for a broadcast.
+        private const val WAIT_MS = 120_000L
         private const val POLL_MS = 20L
-        private const val OPEN_MS = 30_000L
         private const val TAP_MS = 60L
         private const val SETTLE_MS = 500L
         private const val TITLE_START = 30

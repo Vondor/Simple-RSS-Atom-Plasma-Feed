@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+        An empty window in a task of its own, only in test builds: TestHomeScreen
+        shows widgets in it. In MainActivity, Android would hand it what the
+        widget opens, because that is the same activity.
+        -->
+        <activity
+            android:name="android.app.Activity"
+            android:exported="false"
+            android:taskAffinity="io.github.vondor.simplerssfeed.testhome" />
+    </application>
+
+</manifest>

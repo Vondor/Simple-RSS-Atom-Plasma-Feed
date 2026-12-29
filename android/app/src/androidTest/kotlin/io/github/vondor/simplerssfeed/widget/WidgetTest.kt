@@ -3,8 +3,10 @@
 package io.github.vondor.simplerssfeed.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
@@ -47,7 +49,7 @@ class WidgetTest {
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("note that there are no articles", widget) {
-            widget.text(R.id.widget_empty) == context.getString(R.string.widget_no_articles) &&
+            widget.text(R.id.widget_empty) == context.getString(R.string.app_no_articles) &&
                 widget.text(R.id.widget_title) == null &&
                 widget.rows == 0
         }
@@ -125,6 +127,24 @@ class WidgetTest {
         while (browser.opened.isEmpty() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
         SystemClock.sleep(1_000)
         assertEquals(listOf("https://example.org/a%20b"), browser.opened)
+    }
+
+    /** Otherwise Android starts the activity anew, and it opens the article a second time. */
+    @Test
+    fun aChangeOfThePhoneDoesNotOpenAnArticleTwice() {
+        val activity = ComponentName(context, OpenArticleActivity::class.java)
+        val kept = context.packageManager.getActivityInfo(activity, 0).configChanges
+        listOf(
+            ActivityInfo.CONFIG_ORIENTATION,
+            ActivityInfo.CONFIG_SCREEN_SIZE,
+            ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE,
+            ActivityInfo.CONFIG_SCREEN_LAYOUT,
+            ActivityInfo.CONFIG_DENSITY,
+            ActivityInfo.CONFIG_UI_MODE,
+            ActivityInfo.CONFIG_LOCALE,
+            ActivityInfo.CONFIG_LAYOUT_DIRECTION,
+            ActivityInfo.CONFIG_FONT_SCALE,
+        ).forEach { change -> assertEquals("change $change", change, kept and change) }
     }
 
     /** Each widget has its own list: loading one must not count for the other. */

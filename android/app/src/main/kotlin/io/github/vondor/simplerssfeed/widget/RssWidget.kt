@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.data.WidgetStore
 import io.github.vondor.simplerssfeed.work.RefreshScheduler
@@ -35,7 +36,15 @@ class RssWidget : AppWidgetProvider() {
             WidgetUpdater.update(context, id)
         }
         cleanUp(context, store, appWidgetIds)
+        WidgetPreview.handOver(context)
     }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: Bundle,
+    ) = inBackground { WidgetUpdater.resized(context, appWidgetId) }
 
     override fun onDeleted(
         context: Context,
@@ -43,6 +52,7 @@ class RssWidget : AppWidgetProvider() {
     ) = inBackground {
         val scheduler = RefreshScheduler(context)
         appWidgetIds.forEach(scheduler::cancel)
+        appWidgetIds.forEach(WidgetUpdater::forget)
         runBlocking { appWidgetIds.forEach { WidgetStore.of(context).remove(it) } }
     }
 

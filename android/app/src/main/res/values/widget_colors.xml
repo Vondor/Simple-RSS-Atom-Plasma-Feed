@@ -3,9 +3,17 @@
 SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- The colours of ui/Theme.kt; WidgetColorsTest compares them. -->
 <resources>
-    <color name="widget_background">#EFF0F1</color>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_field">#EFF0F1</color>
+    <color name="widget_line">#1F000000</color>
     <color name="widget_text">#232629</color>
     <color name="widget_text_quiet">#5C6166</color>
+    <color name="widget_warning">#A84E00</color>
     <color name="widget_button">#1A6E99</color>
+
+    <!-- The small widget's name lies on the wallpaper, whatever that is: the dark ground keeps it readable. -->
+    <color name="widget_label">#FFFFFF</color>
+    <color name="widget_label_background">#B3323232</color>
 </resources>

@@ -35,6 +35,8 @@ internal data class StoredSettings(
     val refreshMinutes: Int,
     val feeds: List<String>,
     val hiddenPatterns: List<String>,
+    /** Null in files from before there was this setting. */
+    val showSearch: Boolean? = null,
 ) : Stored {
     constructor(settings: WidgetSettings) : this(
         FORMAT_VERSION,
@@ -42,10 +44,17 @@ internal data class StoredSettings(
         settings.refreshMinutes.coerceIn(WidgetSettings.REFRESH_MINUTES),
         settings.feeds,
         settings.hiddenPatterns,
+        settings.showSearch,
     )
 
     fun toSettings() =
-        WidgetSettings(title, refreshMinutes.coerceIn(WidgetSettings.REFRESH_MINUTES), feeds, hiddenPatterns)
+        WidgetSettings(
+            title,
+            refreshMinutes.coerceIn(WidgetSettings.REFRESH_MINUTES),
+            feeds,
+            hiddenPatterns,
+            showSearch ?: true,
+        )
 }
 
 @Serializable

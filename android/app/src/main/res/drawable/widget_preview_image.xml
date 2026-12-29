@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!--
+For the list of widgets on phones up to Android 11, which takes a picture only.
+Bars stand for the text, so it fits every language; newer versions show
+widget_preview.xml.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="192dp"
+    android:height="200dp"
+    android:viewportWidth="250"
+    android:viewportHeight="260">
+    <path
+        android:fillColor="@color/widget_background"
+        android:pathData="M22,0 h206 a22,22 0 0,1 22,22 v216 a22,22 0 0,1 -22,22 h-206 a22,22 0 0,1 -22,-22 v-216 a22,22 0 0,1 22,-22 Z" />
+    <group
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="180"
+        android:translateY="16">
+        <path
+            android:pathData="M20,11 A8,8 0 1,0 18,16.5 M20,5 v6 h-6"
+            android:strokeWidth="2"
+            android:strokeColor="@color/widget_text"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+    <group
+        android:scaleX="0.8"
+        android:scaleY="0.8"
+        android:translateX="212"
+        android:translateY="16">
+        <path
+            android:pathData="M4,7 h10 M18,7 h2 M4,17 h2 M10,17 h10 M14,7 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0 M6,17 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0"
+            android:strokeWidth="2"
+            android:strokeColor="@color/widget_text"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+    <path
+        android:fillColor="@color/widget_field"
+        android:pathData="M22,44 h206 a6,6 0 0,1 6,6 v22 a6,6 0 0,1 -6,6 h-206 a6,6 0 0,1 -6,-6 v-22 a6,6 0 0,1 6,-6 Z"
+        android:strokeWidth="1"
+        android:strokeColor="@color/widget_line" />
+    <path
+        android:pathData="M31,55 a5,5 0 1,0 0,10 a5,5 0 0,0 0,-10 M34.5,63.5 L38,67"
+        android:strokeWidth="1.5"
+        android:strokeColor="@color/widget_text_quiet"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M49,58 h64 a3,3 0 0,1 0,6 h-64 a3,3 0 0,1 0,-6 Z" />
+    <path
+        android:pathData="M16,104 h218"
+        android:strokeWidth="1"
+        android:strokeColor="@color/widget_line" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M22,20 h84 a6,6 0 0,1 0,12 h-84 a6,6 0 0,1 0,-12 Z" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M19,86 h74 a3,3 0 0,1 0,6 h-74 a3,3 0 0,1 0,-6 Z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M20.5,118 h181 a4.5,4.5 0 0,1 0,9 h-181 a4.5,4.5 0 0,1 0,-9 Z" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M19,134 h114 a3,3 0 0,1 0,6 h-114 a3,3 0 0,1 0,-6 Z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M20.5,154 h141 a4.5,4.5 0 0,1 0,9 h-141 a4.5,4.5 0 0,1 0,-9 Z" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M19,170 h90 a3,3 0 0,1 0,6 h-90 a3,3 0 0,1 0,-6 Z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M20.5,190 h195 a4.5,4.5 0 0,1 0,9 h-195 a4.5,4.5 0 0,1 0,-9 Z" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M19,206 h126 a3,3 0 0,1 0,6 h-126 a3,3 0 0,1 0,-6 Z" />
+    <path
+        android:fillColor="@color/widget_text"
+        android:pathData="M20.5,226 h161 a4.5,4.5 0 0,1 0,9 h-161 a4.5,4.5 0 0,1 0,-9 Z" />
+    <path
+        android:fillColor="@color/widget_text_quiet"
+        android:pathData="M19,242 h104 a3,3 0 0,1 0,6 h-104 a3,3 0 0,1 0,-6 Z" />
+</vector>

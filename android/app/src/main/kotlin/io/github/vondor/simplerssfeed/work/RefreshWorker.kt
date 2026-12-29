@@ -15,6 +15,7 @@ import io.github.vondor.simplerssfeed.data.WidgetRefresher
 import io.github.vondor.simplerssfeed.data.WidgetStore
 import io.github.vondor.simplerssfeed.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
@@ -31,21 +32,39 @@ internal class RefreshWorker(
         return try {
             if (inputData.getBoolean(AT_ONCE, false) && store.isWidget(widgetId)) {
                 scheduler.repeatFromNow(widgetId, store.settings(widgetId).refreshMinutes)
+                WidgetUpdater.refreshStarted(widgetId, id)
                 // Changed settings act at once and not only when the last feed has answered.
                 show()
             }
             val content = WidgetRefresher(store).refresh(widgetId, applicationContext.getString(R.string.no_title))
-            // Removed in the meantime, or without Android telling the app.
-            if (content == null) scheduler.cancel(widgetId) else show()
+            when {
+                // Removed in the meantime, or without Android telling the app.
+                content == null -> scheduler.cancel(widgetId)
+
+                // One at once is shown below, without the sign that it runs.
+                !inputData.getBoolean(AT_ONCE, false) -> show()
+            }
             Result.success()
         } catch (_: IOException) {
             // Nothing could be stored, for example on a full phone. The widget
             // stays as it is, and a repeating refresh tries again next time.
             Result.failure()
+        } finally {
+            // Also when it failed or Android stopped it: the widget must not say for ever that it is refreshing.
+            if (WidgetUpdater.refreshEnded(widgetId, id) && store.isWidget(widgetId)) showAtTheEnd()
         }
     }
 
     private suspend fun show() = withContext(Dispatchers.IO) { WidgetUpdater.update(applicationContext, widgetId) }
+
+    private suspend fun showAtTheEnd() =
+        withContext(NonCancellable) {
+            try {
+                show()
+            } catch (_: IOException) {
+                // Not readable either. The next refresh tries again.
+            }
+        }
 
     /** Asked for before Android 12 only; see [RefreshScheduler.enqueueNow]. */
     override suspend fun getForegroundInfo(): ForegroundInfo {

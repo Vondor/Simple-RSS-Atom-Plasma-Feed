@@ -23,6 +23,7 @@ internal data class SettingsDraft(
     val minutes: Int,
     val feeds: List<String>,
     val hiddenPatterns: List<String>,
+    val showSearch: Boolean = true,
     val newFeed: String = "",
     val newPattern: String = "",
 ) {
@@ -32,6 +33,7 @@ internal data class SettingsDraft(
         settings.refreshMinutes,
         settings.feeds,
         settings.hiddenPatterns,
+        settings.showSearch,
     )
 
     /** What "Add" would add, or null when it is no web address. */
@@ -71,7 +73,7 @@ internal data class SettingsDraft(
     /** What to store when the page is left: what was typed and is valid counts as added. */
     fun toSettings(): WidgetSettings =
         withMinutesInRange().withNewFeedAdded().withNewPatternAdded().let {
-            WidgetSettings(it.title, it.minutes, it.feeds, it.hiddenPatterns)
+            WidgetSettings(it.title, it.minutes, it.feeds, it.hiddenPatterns, it.showSearch)
         }
 
     companion object {
@@ -89,6 +91,7 @@ internal data class SettingsDraft(
                             minutes,
                             ArrayList(feeds),
                             ArrayList(hiddenPatterns),
+                            showSearch,
                             newFeed,
                             newPattern,
                         )
@@ -101,8 +104,9 @@ internal data class SettingsDraft(
                         minutes = saved[2] as Int,
                         feeds = (saved[3] as List<*>).filterIsInstance<String>(),
                         hiddenPatterns = (saved[4] as List<*>).filterIsInstance<String>(),
-                        newFeed = saved[5] as String,
-                        newPattern = saved[6] as String,
+                        showSearch = saved[5] as Boolean,
+                        newFeed = saved[6] as String,
+                        newPattern = saved[7] as String,
                     )
                 },
             )

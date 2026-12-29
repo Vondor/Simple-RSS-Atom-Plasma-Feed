@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,6 +28,7 @@ import io.github.vondor.simplerssfeed.core.net.LoadFailure
 import io.github.vondor.simplerssfeed.widget.FakeBrowser
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -146,6 +148,21 @@ class ListScreenTest {
         app.waitFor(hasText("Soup from the garden"))
         compose.onNode(searchField).assert(hasText("garden"))
         compose.onNodeWithText("Plasma 6.6", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theSearchKeyEndsTypingAlsoAfterThePhoneWasTurned() {
+        app.addWidget(1, "Morning news", OpenedApp.morningNews())
+        openList(search = true)
+        waitForKeyboard()
+        compose.onNode(searchField).performTextInput("garden")
+        compose.onNode(searchField).performImeAction()
+        app.waitUntil { !keyboardIsOpen() }
+
+        app.recreate()
+        app.waitFor(hasText("How to grow tomatoes", substring = true))
+        compose.onNode(searchField).assert(hasText("garden")).assertIsNotFocused()
+        assertFalse(keyboardIsOpen())
     }
 
     @Test

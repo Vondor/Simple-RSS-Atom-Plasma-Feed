@@ -1,0 +1,175 @@
+// SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.vondor.simplerssfeed.widget
+
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.view.View
+import android.widget.RemoteViews
+import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.ui.AppIntents
+import io.github.vondor.simplerssfeed.ui.ShownTimes
+import io.github.vondor.simplerssfeed.ui.failedLine
+import io.github.vondor.simplerssfeed.ui.updatedLine
+
+/**
+ * Builds what the home screen shows of one widget, apart from the articles:
+ * those come from [ArticleListService].
+ *
+ * @param refreshing whether the user waits for a refresh
+ */
+internal class WidgetFrame(
+    private val context: Context,
+    private val appWidgetId: Int,
+    private val list: WidgetList,
+    private val page: Int,
+    private val refreshing: Boolean,
+) {
+    private val content = list.content
+
+    fun views(forms: WidgetForms): RemoteViews =
+        if (forms.portrait == forms.landscape) {
+            views(forms.portrait)
+        } else {
+            RemoteViews(views(forms.landscape), views(forms.portrait))
+        }
+
+    private fun views(form: WidgetForm): RemoteViews = if (form.isIcon) icon(form) else list(form)
+
+    private fun icon(form: WidgetForm): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_small)
+        views.setTextViewText(R.id.widget_small_title, content.title)
+        views.setViewVisibility(
+            R.id.widget_small_title,
+            visibleIf(form == WidgetForm.ICON && content.title.isNotEmpty()),
+        )
+        // As in the Plasma widget: a widget without a title is called like the app.
+        val name = content.title.ifEmpty { context.getString(R.string.app_name) }
+        views.setContentDescription(R.id.widget_small, name)
+        views.setOnClickPendingIntent(R.id.widget_small, open(AppIntents.list(context, appWidgetId)))
+        return views
+    }
+
+    private fun list(form: WidgetForm): RemoteViews {
+        // The same layout under two names: with the other name Android builds the
+        // list anew, so the next page starts at its top and not where the last one ended.
+        val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
+        val views = RemoteViews(context.packageName, layout)
+
+        val hasSearch = content.showSearch && form == WidgetForm.LIST
+        views.removeAllViews(R.id.widget_beside)
+        views.removeAllViews(R.id.widget_below)
+        val isShort = form.hasOneLine
+        val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated(isShort))
+        val shown = if (isShort) listOf(failure(short = true) ?: parts[0]) else parts
+        shown.forEachIndexed { index, part ->
+            views.addView(if (index == 0) R.id.widget_beside else R.id.widget_below, part)
+        }
+        // The field has a frame, which would touch the widget's round corners.
+        val top = if (content.title.isEmpty() && hasSearch) R.dimen.widget_top_field else R.dimen.widget_top
+        views.setViewPadding(android.R.id.background, 0, context.resources.getDimensionPixelSize(top), 0, 0)
+        views.setViewVisibility(R.id.widget_refresh, visibleIf(!refreshing))
+        views.setViewVisibility(R.id.widget_refreshing, visibleIf(refreshing))
+        views.setOnClickPendingIntent(R.id.widget_refresh, RssWidget.refresh(context, appWidgetId))
+        views.setOnClickPendingIntent(R.id.widget_settings, open(AppIntents.settings(context, appWidgetId)))
+
+        views.setViewVisibility(R.id.widget_empty, visibleIf(list.rows.isEmpty()))
+        views.setTextViewText(R.id.widget_empty, context.getString(emptyText()))
+        views.setViewVisibility(R.id.widget_list, visibleIf(list.rows.isNotEmpty()))
+        // The newer way sends all rows at once on every Android version from 12 on; see WidgetPages.
+        @Suppress("DEPRECATION")
+        views.setRemoteAdapter(R.id.widget_list, ArticleListService.intent(context, appWidgetId, page))
+        views.setPendingIntentTemplate(R.id.widget_list, openArticle())
+        // Whoever is on a later page keeps the way back.
+        showPages(views, hasRoom = form != WidgetForm.ONE_PAGE_LIST || page > 0)
+        return views
+    }
+
+    private fun title(form: WidgetForm): RemoteViews? =
+        content.title.takeIf { it.isNotEmpty() }?.let { title ->
+            part(R.layout.widget_title).apply {
+                setTextViewText(R.id.widget_title, title)
+                if (form.hasOneLine) setInt(R.id.widget_title, "setMaxLines", 1)
+            }
+        }
+
+    private fun search(): RemoteViews =
+        part(R.layout.widget_search).apply {
+            setOnClickPendingIntent(R.id.widget_search, open(AppIntents.list(context, appWidgetId, search = true)))
+        }
+
+    /** When the articles came and, below it, how many feeds failed. */
+    private fun updated(short: Boolean): RemoteViews =
+        (failure() ?: part(R.layout.widget_updated)).apply {
+            setTextViewText(R.id.widget_updated, context.resources.updatedLine(content, ShownTimes(context)))
+            setViewVisibility(R.id.widget_updated, View.VISIBLE)
+            if (short) setInt(R.id.widget_updated, "setMaxLines", WidgetRoom.smallLines(context))
+        }
+
+    /** Only how many feeds failed; null when none did. */
+    private fun failure(short: Boolean = false): RemoteViews? =
+        context.resources.failedLine(content)?.let { failed ->
+            part(R.layout.widget_failed).apply {
+                setTextViewText(R.id.widget_failed_line, failed)
+                if (short) setInt(R.id.widget_failed_line, "setMaxLines", WidgetRoom.smallLines(context))
+                setOnClickPendingIntent(R.id.widget_failed, open(FailuresActivity.intent(context, appWidgetId)))
+            }
+        }
+
+    /** A new widget has nothing to complain about until its feeds were loaded for the first time, which begins at once. */
+    private fun emptyText(): Int {
+        val isFirst = content.feedCount > 0 && content.lastUpdated == null && content.failed.isEmpty()
+        return if (isFirst) R.string.refreshing else R.string.app_no_articles
+    }
+
+    private fun showPages(
+        views: RemoteViews,
+        hasRoom: Boolean,
+    ) {
+        val isShown = list.pages.size > 1 && hasRoom
+        views.setViewVisibility(R.id.widget_pages, visibleIf(isShown))
+        if (!isShown) return
+        val shown = list.pages[page]
+        views.setTextViewText(
+            R.id.widget_range,
+            context.getString(R.string.widget_range, shown.first + 1, shown.last + 1, list.rows.size),
+        )
+        showPageButton(views, R.id.widget_newer, (page - 1).takeIf { it >= 0 })
+        showPageButton(views, R.id.widget_older, (page + 1).takeIf { it < list.pages.size })
+    }
+
+    private fun showPageButton(
+        views: RemoteViews,
+        button: Int,
+        page: Int?,
+    ) {
+        views.setViewVisibility(button, if (page == null) View.INVISIBLE else View.VISIBLE)
+        if (page != null) views.setOnClickPendingIntent(button, RssWidget.showPage(context, appWidgetId, page))
+    }
+
+    private fun part(layout: Int) = RemoteViews(context.packageName, layout)
+
+    /** @param intent with an address of its own for each widget and page, by which Android tells them apart */
+    private fun open(intent: Intent): PendingIntent =
+        PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** Opened with the address of the tapped row, which Android fills in; that needs a changeable intent. */
+    private fun openArticle(): PendingIntent {
+        val changeable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        return PendingIntent.getActivity(
+            context,
+            0,
+            Intent(context, OpenArticleActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or changeable,
+        )
+    }
+
+    private fun visibleIf(condition: Boolean) = if (condition) View.VISIBLE else View.GONE
+}

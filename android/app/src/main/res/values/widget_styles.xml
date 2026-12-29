@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Texts of the home screen widget, for its layouts and for its preview. -->
+<!-- What takes one line with normal text may take two with large text. -->
+<resources>
+    <dimen name="widget_corner">22dp</dimen>
+    <dimen name="widget_top">5dp</dimen>
+    <dimen name="widget_top_field">10dp</dimen>
+
+    <style name="WidgetTitle" parent="">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="WidgetSmall" parent="">
+        <item name="android:textColor">@color/widget_text_quiet</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="WidgetArticle" parent="">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:textColor">@color/widget_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="WidgetSearch" parent="">
+        <item name="android:background">@drawable/widget_field</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableStart">@drawable/ic_search</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:text">@string/app_search</item>
+        <item name="android:textColor">@color/widget_text_quiet</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+</resources>

@@ -60,6 +60,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$d to %2$d minute. The phone may delay it to save battery.</item>
         <item quantity="other">%1$d to %2$d minutes. The phone may delay it to save battery.</item>
     </plurals>
+    <string name="app_show_search">Show the search field</string>
+    <string name="app_show_search_hint">In the widget on the home screen. The full list in the app always has one.</string>
     <string name="app_interval_less">Shorter interval</string>
     <string name="app_interval_more">Longer interval</string>
 

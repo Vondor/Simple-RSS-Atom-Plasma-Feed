@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- The round icon of the small widget: ic_launcher_foreground.xml with its circle, which the home screen adds there. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="54dp"
+    android:height="54dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="@color/ic_launcher_background"
+        android:pathData="M9,256 a247,247 0 1,0 494,0 a247,247 0 1,0 -494,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M90,252 a32,32 0 1,0 64,0 a32,32 0 1,0 -64,0 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M199,130 A145,145 0 0,1 199,375 L163,339 A95.5,95.5 0 0,0 163,166 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M281,48.5 A259,259 0 0,1 281,456 L239,414 A201,201 0 0,0 239,90.5 Z" />
+</vector>

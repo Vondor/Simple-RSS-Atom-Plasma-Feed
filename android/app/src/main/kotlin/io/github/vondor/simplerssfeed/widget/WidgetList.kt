@@ -3,11 +3,8 @@
 package io.github.vondor.simplerssfeed.widget
 
 import android.content.Context
-import android.text.format.DateFormat
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import io.github.vondor.simplerssfeed.ui.ShownTimes
 
 /** Loads a widget's content and turns it into rows and pages, the same way for the frame and for its list. */
 internal class WidgetList private constructor(
@@ -26,20 +23,8 @@ internal class WidgetList private constructor(
             appWidgetId: Int,
         ): WidgetList {
             val content = WidgetArticles.source.load(context, appWidgetId)
-            val date = dateFormat(context)
-            val rows =
-                content.articles.map { article ->
-                    ArticleRow.of(article, article.time?.let { date.format(Date(it)) } ?: article.rawDate)
-                }
-            return WidgetList(content, rows)
-        }
-
-        /** Day and time in the order of the phone's language, with its 12 or 24 hours. */
-        private fun dateFormat(context: Context): SimpleDateFormat {
-            val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
-            val day = DateFormat.getBestDateTimePattern(locale, "yyyyMMdd")
-            val time = DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(context)) "Hm" else "hm")
-            return SimpleDateFormat("$day $time", locale)
+            val times = ShownTimes(context)
+            return WidgetList(content, content.articles.map { ArticleRow.of(it, times.of(it)) })
         }
     }
 }

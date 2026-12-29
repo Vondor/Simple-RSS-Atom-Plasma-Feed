@@ -3,67 +3,114 @@
 SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!--
+The frame of the widget. WidgetFrame puts title, search field and last update
+into it: the first of them beside the buttons, the others below, so that a
+widget without a title has no empty line. As it is here, Android shows it for
+the moment until the app has sent the first content.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
     android:orientation="vertical"
-    android:paddingTop="4dp">
+    android:paddingTop="@dimen/widget_top">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical|end"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
 
-        <TextView
-            android:id="@+id/widget_title"
+        <FrameLayout
+            android:id="@+id/widget_beside"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:paddingStart="16dp"
-            android:paddingEnd="0dp"
-            android:textColor="@color/widget_text"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:layout_weight="1" />
 
         <ImageButton
             android:id="@+id/widget_refresh"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/widget_refresh"
+            android:contentDescription="@string/app_refresh"
             android:src="@drawable/ic_refresh" />
+
+        <!-- In the place of the button while a refresh runs. -->
+        <FrameLayout
+            android:id="@+id/widget_refreshing"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/app_refreshing"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <ProgressBar
+                style="@android:style/Widget.Material.ProgressBar.Small"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:indeterminateTint="@color/widget_text" />
+        </FrameLayout>
+
+        <ImageButton
+            android:id="@+id/widget_settings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/app_settings"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/widget_below"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp" />
+
+    <!-- The line above the articles. A plain View is not allowed here before Android 12. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="16dp"
+        android:background="@color/widget_line" />
+
+    <!-- Large text shrinks here when it does not fit, because it cannot be scrolled. -->
     <TextView
         android:id="@+id/widget_empty"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:autoSizeMaxTextSize="15sp"
+        android:autoSizeMinTextSize="10sp"
+        android:autoSizeTextType="uniform"
         android:gravity="center"
-        android:padding="16dp"
-        android:text="@string/widget_no_articles"
+        android:paddingHorizontal="28dp"
+        android:paddingVertical="8dp"
+        android:text="@string/refreshing"
         android:textColor="@color/widget_text_quiet"
-        android:textSize="16sp"
-        android:visibility="gone" />
+        android:textStyle="italic" />
 
     <ListView
         android:id="@+id/widget_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
+        android:clipToPadding="false"
         android:divider="@null"
-        android:dividerHeight="0dp" />
+        android:dividerHeight="0dp"
+        android:paddingTop="2dp"
+        android:visibility="gone" />
 
     <LinearLayout
         android:id="@+id/widget_pages"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:visibility="gone">
@@ -72,9 +119,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:id="@+id/widget_newer"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground"
             android:gravity="center"
             android:minWidth="48dp"
-            android:paddingHorizontal="16dp"
+            android:minHeight="48dp"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/widget_newer"
             android:textColor="@color/widget_button"
             android:textSize="14sp"
@@ -82,20 +132,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
         <TextView
             android:id="@+id/widget_range"
+            style="@style/WidgetSmall"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:gravity="center"
-            android:textColor="@color/widget_text_quiet"
-            android:textSize="13sp" />
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_older"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
+            android:background="?android:attr/selectableItemBackground"
             android:gravity="center"
             android:minWidth="48dp"
-            android:paddingHorizontal="16dp"
+            android:minHeight="48dp"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/widget_older"
             android:textColor="@color/widget_button"
             android:textSize="14sp"

@@ -4,8 +4,6 @@
 package io.github.vondor.simplerssfeed.ui
 
 import android.content.Intent
-import android.content.res.Configuration
-import android.os.SystemClock
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -15,8 +13,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.MainActivity
+import io.github.vondor.simplerssfeed.PhoneLooks
 import io.github.vondor.simplerssfeed.R
 import org.junit.After
 import org.junit.AfterClass
@@ -29,9 +27,7 @@ import org.junit.runners.Parameterized
 /** Takes a picture of every screen, in light and dark and with the largest text, and checks that nothing is cut off. */
 @RunWith(Parameterized::class)
 class PicturesTest(
-    private val look: String,
-    private val night: String,
-    private val textSize: String,
+    private val look: PhoneLooks,
 ) {
     @get:Rule
     val compose = createEmptyComposeRule()
@@ -40,22 +36,8 @@ class PicturesTest(
     @Before
     fun change() {
         app = OpenedApp(compose)
-        looks(night, textSize)
-        val mode = if (night == "yes") Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
-        val end = SystemClock.uptimeMillis() + 20_000
-        while (configuration().run {
-                uiMode and Configuration.UI_MODE_NIGHT_MASK != mode ||
-                    fontScale != textSize.toFloat()
-            }
-        ) {
-            check(SystemClock.uptimeMillis() < end) { "the phone did not change to $look: ${configuration()}" }
-            SystemClock.sleep(100)
-        }
-        // The system draws itself anew too, and may build a window that opens meanwhile a second time.
-        InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(1_500, 60_000)
+        look.set()
     }
-
-    private fun configuration() = app.context.applicationContext.resources.configuration
 
     @After
     fun close() = app.close()
@@ -130,25 +112,12 @@ class PicturesTest(
     }
 
     companion object {
-        private fun looks(
-            night: String,
-            textSize: String,
-        ) {
-            OpenedApp.shell("cmd uimode night $night")
-            OpenedApp.shell("settings put system font_scale $textSize")
-        }
-
         @JvmStatic
         @AfterClass
-        fun changeBack() = looks("no", "1.0")
+        fun changeBack() = PhoneLooks.changeBack()
 
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun looks() =
-            listOf(
-                arrayOf("light", "no", "1.0"),
-                arrayOf("dark", "yes", "1.0"),
-                arrayOf("large-text", "no", "2.0"),
-            )
+        fun looks() = PhoneLooks.entries
     }
 }

@@ -2,18 +2,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.vondor.simplerssfeed.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
-import android.os.Build
-import android.view.View
-import android.widget.RemoteViews
 import androidx.annotation.WorkerThread
 import io.github.vondor.simplerssfeed.R
+import java.util.concurrent.ConcurrentHashMap
 
 /** Shows the current articles in home screen widgets. */
 object WidgetUpdater {
+    /** Page and forms each widget has now. Empty after Android ended the app. */
+    private val shown = ConcurrentHashMap<Int, Shown>()
+
+    /** The refresh the user waits for, for each widget that has one. */
+    private val refreshes = ConcurrentHashMap<Int, Any>()
+
+    private data class Shown(
+        val page: Int,
+        val forms: WidgetForms,
+    )
+
     /** Loads and shows [page] of one widget; a refresh starts again at the newest articles, page 0. */
     @WorkerThread
     fun update(
@@ -24,10 +31,58 @@ object WidgetUpdater {
         // One after the other: an older picture never replaces a newer one, and
         // the large transfers of several widgets do not add up.
         val app = context.applicationContext
-        val manager = AppWidgetManager.getInstance(app)
-        val views = frame(app, appWidgetId, page)
+        show(app, appWidgetId, page, onlyNewForms = false)
+    }
+
+    /** For a new size of the widget. Most of them change nothing, as Android fits the views itself. */
+    @WorkerThread
+    fun resized(
+        context: Context,
+        appWidgetId: Int,
+    ) = synchronized(this) {
+        val app = context.applicationContext
+        show(app, appWidgetId, shown[appWidgetId]?.page ?: 0, onlyNewForms = true)
+    }
+
+    /** From the next [update] on the widget shows that a refresh runs, until [refresh] has ended. */
+    internal fun refreshStarted(
+        appWidgetId: Int,
+        refresh: Any,
+    ) {
+        refreshes[appWidgetId] = refresh
+    }
+
+    /** False when [refresh] never started or a newer one has taken its place. */
+    internal fun refreshEnded(
+        appWidgetId: Int,
+        refresh: Any,
+    ): Boolean = refreshes.remove(appWidgetId, refresh)
+
+    internal fun forget(appWidgetId: Int) {
+        shown.remove(appWidgetId)
+        refreshes.remove(appWidgetId)
+    }
+
+    private fun show(
+        context: Context,
+        appWidgetId: Int,
+        wantedPage: Int,
+        onlyNewForms: Boolean,
+    ) {
+        val manager = AppWidgetManager.getInstance(context)
+        val list = WidgetList.load(context, appWidgetId)
+        val forms =
+            WidgetForms.of(
+                WidgetSizes.of(manager.getAppWidgetOptions(appWidgetId)),
+                context.resources.configuration.fontScale,
+                WidgetRoom(context, list.content, hasPages = list.pages.size > 1),
+            )
+        if (onlyNewForms && shown[appWidgetId]?.forms == forms) return
+        val page = list.pageNumber(wantedPage)
+        val frame = WidgetFrame(context, appWidgetId, list, page, refreshing = refreshes.containsKey(appWidgetId))
         val loadsBefore = ArticleListService.loadsOf(appWidgetId)
-        manager.updateAppWidget(appWidgetId, views)
+        manager.updateAppWidget(appWidgetId, frame.views(forms))
+        shown[appWidgetId] = Shown(page, forms)
         // Newer Android versions load the rows during the update. Where none of this
         // widget were loaded, the home screen still holds the old ones and must be told.
         if (ArticleListService.loadsOf(appWidgetId) == loadsBefore) {
@@ -35,63 +90,4 @@ object WidgetUpdater {
             manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list)
         }
     }
-
-    private fun frame(
-        context: Context,
-        appWidgetId: Int,
-        wantedPage: Int,
-    ): RemoteViews {
-        val list = WidgetList.load(context, appWidgetId)
-        val page = list.pageNumber(wantedPage)
-        // The same layout under two names: with the other name Android builds the
-        // list anew, so the next page starts at its top and not where the last one ended.
-        val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
-        val views = RemoteViews(context.packageName, layout)
-
-        views.setTextViewText(R.id.widget_title, list.content.title)
-        views.setViewVisibility(R.id.widget_title, visibleIf(list.content.title.isNotEmpty()))
-        views.setOnClickPendingIntent(R.id.widget_refresh, RssWidget.refresh(context, appWidgetId))
-        views.setViewVisibility(R.id.widget_empty, visibleIf(list.rows.isEmpty()))
-        views.setViewVisibility(R.id.widget_list, visibleIf(list.rows.isNotEmpty()))
-        // The newer way sends all rows at once on every Android version from 12 on; see WidgetPages.
-        @Suppress("DEPRECATION")
-        views.setRemoteAdapter(R.id.widget_list, ArticleListService.intent(context, appWidgetId, page))
-        views.setPendingIntentTemplate(R.id.widget_list, openArticle(context))
-
-        views.setViewVisibility(R.id.widget_pages, visibleIf(list.pages.size > 1))
-        if (list.pages.size > 1) {
-            val shown = list.pages[page]
-            views.setTextViewText(
-                R.id.widget_range,
-                context.getString(R.string.widget_range, shown.first + 1, shown.last + 1, list.rows.size),
-            )
-            showPageButton(context, views, R.id.widget_newer, appWidgetId, (page - 1).takeIf { it >= 0 })
-            showPageButton(context, views, R.id.widget_older, appWidgetId, (page + 1).takeIf { it < list.pages.size })
-        }
-        return views
-    }
-
-    private fun showPageButton(
-        context: Context,
-        views: RemoteViews,
-        button: Int,
-        appWidgetId: Int,
-        page: Int?,
-    ) {
-        views.setViewVisibility(button, if (page == null) View.INVISIBLE else View.VISIBLE)
-        if (page != null) views.setOnClickPendingIntent(button, RssWidget.showPage(context, appWidgetId, page))
-    }
-
-    /** Opened with the address of the tapped row, which Android fills in; that needs a changeable intent. */
-    private fun openArticle(context: Context): PendingIntent {
-        val changeable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
-        return PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, OpenArticleActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or changeable,
-        )
-    }
-
-    private fun visibleIf(condition: Boolean) = if (condition) View.VISIBLE else View.GONE
 }

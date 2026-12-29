@@ -23,7 +23,9 @@ When the two disagree about how a feed is read, sorted, hidden or searched, the 
 | Plasma | Android |
 |---|---|
 | Search is typed into the widget | A home screen widget takes no typed text; the search field opens the full list with the keyboard |
+| The search field is always there | A setting for each widget, "Show the search field", on by default. Off, the home screen widget has more room for articles; the full list keeps its search |
 | Refresh every 1 to 1440 minutes | 15 to 1440 minutes, and Android may delay it; there is a refresh button |
+| Below 250 x 250 pixels only the icon | Below about 3 x 2 cells (180 x 110 dp) only the icon, with the title below it when one is set. A low widget leaves out the search field, and a very low one all but one line above the articles |
 | Failure reasons in a tooltip | Failure reasons in a small window after a tap |
 | All articles in one list, however long | The same up to Android 14. From Android 15 on, a very long list has pages with "Newer" and "Older" below it, see "Very long lists" |
 | Articles in memory only | The last good articles of each feed are stored, because Android ends apps in the background |
@@ -31,6 +33,14 @@ When the two disagree about how a feed is read, sorted, hidden or searched, the 
 ## Technology
 
 Kotlin; Jetpack Compose for the app, Android's own `RemoteViews` for the home screen widget: Glance builds and sends every article at once and so cannot show a very long list (see "Very long lists"). All feed logic is in `core/`, plain Kotlin without Android classes, so it runs and is tested without the Android SDK. Minimum Android 9 (API 28).
+
+## The home screen widget
+
+`WidgetFrame` builds everything but the articles, `WidgetForm` says what fits a size. Title, search field and "Last Updated" are small layouts of their own; the first one there is stands beside the buttons, so a missing one leaves no gap. The colours in `widget_colors.xml` are the ones of `ui/Theme.kt`, and a test compares them.
+
+Android shows the first, empty layout in all widgets for a moment when the app switches one of its parts on or off. WorkManager does so with the first work after installing, so the very first widget can flash once. The phone tests keep one far-off work for this reason (`SteadyWidgets`).
+
+The phone's list of widgets shows `widget_preview_image.xml` up to Android 11 and `widget_preview.xml` from Android 12 on; from Android 15 on `WidgetPreview` also hands the latter over, as home screens prefer that.
 
 ## Refreshing
 

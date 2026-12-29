@@ -62,6 +62,7 @@ data class WidgetState(
  * @property title empty when none is set
  * @property articles ready to show: hidden ones and duplicates left out, newest first
  * @property lastUpdated null before the first feed has answered
+ * @property showSearch whether the home screen widget has a search field
  */
 data class WidgetContent(
     val title: String,
@@ -69,6 +70,7 @@ data class WidgetContent(
     val lastUpdated: Long?,
     val failed: List<FailedFeed<LoadFailure>>,
     val feedCount: Int,
+    val showSearch: Boolean = true,
 ) {
     /** In the last refresh no feed answered: the articles are from [lastUpdated]. */
     val allFeedsFailed: Boolean get() = feedCount > 0 && failed.size == feedCount
@@ -91,6 +93,7 @@ data class WidgetContent(
                 lastUpdated = current.lastUpdated,
                 failed = current.failed,
                 feedCount = urls.size,
+                showSearch = settings.showSearch,
             )
         }
     }

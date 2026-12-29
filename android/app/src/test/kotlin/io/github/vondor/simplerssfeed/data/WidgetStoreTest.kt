@@ -61,7 +61,8 @@ class WidgetStoreTest {
             assertEquals(WidgetSettings(), store.settings(7))
             assertEquals(
                 """{"formatVersion":1,"title":"","refreshMinutes":15,""" +
-                    """"feeds":["https://kde.org/announcements/index.xml"],"hiddenPatterns":[]}""",
+                    """"feeds":["https://kde.org/announcements/index.xml"],"hiddenPatterns":[],""" +
+                    """"showSearch":true}""",
                 File(folder, "7/settings.json").readText(),
             )
             assertEquals(emptyList<Article>(), store.content(7).articles)
@@ -70,7 +71,7 @@ class WidgetStoreTest {
     @Test
     fun widgetsKeepTheirOwnSettingsAcrossARestart() =
         runBlocking {
-            val first = WidgetSettings("First", 30, listOf(a, b), listOf("C\\+\\+"))
+            val first = WidgetSettings("First", 30, listOf(a, b), listOf("C\\+\\+"), showSearch = false)
             val second = WidgetSettings("Second", 1440, emptyList(), emptyList())
             assertEquals(first, store.updateSettings(1) { first })
             store.updateSettings(2) { second }
@@ -78,6 +79,24 @@ class WidgetStoreTest {
             assertEquals(first, store.settings(1))
             assertEquals(second, store.settings(2))
             assertEquals(WidgetSettings(), store.settings(3))
+        }
+
+    /** The exact text that the app wrote before there was a switch for the search field. */
+    @Test
+    fun aFileFromBeforeTheSearchSwitchIsReadAndKeepsEverything() =
+        runBlocking {
+            val file = File(folder, "1/settings.json")
+            file.parentFile!!.mkdirs()
+            file.writeText(
+                """{"formatVersion":1,"title":"Old","refreshMinutes":45,"feeds":["$a"],"hiddenPatterns":["advert"]}""",
+            )
+            val old = WidgetSettings("Old", 45, listOf(a), listOf("advert"), showSearch = true)
+            assertEquals(old, store.settings(1))
+            assertFalse(File(file.path + ".bad").exists())
+            store.updateSettings(1) { it.copy(showSearch = false) }
+            reopen()
+            assertEquals(old.copy(showSearch = false), store.settings(1))
+            assertEquals(false, store.content(1).showSearch)
         }
 
     @Test

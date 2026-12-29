@@ -17,6 +17,13 @@ class SettingsDraftTest {
     fun anUntouchedPageChangesNothing() = assertEquals(stored, draft.toSettings())
 
     @Test
+    fun theSearchFieldCanBeSwitchedOff() {
+        assertTrue(draft.showSearch)
+        assertEquals(stored.copy(showSearch = false), draft.copy(showSearch = false).toSettings())
+        assertFalse(SettingsDraft(stored.copy(showSearch = false)).showSearch)
+    }
+
+    @Test
     fun theIntervalStaysWithinItsLimits() {
         val cases = mapOf("5" to 15, "0" to 15, "15" to 15, "16" to 16, "1440" to 1440, "1441" to 1440, "9999" to 1440)
         cases.forEach { (typed, minutes) ->

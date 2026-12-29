@@ -4,6 +4,7 @@ package io.github.vondor.simplerssfeed.work
 
 import android.content.Context
 import android.view.Gravity
+import android.view.View
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -71,6 +72,31 @@ class RefreshTest {
     }
 
     @Test
+    fun theWidgetShowsThatARefreshRunsUntilItEnds() {
+        val widget = home.addWidget(WidgetSettings(feeds = listOf(server.silent("/slow"))))
+        home.tap(home.onMain { widget.findViewById(R.id.widget_refresh) })
+        home.waitFor("sign of the refresh", widget, LONG) { isRefreshing(widget) }
+        // After its 15 seconds the feed has failed.
+        home.waitFor("failure", widget, LONG) { !isRefreshing(widget) && widget.text(R.id.widget_failed_line) != null }
+
+        // One that is cancelled takes its sign away, too.
+        home.tap(home.onMain { widget.findViewById(R.id.widget_refresh) })
+        home.waitFor("sign of the second refresh", widget, LONG) { isRefreshing(widget) }
+        WorkManager.getInstance(context).cancelUniqueWork(RefreshScheduler.nowName(widget.appWidgetId))
+        home.waitFor("end of the sign", widget, 10_000) { !isRefreshing(widget) }
+    }
+
+    private fun isRefreshing(widget: HostView): Boolean {
+        val (button, sign) =
+            listOf(
+                R.id.widget_refresh,
+                R.id.widget_refreshing,
+            ).map { widget.findViewById<View>(it).isShown }
+        assertTrue(button != sign)
+        return sign
+    }
+
+    @Test
     fun changedSettingsAreShownLoadedAndPlanned() {
         val widget = home.addWidget()
         val feed = server.page("/feed", TestServer.feed("News", "One", "Two"))
@@ -84,6 +110,16 @@ class RefreshTest {
             widget.text(R.id.widget_title) == "Mine" && titles(widget) == listOf("One")
         }
         assertEquals(TimeUnit.MINUTES.toMillis(60), interval(widget))
+    }
+
+    @Test
+    fun theSearchFieldGoesAndComesWithItsSetting() {
+        val widget = home.addWidget()
+        listOf(false, true).forEach { on ->
+            runBlocking { store.updateSettings(widget.appWidgetId) { it.copy(showSearch = on) } }
+            scheduler.settingsChanged(widget.appWidgetId)
+            home.waitFor("search field: $on", widget, LONG) { (widget.text(R.id.widget_search) != null) == on }
+        }
     }
 
     @Test
