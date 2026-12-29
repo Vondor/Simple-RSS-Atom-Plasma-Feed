@@ -5,6 +5,7 @@ package io.github.vondor.simplerssfeed
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -12,12 +13,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.os.BundleCompat
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
+import io.github.vondor.simplerssfeed.language.AppLanguage
+import io.github.vondor.simplerssfeed.language.Languages
+import io.github.vondor.simplerssfeed.language.Languages.showIn
 import io.github.vondor.simplerssfeed.ui.App
 import io.github.vondor.simplerssfeed.ui.AppIntents
 import io.github.vondor.simplerssfeed.ui.AppParts
 import io.github.vondor.simplerssfeed.ui.Page
 import io.github.vondor.simplerssfeed.ui.Pages
 import io.github.vondor.simplerssfeed.ui.Screen
+import io.github.vondor.simplerssfeed.widget.RssWidget
 import io.github.vondor.simplerssfeed.widget.WidgetPreview
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +35,11 @@ class MainActivity : ComponentActivity() {
     private lateinit var parts: AppParts
     private lateinit var pages: Pages
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        showIn(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -38,9 +48,12 @@ class MainActivity : ComponentActivity() {
         val saved = savedInstanceState?.let { BundleCompat.getSerializable(it, PAGES, ArrayList::class.java) }
         pages = saved?.let(Pages::restore) ?: Pages(AppIntents.page(intent, parts.widgets.ids()))
         // Also for a new version or another language of the phone.
-        saving.launch(Dispatchers.IO) { WidgetPreview.handOver(applicationContext) }
+        saving.launch(Dispatchers.IO) {
+            Languages.moveToAndroid(applicationContext)
+            WidgetPreview.handOver(applicationContext)
+        }
         setContent {
-            App(parts, pages, save = ::save, leave = ::finish)
+            App(parts, pages, save = ::save, choose = ::choose, leave = ::finish)
         }
     }
 
@@ -58,6 +71,14 @@ class MainActivity : ComponentActivity() {
             // Opened by its icon: not the page that a widget once asked for.
             pages.cameFromWidget -> pages.startWith(Page(Screen.START))
         }
+    }
+
+    /** @param language null for the same as the phone */
+    private fun choose(language: AppLanguage?) {
+        Languages.choose(this, language)
+        RssWidget.showAll(this)
+        // From Android 13 on Android does it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) recreate()
     }
 
     /** Stores the settings when their page goes away; the app may end right after. */
@@ -79,7 +100,7 @@ class MainActivity : ComponentActivity() {
                     }
                 if (after != before) parts.refreshes.settingsChanged(widgetId)
             } catch (_: IOException) {
-                Toast.makeText(app, R.string.app_storage_problem, Toast.LENGTH_LONG).show()
+                Toast.makeText(Languages.texts(app), R.string.app_storage_problem, Toast.LENGTH_LONG).show()
             }
         }
     }

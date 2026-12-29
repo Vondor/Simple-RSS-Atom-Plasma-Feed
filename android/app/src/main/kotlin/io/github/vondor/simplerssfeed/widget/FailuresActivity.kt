@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
+import io.github.vondor.simplerssfeed.language.Languages.showIn
 import io.github.vondor.simplerssfeed.ui.AppIntents
 import io.github.vondor.simplerssfeed.ui.AppTheme
 import io.github.vondor.simplerssfeed.ui.FailureDialog
@@ -24,6 +25,11 @@ import kotlinx.coroutines.withContext
 
 /** A small window over the home screen: which feeds of a widget failed and why. */
 class FailuresActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        showIn(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

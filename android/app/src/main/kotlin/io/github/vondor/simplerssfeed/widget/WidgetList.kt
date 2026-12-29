@@ -4,6 +4,7 @@ package io.github.vondor.simplerssfeed.widget
 
 import android.content.Context
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
+import io.github.vondor.simplerssfeed.language.Languages
 import io.github.vondor.simplerssfeed.ui.ShownTimes
 
 /** Loads a widget's content and turns it into rows and pages, the same way for the frame and for its list. */
@@ -22,7 +23,7 @@ internal class WidgetList private constructor(
             context: Context,
             appWidgetId: Int,
         ): WidgetList {
-            val content = WidgetArticles.source.load(context, appWidgetId)
+            val content = Languages.titlesIn(context, WidgetArticles.source.load(context, appWidgetId))
             val times = ShownTimes(context)
             return WidgetList(content, content.articles.map { ArticleRow.of(it, times.of(it)) })
         }

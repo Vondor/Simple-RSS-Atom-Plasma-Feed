@@ -9,10 +9,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
+import io.github.vondor.simplerssfeed.language.AppLanguage
 
 /**
  * Shows the page that is open.
  *
+ * @param choose keeps the chosen language, null for the phone's, and shows the app in it
  * @param leave ends the app, for going back from the only page
  */
 @Composable
@@ -20,6 +22,7 @@ internal fun App(
     parts: AppParts,
     pages: Pages,
     save: (widgetId: Int, settings: WidgetSettings) -> Unit,
+    choose: (AppLanguage?) -> Unit,
     leave: () -> Unit,
 ) = AppTheme {
     val resumes = resumeCount()
@@ -50,6 +53,10 @@ internal fun App(
 
                 Screen.SETTINGS -> {
                     SettingsScreen(parts, page.widgetId, onBack = back, save = save)
+                }
+
+                Screen.LANGUAGE -> {
+                    LanguageScreen(onBack = back, onChoose = choose)
                 }
 
                 Screen.ABOUT -> {

@@ -68,7 +68,7 @@ private fun AboutRow(
     details: Int,
     onClick: () -> Unit,
 ) {
-    LinkRow(stringResource(text), stringResource(details), onClick)
+    LinkRow(stringResource(text), stringResource(details), onClick = onClick)
     Line()
 }
 

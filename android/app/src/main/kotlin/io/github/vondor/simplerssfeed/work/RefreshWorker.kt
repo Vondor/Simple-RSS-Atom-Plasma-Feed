@@ -13,6 +13,7 @@ import androidx.work.WorkerParameters
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.data.WidgetRefresher
 import io.github.vondor.simplerssfeed.data.WidgetStore
+import io.github.vondor.simplerssfeed.language.Languages
 import io.github.vondor.simplerssfeed.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -36,7 +37,8 @@ internal class RefreshWorker(
                 // Changed settings act at once and not only when the last feed has answered.
                 show()
             }
-            val content = WidgetRefresher(store).refresh(widgetId, applicationContext.getString(R.string.no_title))
+            val noTitle = Languages.texts(applicationContext).getString(R.string.no_title)
+            val content = WidgetRefresher(store).refresh(widgetId, noTitle)
             when {
                 // Removed in the meantime, or without Android telling the app.
                 content == null -> scheduler.cancel(widgetId)
@@ -68,7 +70,7 @@ internal class RefreshWorker(
 
     /** Asked for before Android 12 only; see [RefreshScheduler.enqueueNow]. */
     override suspend fun getForegroundInfo(): ForegroundInfo {
-        val text = applicationContext.getString(R.string.refreshing)
+        val text = Languages.texts(applicationContext).getString(R.string.refreshing)
         applicationContext
             .getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel(CHANNEL, text, NotificationManager.IMPORTANCE_LOW))

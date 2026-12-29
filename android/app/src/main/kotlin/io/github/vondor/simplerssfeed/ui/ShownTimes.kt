@@ -6,16 +6,18 @@ package io.github.vondor.simplerssfeed.ui
 import android.content.Context
 import android.text.format.DateFormat
 import io.github.vondor.simplerssfeed.core.model.Article
+import io.github.vondor.simplerssfeed.language.Languages
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Date
 
-/** Times in the phone's short format, with its order of day and month and its 12 or 24 hours. */
+/** Times in the phone's short format, with its order of day and month and its 12 or 24 hours, in every language of the app. */
 internal class ShownTimes(
     context: Context,
 ) {
-    private val day = DateFormat.getDateFormat(context)
-    private val time = DateFormat.getTimeFormat(context)
+    private val region = Languages.ofRegion(context)
+    private val day = DateFormat.getDateFormat(region)
+    private val time = DateFormat.getTimeFormat(region)
 
     fun of(article: Article): String = article.time?.let(::dayAndTime) ?: article.rawDate
 

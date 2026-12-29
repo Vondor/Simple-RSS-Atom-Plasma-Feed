@@ -20,6 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:orientation="horizontal">
 
         <TextView
+            android:id="@+id/preview_title"
             style="@style/WidgetTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -41,12 +42,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </LinearLayout>
 
     <TextView
+        android:id="@+id/preview_search"
         style="@style/WidgetSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp" />
 
     <TextView
+        android:id="@+id/preview_updated"
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -59,6 +62,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:background="@color/widget_line" />
 
     <TextView
+        android:id="@+id/preview_title_1"
         style="@style/WidgetArticle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -66,6 +70,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_title_1" />
 
     <TextView
+        android:id="@+id/preview_details_1"
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -74,6 +79,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_details_1" />
 
     <TextView
+        android:id="@+id/preview_title_2"
         style="@style/WidgetArticle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -81,6 +87,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_title_2" />
 
     <TextView
+        android:id="@+id/preview_details_2"
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -89,6 +96,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_details_2" />
 
     <TextView
+        android:id="@+id/preview_title_3"
         style="@style/WidgetArticle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -96,6 +104,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_title_3" />
 
     <TextView
+        android:id="@+id/preview_details_3"
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -104,6 +113,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_details_3" />
 
     <TextView
+        android:id="@+id/preview_title_4"
         style="@style/WidgetArticle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -111,6 +121,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:text="@string/widget_preview_title_4" />
 
     <TextView
+        android:id="@+id/preview_details_4"
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

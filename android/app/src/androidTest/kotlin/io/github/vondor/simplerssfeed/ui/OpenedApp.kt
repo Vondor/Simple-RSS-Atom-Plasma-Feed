@@ -21,6 +21,7 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.MainActivity
+import io.github.vondor.simplerssfeed.PhoneLanguage
 import io.github.vondor.simplerssfeed.core.list.FeedResult
 import io.github.vondor.simplerssfeed.core.model.Article
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
@@ -47,6 +48,7 @@ internal class OpenedApp(
     private var scenario: ActivityScenario<MainActivity>? = null
 
     init {
+        PhoneLanguage.reset()
         AppParts.create = { AppParts(store, widgets, refreshes) }
         shell("input keyevent KEYCODE_WAKEUP")
         shell("wm dismiss-keyguard")
@@ -56,9 +58,14 @@ internal class OpenedApp(
     }
 
     fun open(intent: Intent = Intent(context, MainActivity::class.java)) {
-        scenario?.close()
+        closeWindow()
         scenario = ActivityScenario.launch(intent)
         rule.waitForIdle()
+    }
+
+    fun closeWindow() {
+        scenario?.close()
+        scenario = null
     }
 
     fun onActivity(work: (MainActivity) -> Unit) = checkNotNull(scenario).onActivity(work)

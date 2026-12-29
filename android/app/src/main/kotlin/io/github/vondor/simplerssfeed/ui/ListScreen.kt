@@ -68,6 +68,7 @@ import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.list.ArticleList
 import io.github.vondor.simplerssfeed.core.model.Article
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
+import io.github.vondor.simplerssfeed.language.Languages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -99,6 +100,7 @@ internal fun ListScreen(
     onBack: () -> Unit,
     onSettings: () -> Unit,
 ) {
+    val context = LocalContext.current
     val resources = LocalResources.current
     val resumes = resumeCount()
     val changes by parts.store.changes.collectAsResumed()
@@ -107,7 +109,7 @@ internal fun ListScreen(
         loaded =
             orNullOnFullPhone {
                 val feeds = parts.store.settings(widgetId).feedsToLoad
-                Loaded(parts.store.content(widgetId), feeds)
+                Loaded(Languages.titlesIn(context, parts.store.content(widgetId)), feeds)
             } ?: Loaded(null, emptyList())
     }
 
