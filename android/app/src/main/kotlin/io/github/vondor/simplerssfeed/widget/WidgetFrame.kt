@@ -61,7 +61,7 @@ internal class WidgetFrame(
         val hasSearch = content.showSearch && form == WidgetForm.LIST
         views.removeAllViews(R.id.widget_beside)
         views.removeAllViews(R.id.widget_below)
-        val isShort = form == WidgetForm.ONE_LINE_LIST
+        val isShort = form.hasOneLine
         val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated(isShort))
         val shown = if (isShort) listOf(failure(short = true) ?: parts[0]) else parts
         shown.forEachIndexed { index, part ->
@@ -82,7 +82,8 @@ internal class WidgetFrame(
         @Suppress("DEPRECATION")
         views.setRemoteAdapter(R.id.widget_list, ArticleListService.intent(context, appWidgetId, page))
         views.setPendingIntentTemplate(R.id.widget_list, openArticle())
-        showPages(views)
+        // Whoever is on a later page keeps the way back.
+        showPages(views, hasRoom = form != WidgetForm.ONE_PAGE_LIST || page > 0)
         return views
     }
 
@@ -90,7 +91,7 @@ internal class WidgetFrame(
         content.title.takeIf { it.isNotEmpty() }?.let { title ->
             part(R.layout.widget_title).apply {
                 setTextViewText(R.id.widget_title, title)
-                if (form == WidgetForm.ONE_LINE_LIST) setInt(R.id.widget_title, "setMaxLines", 1)
+                if (form.hasOneLine) setInt(R.id.widget_title, "setMaxLines", 1)
             }
         }
 
@@ -123,9 +124,13 @@ internal class WidgetFrame(
         return if (isFirst) R.string.refreshing else R.string.app_no_articles
     }
 
-    private fun showPages(views: RemoteViews) {
-        views.setViewVisibility(R.id.widget_pages, visibleIf(list.pages.size > 1))
-        if (list.pages.size <= 1) return
+    private fun showPages(
+        views: RemoteViews,
+        hasRoom: Boolean,
+    ) {
+        val isShown = list.pages.size > 1 && hasRoom
+        views.setViewVisibility(R.id.widget_pages, visibleIf(isShown))
+        if (!isShown) return
         val shown = list.pages[page]
         views.setTextViewText(
             R.id.widget_range,

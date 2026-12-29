@@ -123,7 +123,8 @@ the moment until the app has sent the first content.
             android:gravity="center"
             android:minWidth="48dp"
             android:minHeight="48dp"
-            android:paddingHorizontal="16dp"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/widget_newer"
             android:textColor="@color/widget_button"
             android:textSize="14sp"
@@ -135,7 +136,9 @@ the moment until the app has sent the first content.
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:gravity="center" />
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_older"
@@ -145,7 +148,8 @@ the moment until the app has sent the first content.
             android:gravity="center"
             android:minWidth="48dp"
             android:minHeight="48dp"
-            android:paddingHorizontal="16dp"
+            android:maxLines="1"
+            android:paddingHorizontal="8dp"
             android:text="@string/widget_older"
             android:textColor="@color/widget_button"
             android:textSize="14sp"

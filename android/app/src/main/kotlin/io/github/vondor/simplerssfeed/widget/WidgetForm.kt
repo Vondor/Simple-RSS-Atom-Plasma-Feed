@@ -13,6 +13,9 @@ internal enum class WidgetForm {
     /** An icon for which even a short title has no room. */
     ICON_ONLY,
 
+    /** Like [ONE_LINE_LIST], but the first page of a very long list has no buttons for the other pages. */
+    ONE_PAGE_LIST,
+
     /** The list with a single line above it: the failure if there is one, else the title, else the last update. */
     ONE_LINE_LIST,
 
@@ -21,6 +24,8 @@ internal enum class WidgetForm {
 
     LIST,
     ;
+
+    val hasOneLine: Boolean get() = this == ONE_LINE_LIST || this == ONE_PAGE_LIST
 
     val isIcon: Boolean get() = this == ICON || this == ICON_ONLY
 

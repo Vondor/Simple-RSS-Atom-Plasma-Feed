@@ -146,6 +146,20 @@ class WidgetButtonsTest {
         }
     }
 
+    @Test
+    fun aVeryLowWidgetShowsArticlesInsteadOfThePageButtons() {
+        WidgetArticles.source = TestArticles.source(2_000)
+        val widget = home.addWidget(widthDp = 180, heightDp = 115)
+        articles(widget)
+        val density = widget.resources.displayMetrics.density
+        home.waitFor("room for an article", widget) {
+            !widget.findViewById<View>(R.id.widget_pages).isShown && widget.list!!.height >= 48 * density
+        }
+        if (WidgetList.load(context, widget.appWidgetId).pages.size == 1) return
+        home.resize(widget, 180, 400)
+        home.waitFor("page buttons", widget) { widget.findViewById<View>(R.id.widget_pages).isShown }
+    }
+
     /** Home screens tell the sizes of both positions of the phone; then the widget travels in two forms at once. */
     @Test
     fun aLongListWithTwoFormsArrives() {

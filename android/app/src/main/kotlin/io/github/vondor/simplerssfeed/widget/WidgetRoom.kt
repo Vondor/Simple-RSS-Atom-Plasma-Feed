@@ -40,7 +40,8 @@ internal class WidgetRoom(
         return listOf(WidgetForm.LIST, WidgetForm.LOW_LIST)
             .filter { it <= form }
             .firstOrNull { heightDp - above(it, widthDp) >= ARTICLE + ARTICLE_FOR_TEXT * fontScale }
-            ?: WidgetForm.ONE_LINE_LIST
+            ?: WidgetForm.ONE_LINE_LIST.takeIf { !hasPages || heightDp >= TOP + 2 * BUTTON + ROW }
+            ?: WidgetForm.ONE_PAGE_LIST
     }
 
     /** The height of everything but the articles, in dp. */
@@ -93,6 +94,9 @@ internal class WidgetRoom(
         private const val SMALL_SP = 13f
         private const val BUTTON = 48f
         private const val SEARCH = 48f
+
+        // The least of a list that can still be read, scrolled and tapped.
+        private const val ROW = 48f
         private const val SIDES = 32
 
         // 16 dp before the text, two buttons and 4 dp after them.

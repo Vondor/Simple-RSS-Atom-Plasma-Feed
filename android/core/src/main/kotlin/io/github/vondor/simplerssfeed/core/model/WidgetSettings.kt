@@ -9,7 +9,7 @@ data class WidgetSettings(
     val refreshMinutes: Int = 15,
     val feeds: List<String> = listOf("https://kde.org/announcements/index.xml"),
     val hiddenPatterns: List<String> = emptyList(),
-    /** On the home screen only; the full list in the app always has its search field. Not on Plasma. */
+    /** On the home screen only; the full list in the app always has its search field. */
     val showSearch: Boolean = true,
 ) {
     /** The addresses to load: each once, empty ones left out. */
