@@ -47,7 +47,7 @@ class WidgetTest {
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("note that there are no articles", widget) {
-            widget.text(R.id.widget_empty) == context.getString(R.string.widget_no_articles) &&
+            widget.text(R.id.widget_empty) == context.getString(R.string.app_no_articles) &&
                 widget.text(R.id.widget_title) == null &&
                 widget.rows == 0
         }

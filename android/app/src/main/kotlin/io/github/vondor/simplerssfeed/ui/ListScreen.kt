@@ -334,7 +334,7 @@ private fun Note(text: String) =
 
 /** Which feeds failed and why, as on the home screen. */
 @Composable
-private fun FailureDialog(
+internal fun FailureDialog(
     content: WidgetContent,
     onSettings: () -> Unit,
     onClose: () -> Unit,

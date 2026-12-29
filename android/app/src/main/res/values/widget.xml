@@ -4,8 +4,6 @@ SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
-    <string name="widget_no_articles">No articles yet</string>
-    <string name="widget_refresh">Refresh</string>
     <string name="refreshing">Loading the feeds</string>
     <!-- Shown for an article whose feed gives no title. -->
     <string name="no_title">No Title</string>
@@ -13,6 +11,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="widget_older">Older</string>
     <!-- Which articles of a very long list are shown, for example "1–640 of 2000". -->
     <string name="widget_range">%1$d–%2$d of %3$d</string>
+    <!-- In the phone's list of widgets. -->
+    <string name="widget_description">Your RSS and Atom feeds in one list, newest first</string>
+    <!-- An invented example for that list; dates as they are usual in the language. -->
+    <string name="widget_preview_title">Morning news</string>
+    <string name="widget_preview_updated">Last Updated: 4:45 AM</string>
+    <string name="widget_preview_title_1">City library opens on Sundays from January</string>
+    <string name="widget_preview_details_1">Example Daily - 12/29/26 4:10 AM</string>
+    <string name="widget_preview_title_2">How to grow tomatoes on a north-facing balcony</string>
+    <string name="widget_preview_details_2">Garden Notes - 12/29/26 2:30 AM</string>
+    <string name="widget_preview_title_3">New night train between two capitals announced</string>
+    <string name="widget_preview_details_3">Example Daily - 12/28/26 9:12 PM</string>
+    <string name="widget_preview_title_4">Ten quick soups for cold evenings</string>
+    <string name="widget_preview_details_4">Kitchen Letter - 12/28/26 5:20 PM</string>
     <string name="no_browser">There is no browser to open this article. Please install one.</string>
 
     <!-- widget.xml under a second name; WidgetUpdater says why. -->

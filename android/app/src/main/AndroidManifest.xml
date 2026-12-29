@@ -51,5 +51,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
             android:exported="false"
             android:taskAffinity=""
             android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".widget.FailuresActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/OverHomeScreen" />
     </application>
 </manifest>

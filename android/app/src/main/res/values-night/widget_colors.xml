@@ -3,9 +3,13 @@
 SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- The colours of ui/Theme.kt; WidgetColorsTest compares them. -->
 <resources>
     <color name="widget_background">#292C30</color>
+    <color name="widget_field">#1B1E20</color>
+    <color name="widget_line">#1FFFFFFF</color>
     <color name="widget_text">#FCFCFC</color>
     <color name="widget_text_quiet">#A1A9B1</color>
+    <color name="widget_warning">#F67400</color>
     <color name="widget_button">#3DAEE9</color>
 </resources>

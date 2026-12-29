@@ -17,21 +17,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
     <TextView
         android:id="@+id/article_title"
+        style="@style/WidgetArticle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <TextView
+        android:id="@+id/article_details"
+        style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ellipsize="end"
         android:maxLines="2"
-        android:textColor="@color/widget_text"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/article_details"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:paddingTop="2dp"
-        android:textColor="@color/widget_text_quiet"
-        android:textSize="13sp" />
+        android:paddingTop="2dp" />
 </LinearLayout>

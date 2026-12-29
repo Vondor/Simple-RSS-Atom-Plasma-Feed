@@ -178,6 +178,8 @@ internal class OpenedApp(
     }
 
     companion object {
+        val targetContext: Context get() = InstrumentationRegistry.getInstrumentation().targetContext
+
         /** Runs with the rights of adb. Android splits the command at spaces and knows no quotes. */
         fun shell(command: String): String =
             ParcelFileDescriptor

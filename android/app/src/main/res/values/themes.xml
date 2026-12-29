@@ -5,4 +5,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <resources>
     <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Nothing but the small window that the app draws on it; the home screen stays visible behind. -->
+    <style name="OverHomeScreen" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
 </resources>
