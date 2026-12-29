@@ -6,6 +6,7 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 fun properties(text: Provider<String>): Provider<Properties> = text.map { Properties().apply { load(it.reader()) } }
@@ -96,6 +97,10 @@ android.sourceSets.named("androidTest") {
     kotlin.directories += listOf("../core/src/testServer/kotlin", "../core/src/phoneTest/kotlin")
 }
 
+android.sourceSets.named("test") {
+    kotlin.directories += "../core/src/testServer/kotlin"
+}
+
 dependencies {
     if (findProject(":core") != null) {
         implementation(project(":core"))
@@ -106,7 +111,10 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.activity.compose)
     implementation(libs.coroutines.core)
+    implementation(libs.datastore)
+    implementation(libs.serialization.json)
 
+    testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.test.runner)
