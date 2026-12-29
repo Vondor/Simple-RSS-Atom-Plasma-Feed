@@ -1,0 +1,80 @@
+name: Android test build
+
+# Builds the Android app's test version for the owner's phone after each merge
+# that changes the app. It is signed with a test key of its own, so that a newer
+# build installs over an older one. Not a release: it publishes nothing, and the
+# release key is another one (android/AGENTS.md).
+on:
+  push:
+    branches: [main]
+    paths: ["android/**", ".github/workflows/android-test-build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-test-build
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: android
+
+jobs:
+  build:
+    name: "Android: signed test build"
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APK: Simple-RSS-Feed-Test.apk
+    steps:
+      # Full history: the version number counts the day's merges (D-025).
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Is there a test key?
+        id: key
+        env:
+          KEYSTORE: ${{ secrets.RSSFEED_TEST_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RSSFEED_TEST_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "${KEYSTORE}" ] && [ -n "${PASSWORD}" ]; then
+              echo "found=true" >> "${GITHUB_OUTPUT}"
+          else
+              echo "::notice::No test key, so no test build. android/TEST_BUILD.md says how to make one."
+          fi
+      - name: Use Java 21
+        if: steps.key.outputs.found
+        run: echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+      - name: Android SDK
+        if: steps.key.outputs.found
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Build
+        if: steps.key.outputs.found
+        run: |
+          sh tools/gradle.sh --console=plain --no-daemon :app:assembleDebug
+          sh tools/check-apk.sh debug app/build/outputs/apk/debug/app-debug.apk
+      # Only this step sees the key, after the build and its plugins have ended.
+      - name: Sign with the test key
+        if: steps.key.outputs.found
+        env:
+          KEYSTORE: ${{ secrets.RSSFEED_TEST_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RSSFEED_TEST_KEYSTORE_PASSWORD }}
+        run: |
+          umask 077
+          trap 'rm -f "${RUNNER_TEMP}/test.jks"' EXIT
+          printf '%s' "${KEYSTORE}" | base64 -d > "${RUNNER_TEMP}/test.jks"
+          tools="${ANDROID_HOME}/build-tools/36.0.0"
+          "${tools}/apksigner" sign --ks "${RUNNER_TEMP}/test.jks" --ks-key-alias rssfeed-test \
+              --ks-pass env:PASSWORD --out "${APK}" app/build/outputs/apk/debug/app-debug.apk
+          "${tools}/apksigner" verify --print-certs "${APK}" > certs.txt
+          cat certs.txt
+          grep -q "CN=Simple RSS Feed Test" certs.txt
+      - uses: actions/upload-artifact@v6
+        if: steps.key.outputs.found
+        with:
+          name: simple-rss-feed-test
+          path: android/${{ env.APK }}
+          if-no-files-found: error

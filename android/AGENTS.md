@@ -57,6 +57,10 @@ The widget promises all articles, up to 2,000 (20 feeds with 100 each). What And
 
 So the widget uses `RemoteViewsService`, and from Android 15 on it splits a list that is too long into pages of about 400,000 bytes (`WidgetPages`). `LongListTest` reads lists of 10 to 2,000 articles to the end on a phone or emulator; the workflow keeps its times and pictures.
 
+## Test version
+
+`.github/workflows/android-test-build.yml` builds one after each merge, signed with the owner's test key (GitHub secrets `RSSFEED_TEST_KEYSTORE_BASE64` and `_PASSWORD`). Installing it: `TEST_BUILD.md`.
+
 ## Versions
 
 `0.YYMMDD.N` until the owner declares the first stable version, from git like the widget's (D-025). App tags start with `android-v`, so they never start the widget's release (`v*`).
