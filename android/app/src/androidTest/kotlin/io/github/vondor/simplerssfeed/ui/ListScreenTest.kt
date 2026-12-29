@@ -110,6 +110,7 @@ class ListScreenTest {
         app.recreate()
         app.waitFor(hasText("How to grow tomatoes", substring = true))
         compose.onNode(searchField).assert(hasText("garden"))
+        app.waitUntil { keyboardIsOpen() }
         compose.onNode(searchField).assertIsFocused()
         compose.onNodeWithText("Plasma 6.6", substring = true).assertDoesNotExist()
 

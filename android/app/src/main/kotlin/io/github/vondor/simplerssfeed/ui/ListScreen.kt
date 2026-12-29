@@ -44,6 +44,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -172,8 +173,10 @@ private fun SearchField(
     val keyboard = LocalSoftwareKeyboardController.current
     // Also typing on after the phone was turned.
     var typing by rememberSaveable { mutableStateOf(openKeyboard) }
-    LaunchedEffect(Unit) {
-        if (typing) {
+    // Android opens no keyboard for a window that is not in front yet, such as one just built anew.
+    val inFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(inFront) {
+        if (inFront && typing) {
             focus.requestFocus()
             keyboard?.show()
         }
