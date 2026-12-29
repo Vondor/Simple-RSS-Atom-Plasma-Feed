@@ -69,6 +69,7 @@ class SettingsScreenTest {
         switch.assertIsOff()
         goBack()
         app.waitUntil { !app.settings(1).showSearch }
+        app.waitUntil { app.refreshes.changed.isNotEmpty() }
         assertEquals(listOf(1), app.refreshes.changed)
         // The list in the app keeps its own.
         app.waitFor(hasSetTextAction() and hasText(app.text(R.string.app_search)))
@@ -107,6 +108,7 @@ class SettingsScreenTest {
         assertEquals(60, stored.refreshMinutes)
         assertEquals(OpenedApp.morningNews().keys + "https://news.example.org/rss", stored.feeds.toSet())
         assertEquals(listOf("advert"), stored.hiddenPatterns)
+        app.waitUntil { app.refreshes.changed.isNotEmpty() }
         assertEquals(listOf(1), app.refreshes.changed)
     }
 
