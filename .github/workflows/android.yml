@@ -112,6 +112,13 @@ jobs:
         run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Start test
         run: sh tools/emulator-test.sh ${{ matrix.api }}
+      # Also when all is well: how the widget looks, and how long its updates took.
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: android-widget-${{ matrix.android }}
+          path: android/build/widget-test-*/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         if: failure()
         with:

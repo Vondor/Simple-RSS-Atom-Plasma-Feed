@@ -19,7 +19,7 @@ sh tools/gradle.sh :app:lintDebug :app:lintRelease
 sh tools/gradle.sh checkDependencies             # only approved, free libraries (every build runs it too)
 sh tools/ktlint.sh                      # code style; --format fixes it
 sh tools/test-build-version.sh          # version number
-sh tools/emulator-test.sh 36            # starts the app on Android 16 (28: Android 9); needs /dev/kvm
+sh tools/emulator-test.sh 36            # tests app and widget on Android 16 (28: Android 9); needs /dev/kvm
 ```
 
 Name, application id and addresses are in `brand.properties`. The version number comes from git (`tools/build-version.sh`); `version.properties` is only for a source archive without git, and only a release changes it. GitHub runs the same checks (`.github/workflows/android.yml`) when something in this folder changes.
