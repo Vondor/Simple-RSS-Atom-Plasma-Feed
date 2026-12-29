@@ -58,7 +58,7 @@ internal class WidgetFrame(
         val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
         val views = RemoteViews(context.packageName, layout)
 
-        val hasSearch = form == WidgetForm.LIST
+        val hasSearch = content.showSearch && form == WidgetForm.LIST
         views.removeAllViews(R.id.widget_beside)
         views.removeAllViews(R.id.widget_below)
         val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated())

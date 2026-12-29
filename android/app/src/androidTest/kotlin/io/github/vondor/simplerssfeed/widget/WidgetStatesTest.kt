@@ -57,11 +57,12 @@ class WidgetStatesTest(
     private fun show(
         vararg results: Map<String, FeedResult<LoadFailure>>,
         title: String = "Morning news",
+        search: Boolean = true,
         at: Long = System.currentTimeMillis(),
     ) {
         val state = results.fold(WidgetState()) { state, result -> state.after(result.keys.toList(), result, at) }
         val feeds = results.lastOrNull()?.keys.orEmpty()
-        val content = WidgetContent.of(WidgetSettings(title, feeds = feeds.toList()), state)
+        val content = WidgetContent.of(WidgetSettings(title, feeds = feeds.toList(), showSearch = search), state)
         WidgetArticles.source = ArticleSource { _, _ -> content }
     }
 
@@ -105,6 +106,25 @@ class WidgetStatesTest(
         assertTrue("search field at $search, buttons at $settings", search in settings - 5..settings + 5)
         home.checkControls(widget)
         picture("no-title")
+    }
+
+    @Test
+    fun withoutTheSearchField() {
+        show(news, search = false)
+        val widget = home.addWidget()
+        home.waitFor("articles", widget) { widget.rows == 9 && widget.shownRows().isNotEmpty() }
+        assertEquals(null, view(widget, R.id.widget_search))
+        home.checkControls(widget)
+        picture("no-search")
+
+        // With a title above it, the time of the update stands in the field's place, else beside the buttons.
+        show(news, title = "", search = false)
+        WidgetUpdater.update(OpenedApp.targetContext, widget.appWidgetId)
+        home.waitFor("widget without a title", widget) { widget.findViewById<View>(R.id.widget_title) == null }
+        assertEquals(null, view(widget, R.id.widget_search))
+        assertNotEquals(null, view(widget, R.id.widget_updated))
+        home.checkControls(widget)
+        picture("no-title-no-search")
     }
 
     @Test

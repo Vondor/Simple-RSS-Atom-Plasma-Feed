@@ -113,6 +113,16 @@ class RefreshTest {
     }
 
     @Test
+    fun theSearchFieldGoesAndComesWithItsSetting() {
+        val widget = home.addWidget()
+        listOf(false, true).forEach { on ->
+            runBlocking { store.updateSettings(widget.appWidgetId) { it.copy(showSearch = on) } }
+            scheduler.settingsChanged(widget.appWidgetId)
+            home.waitFor("search field: $on", widget, LONG) { (widget.text(R.id.widget_search) != null) == on }
+        }
+    }
+
+    @Test
     fun aNewerRefreshReplacesARunningOneAndOtherWidgetsGoOn() {
         val slow = server.silent("/slow")
         val good = server.page("/good", TestServer.feed("News", "One"))

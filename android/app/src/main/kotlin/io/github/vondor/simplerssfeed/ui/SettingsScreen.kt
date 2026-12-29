@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -108,9 +110,34 @@ private fun SettingsPage(
                 KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
             modifier = Modifier.padding(top = 12.dp),
         )
+        SearchSwitch(draft.showSearch) { on -> change { it.copy(showSearch = on) } }
         Interval(draft, change)
         Feeds(draft, change)
         HiddenWords(draft, change)
+    }
+}
+
+/** The whole line is the switch, so a tap on its text counts, too. */
+@Composable
+private fun SearchSwitch(
+    on: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier =
+            Modifier
+                .padding(top = 8.dp)
+                .fillMaxWidth()
+                .toggleable(on, role = Role.Switch, onValueChange = onChange)
+                .heightIn(min = TOUCH),
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
+            Text(stringResource(R.string.app_show_search), style = Styles.label)
+            SmallText(stringResource(R.string.app_show_search_hint))
+        }
+        Switch(checked = on, onCheckedChange = null)
     }
 }
 

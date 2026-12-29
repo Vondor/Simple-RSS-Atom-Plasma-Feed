@@ -7,9 +7,12 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -53,6 +56,22 @@ class SettingsScreenTest {
         app.waitFor(hasText("Morning news"))
         compose.onNode(app.button(R.string.app_settings)).performClick()
         app.waitFor(field(R.string.app_widget_title))
+    }
+
+    @Test
+    fun theSearchFieldOfTheHomeScreenCanBeSwitchedOff() {
+        openSettings()
+        val switch = compose.onNode(isToggleable() and hasText(app.text(R.string.app_show_search)))
+        switch.performScrollTo().assertIsOn().performClick()
+        switch.assertIsOff()
+        app.recreate()
+        app.waitFor(isToggleable())
+        switch.assertIsOff()
+        goBack()
+        app.waitUntil { !app.settings(1).showSearch }
+        assertEquals(listOf(1), app.refreshes.changed)
+        // The list in the app keeps its own.
+        app.waitFor(hasSetTextAction() and hasText(app.text(R.string.app_search)))
     }
 
     private fun field(id: Int) = hasSetTextAction() and (hasText(app.text(id)) or hasContentDescription(app.text(id)))
