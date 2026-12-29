@@ -46,6 +46,10 @@ internal fun App(
                     }
                 }
 
+                Screen.SETTINGS -> {
+                    SettingsScreen(parts, page.widgetId, onBack = back, save = save)
+                }
+
                 // The other pages follow in the next steps.
                 else -> {
                     PageFrame(stringResource(R.string.app_name), onBack = back.takeIf { pages.canGoBack }) {}
