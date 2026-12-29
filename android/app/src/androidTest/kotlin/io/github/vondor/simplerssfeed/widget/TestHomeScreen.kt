@@ -166,7 +166,10 @@ internal class TestHomeScreen : AutoCloseable {
         // Android refuses touches while a window of another app, such as a starting one, is in front.
         val end = SystemClock.uptimeMillis() + OPEN_MS
         while (!onMain { activity.hasWindowFocus() }) {
-            check(SystemClock.uptimeMillis() < end) { "the home screen did not come to the front within $OPEN_MS ms" }
+            check(SystemClock.uptimeMillis() < end) {
+                val front = shell("dumpsys window").lines().filter { "mCurrentFocus" in it || "mFocusedApp" in it }
+                "the home screen did not come to the front within $OPEN_MS ms, but ${front.map(String::trim)}"
+            }
             SystemClock.sleep(POLL_MS)
         }
         val (x, y) =

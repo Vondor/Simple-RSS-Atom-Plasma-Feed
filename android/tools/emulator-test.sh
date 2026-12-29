@@ -46,6 +46,10 @@ echo "Android $("${adb}" -s "${serial}" shell getprop ro.build.version.release |
 for animation in window_animation_scale transition_animation_scale animator_duration_scale; do
     "${adb}" -s "${serial}" shell settings put global "${animation}" 0
 done
+# A slow start often makes Android say that a part of the system does not
+# respond. That dialog lies above every app until someone presses a button. An
+# app that crashes or hangs still fails its test.
+"${adb}" -s "${serial}" shell settings put global hide_error_dialogs 1
 # Room for the whole run: the widget tests search the log for transfer errors.
 "${adb}" -s "${serial}" logcat -G 16M
 
