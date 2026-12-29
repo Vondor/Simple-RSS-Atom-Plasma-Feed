@@ -11,6 +11,9 @@
 # In both lists only free licences, taken from the packages' own metadata:
 # everything is Apache-2.0 except the protobuf copies inside DataStore and Glance
 # (BSD-3-Clause) and, in the tests only, JUnit (EPL-1.0) and Hamcrest (BSD).
+# The app shows this on its page "Parts by others": a library in the app that is
+# not Apache-2.0 needs a line of its own with "# licence: <SPDX name>", and its
+# text in gradle/licences/.
 
 # --- Asked for by the app ----------------------------------------------------
 org.jetbrains.kotlin:kotlin-stdlib:2.4.21
@@ -49,8 +52,10 @@ androidx.concurrent:*
 androidx.core:*
 androidx.customview:*
 androidx.datastore:*
+androidx.datastore:datastore-preferences-external-protobuf  # licence: BSD-3-Clause
 androidx.emoji2:*
 androidx.glance:*
+androidx.glance:glance-appwidget-external-protobuf  # licence: BSD-3-Clause
 androidx.graphics:*
 androidx.interpolator:*
 androidx.lifecycle:*

@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.res.stringResource
-import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 
 /**
@@ -40,6 +38,10 @@ internal fun App(
     key(key) {
         states.SaveableStateProvider(key) {
             when (page.screen) {
+                Screen.START -> {
+                    StartScreen(parts, onOpen = pages::open)
+                }
+
                 Screen.LIST -> {
                     ListScreen(parts, page.widgetId, page.search, onBack = back) {
                         pages.open(Page(Screen.SETTINGS, page.widgetId))
@@ -50,9 +52,20 @@ internal fun App(
                     SettingsScreen(parts, page.widgetId, onBack = back, save = save)
                 }
 
-                // The other pages follow in the next steps.
-                else -> {
-                    PageFrame(stringResource(R.string.app_name), onBack = back.takeIf { pages.canGoBack }) {}
+                Screen.ABOUT -> {
+                    AboutScreen(onBack = back, onOpen = pages::open)
+                }
+
+                Screen.LICENCE -> {
+                    LicenceScreen(onBack = back)
+                }
+
+                Screen.PRIVACY -> {
+                    PrivacyScreen(onBack = back)
+                }
+
+                Screen.LIBRARIES -> {
+                    LibrariesScreen(onBack = back)
                 }
             }
         }

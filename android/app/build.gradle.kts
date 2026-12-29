@@ -121,3 +121,75 @@ dependencies {
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.test.ext.junit)
 }
+
+/** Writes the licence texts and the list of the libraries in the app, for its About page. */
+abstract class LicenceAssets : DefaultTask() {
+    /** Every library in the app, also those that others bring along; tests are not in it. */
+    @get:Input
+    abstract val root: Property<ResolvedComponentResult>
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val approvedFile: RegularFileProperty
+
+    /** File name in the app to the text. */
+    @get:Input
+    abstract val texts: MapProperty<String, String>
+
+    @get:OutputDirectory
+    abstract val folder: DirectoryProperty
+
+    @TaskAction
+    fun write() {
+        // "group:name  # licence: X" in the approved list; all others are Apache-2.0, as it says at its top.
+        val others =
+            approvedFile
+                .get()
+                .asFile
+                .readLines()
+                .filter { "# licence: " in it }
+                .associate { it.substringBefore('#').trim() to it.substringAfter("# licence: ").trim() }
+        val found = sortedMapOf<String, String>()
+        val seen = mutableSetOf<ComponentIdentifier>()
+        val queue = ArrayDeque(listOf(root.get()))
+        while (queue.isNotEmpty()) {
+            val component = queue.removeFirst()
+            if (!seen.add(component.id)) continue
+            component.dependencies.filterIsInstance<ResolvedDependencyResult>().forEach { queue += it.selected }
+            val id = component.id as? ModuleComponentIdentifier ?: continue
+            // A list of versions, not a library.
+            if (id.module.endsWith("-bom")) continue
+            val name = "${id.group}:${id.module}"
+            found[name] = "$name ${id.version} ${others[name] ?: "Apache-2.0"}"
+        }
+        // Many libraries come as two packages, "ui" and "ui-android"; one line says it all.
+        found.keys.removeAll {
+            it.removeSuffix("-android").removeSuffix("-jvm").let { base ->
+                base != it &&
+                    base in found
+            }
+        }
+        val target = folder.get().asFile.resolve("licences")
+        target.deleteRecursively()
+        target.mkdirs()
+        target.resolve("libraries.txt").writeText(found.values.joinToString("\n", postfix = "\n"))
+        texts.get().forEach { (name, text) -> target.resolve(name).writeText(text) }
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val name = variant.name.replaceFirstChar { it.uppercase() }
+    val assets =
+        tasks.register<LicenceAssets>("write${name}LicenceAssets") {
+            root = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
+            approvedFile = rootProject.layout.projectDirectory.file("gradle/approved-dependencies.txt")
+            val android = rootProject.layout.projectDirectory
+            mapOf(
+                "gpl.txt" to android.file("../LICENSE"),
+                "app-stores.md" to android.file("LICENSE-APP-STORE.md"),
+                "apache.txt" to android.file("gradle/licences/LICENSE-Apache-2.0.txt"),
+                "bsd.txt" to android.file("gradle/licences/LICENSE-protobuf.txt"),
+            ).forEach { (file, source) -> texts.put(file, providers.fileContents(source).asText) }
+        }
+    variant.sources.assets?.addGeneratedSourceDirectory(assets, LicenceAssets::folder)
+}
