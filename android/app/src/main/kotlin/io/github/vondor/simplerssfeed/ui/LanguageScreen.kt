@@ -46,13 +46,14 @@ internal fun LanguageScreen(
                     modifier =
                         Modifier
                             .fillMaxWidth()
+                            .wider()
                             .selectable(selected = language == chosen, role = Role.RadioButton) {
                                 if (language != chosen) {
                                     chosen = language
                                     onChoose(language)
                                 }
                             }.heightIn(min = 56.dp)
-                            .padding(horizontal = 2.dp, vertical = 10.dp),
+                            .padding(horizontal = BEYOND + 2.dp, vertical = 10.dp),
                 ) {
                     Text(languageName(language), style = Styles.normal, modifier = Modifier.weight(1f))
                     RadioButton(

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.MainActivity
@@ -32,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import java.io.File
 import java.util.Calendar
 
@@ -150,7 +152,8 @@ internal class OpenedApp(
                 ).fetchSemanticsNodes()
                 .last()
                 .boundsInRoot
-        val least = with(rule.density) { TOUCH.toPx() } - 1
+        // Not the rule's: it is from before a test changed the phone.
+        val least = with(controls.first().layoutInfo.density) { TOUCH.toPx() } - 1
         val small =
             controls
                 // A row cut off by the edge of the screen has its full size once it is scrolled there.
@@ -161,6 +164,26 @@ internal class OpenedApp(
                     }
                 }.filter { it.touchBoundsInRoot.run { width < least || height < least } }
         assertEquals("controls that are too small", emptyList<String>(), small.map { name(it) + it.touchBoundsInRoot })
+    }
+
+    /** Fails when a text on the page ends too early. What is typed can be scrolled inside its field. */
+    fun checkNothingIsCutOff() {
+        val texts =
+            rule
+                .onAllNodes(
+                    SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and !hasSetTextAction(),
+                    useUnmergedTree = true,
+                ).fetchSemanticsNodes()
+        assertTrue("no text on the page", texts.isNotEmpty())
+        val cut =
+            rule.runOnIdle {
+                texts.filter { node ->
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+                    layouts.any { it.hasVisualOverflow }
+                }
+            }
+        assertEquals("cut off", emptyList<String>(), cut.map { name(it) })
     }
 
     private fun name(node: SemanticsNode): String {

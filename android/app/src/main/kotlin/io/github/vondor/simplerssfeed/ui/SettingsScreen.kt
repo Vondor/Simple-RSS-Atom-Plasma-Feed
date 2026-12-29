@@ -41,16 +41,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.vondor.simplerssfeed.R
@@ -85,8 +83,10 @@ internal fun SettingsScreen(
     }
 
     PageFrame(title = stringResource(R.string.app_settings), onBack = onBack) {
-        if (unreadable) {
-            Text(stringResource(R.string.app_storage_problem), Modifier.padding(SIDE), style = Styles.normal)
+        Announced {
+            if (unreadable) {
+                Text(stringResource(R.string.app_storage_problem), Modifier.padding(SIDE), style = Styles.normal)
+            }
         }
         draft?.let { current -> SettingsPage(current) { change -> draft = draft?.let(change) } }
     }
@@ -130,8 +130,10 @@ private fun SearchSwitch(
             Modifier
                 .padding(top = 8.dp)
                 .fillMaxWidth()
+                .wider()
                 .toggleable(on, role = Role.Switch, onValueChange = onChange)
-                .heightIn(min = TOUCH),
+                .heightIn(min = TOUCH)
+                .padding(horizontal = BEYOND),
     ) {
         Column(modifier = Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(stringResource(R.string.app_show_search), style = Styles.label)
@@ -141,31 +143,58 @@ private fun SearchSwitch(
     }
 }
 
+/** Side by side; with large text the buttons go below the field, which would be too narrow beside them. */
+@Composable
+private fun FieldAndButtons(
+    modifier: Modifier = Modifier,
+    field: @Composable (Modifier) -> Unit,
+    buttons: @Composable () -> Unit,
+) {
+    val gap = Arrangement.spacedBy(8.dp)
+    if (isTextLarge()) {
+        Column(verticalArrangement = gap, horizontalAlignment = Alignment.End, modifier = modifier) {
+            field(Modifier.fillMaxWidth())
+            Row(horizontalArrangement = gap) { buttons() }
+        }
+    } else {
+        Row(horizontalArrangement = gap, verticalAlignment = Alignment.Bottom, modifier = modifier) {
+            field(Modifier.weight(1f))
+            buttons()
+        }
+    }
+}
+
 @Composable
 private fun Interval(
     draft: SettingsDraft,
     change: ((SettingsDraft) -> SettingsDraft) -> Unit,
 ) {
     val focus = LocalFocusManager.current
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.Bottom,
+    val unit = pluralStringResource(R.plurals.app_minutes, draft.minutesTyped.toIntOrNull() ?: draft.minutes)
+    val state = "${draft.minutesTyped} $unit"
+    FieldAndButtons(
         modifier = Modifier.padding(top = 12.dp),
+        field = { modifier ->
+            Field(
+                value = draft.minutesTyped,
+                onValueChange = { typed -> change { it.withMinutes(typed) } },
+                label = stringResource(R.string.app_interval),
+                unit = unit,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                modifier =
+                    modifier.onFocusChanged { state ->
+                        if (!state.isFocused) change { it.withMinutesInRange() }
+                    },
+            )
+        },
     ) {
-        Field(
-            value = draft.minutesTyped,
-            onValueChange = { typed -> change { it.withMinutes(typed) } },
-            label = stringResource(R.string.app_interval),
-            unit = pluralStringResource(R.plurals.app_minutes, draft.minutesTyped.toIntOrNull() ?: draft.minutes),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-            modifier =
-                Modifier.weight(1f).onFocusChanged { state ->
-                    if (!state.isFocused) change { it.withMinutesInRange() }
-                },
-        )
-        StepButton(Icons.Less, stringResource(R.string.app_interval_less)) { change { it.withMinutesChanged(-1) } }
-        StepButton(Icons.More, stringResource(R.string.app_interval_more)) { change { it.withMinutesChanged(1) } }
+        StepButton(Icons.Less, stringResource(R.string.app_interval_less), state) {
+            change { it.withMinutesChanged(-1) }
+        }
+        StepButton(Icons.More, stringResource(R.string.app_interval_more), state) {
+            change { it.withMinutesChanged(1) }
+        }
     }
     SmallText(
         pluralStringResource(
@@ -177,11 +206,16 @@ private fun Interval(
     )
 }
 
-/** One step for a tap, and more while the button is held. */
+/**
+ * One step for a tap, and more while the button is held.
+ *
+ * @param state the number now, which a screen reader says after each step
+ */
 @Composable
 private fun StepButton(
     icon: ImageVector,
     name: String,
+    state: String,
     onStep: () -> Unit,
 ) {
     val step by rememberUpdatedState(onStep)
@@ -205,7 +239,12 @@ private fun StepButton(
                 Modifier
                     .size(TOUCH)
                     // The end of a long press is no step of its own.
-                    .clickable(interactions, ripple(), role = Role.Button) { if (!repeated) step() },
+                    .clickable(
+                        interactions,
+                        ripple(focusRingShape = CORNER),
+                        role = Role.Button,
+                    ) { if (!repeated) step() }
+                    .semantics { stateDescription = state },
         ) { Icon(icon, contentDescription = name, modifier = Modifier.size(18.dp)) }
     }
 }
@@ -237,18 +276,12 @@ private fun Feeds(
         keyboardType = KeyboardType.Uri,
         onAdd = add,
         onLeft = { checked = true },
-    )
-    val hint =
-        when {
-            draft.newFeedIsKnown -> R.string.app_feed_known
-            checked && draft.newFeedIsWrong -> R.string.app_feed_wrong
-            else -> return
-        }
-    Text(
-        stringResource(hint),
-        style = Styles.small,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        problem =
+            when {
+                draft.newFeedIsKnown -> stringResource(R.string.app_feed_known)
+                checked && draft.newFeedIsWrong -> stringResource(R.string.app_feed_wrong)
+                else -> null
+            },
     )
 }
 
@@ -270,7 +303,10 @@ private fun HiddenWords(
         keyboardType = KeyboardType.Text,
         onAdd = { change { it.withNewPatternAdded() } },
     )
-    SmallText(stringResource(R.string.app_hidden_hint))
+    SmallText(
+        stringResource(R.string.app_hidden_hint),
+        Modifier.wider().reachable().padding(horizontal = BEYOND),
+    )
 }
 
 private fun List<String>.without(index: Int) = filterIndexed { at, _ -> at != index }
@@ -297,8 +333,6 @@ private fun Entries(
                     Text(
                         entry,
                         style = Styles.small,
-                        maxLines = 6,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).padding(vertical = 6.dp),
                     )
                     IconAction(Icons.Remove, "$remove: $entry", { onRemove(index) }, quiet = true)
@@ -316,7 +350,10 @@ private fun Entries(
     }
 }
 
-/** @param onLeft the user went on without adding the text */
+/**
+ * @param onLeft the user went on without adding the text
+ * @param problem why the text cannot be added
+ */
 @Composable
 private fun AddRow(
     value: String,
@@ -325,45 +362,64 @@ private fun AddRow(
     keyboardType: KeyboardType,
     onAdd: () -> Unit,
     onLeft: () -> Unit = {},
+    problem: String? = null,
 ) {
     var focused by remember { mutableStateOf(false) }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Field(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = placeholder,
-            keyboardOptions =
-                KeyboardOptions(
-                    // A keyboard must not "correct" an address or a pattern.
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = keyboardType,
-                    imeAction = ImeAction.Done,
-                ),
-            keyboardActions = KeyboardActions(onDone = { onAdd() }),
-            modifier =
-                Modifier.weight(1f).onFocusChanged { state ->
-                    if (focused && !state.isFocused) onLeft()
-                    focused = state.isFocused
-                },
-        )
-        val enabled = value.isNotBlank()
-        Framed {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier =
-                    Modifier
-                        .clickable(enabled = enabled, role = Role.Button, onClick = onAdd)
-                        .heightIn(min = TOUCH)
-                        .widthIn(min = TOUCH)
-                        .padding(horizontal = 16.dp),
-            ) {
+    Column {
+        FieldAndButtons(
+            field = { modifier ->
+                Field(
+                    value = value,
+                    onValueChange = onValueChange,
+                    placeholder = placeholder,
+                    keyboardOptions =
+                        KeyboardOptions(
+                            // A keyboard must not "correct" an address or a pattern.
+                            capitalization = KeyboardCapitalization.None,
+                            autoCorrectEnabled = false,
+                            keyboardType = keyboardType,
+                            imeAction = ImeAction.Done,
+                        ),
+                    keyboardActions = KeyboardActions(onDone = { onAdd() }),
+                    modifier =
+                        modifier.onFocusChanged { state ->
+                            if (focused && !state.isFocused) onLeft()
+                            focused = state.isFocused
+                        },
+                )
+            },
+        ) { AddButton(enabled = value.isNotBlank(), onAdd) }
+        Announced {
+            if (problem != null) {
                 Text(
-                    stringResource(R.string.app_add),
-                    style = Styles.label,
-                    color = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f),
+                    problem,
+                    style = Styles.small,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 5.dp),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun AddButton(
+    enabled: Boolean,
+    onAdd: () -> Unit,
+) = Framed {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier =
+            Modifier
+                .clickable(null, ripple(focusRingShape = CORNER), enabled, role = Role.Button, onClick = onAdd)
+                .heightIn(min = TOUCH)
+                .widthIn(min = TOUCH)
+                .padding(horizontal = 16.dp),
+    ) {
+        Text(
+            stringResource(R.string.app_add),
+            style = Styles.label,
+            color = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f),
+        )
     }
 }

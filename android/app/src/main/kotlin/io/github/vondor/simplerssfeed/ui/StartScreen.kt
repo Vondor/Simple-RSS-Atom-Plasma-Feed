@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +44,8 @@ import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -90,7 +93,7 @@ internal fun StartScreen(
                     )
                 }
                 if (parts.widgets.canAdd) BigButton(stringResource(R.string.app_add_another), add)
-                if (tried || !parts.widgets.canAdd) AddHint(parts.widgets.canAdd)
+                Announced { if (tried || !parts.widgets.canAdd) AddHint(parts.widgets.canAdd) }
             }
             Spacer(Modifier.size(24.dp))
         }
@@ -176,7 +179,7 @@ private fun FirstStep(
             stringResource(R.string.app_start_heading),
             style = Styles.heading,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 26.dp),
+            modifier = Modifier.padding(top = 26.dp).semantics { heading() },
         )
         Text(
             stringResource(R.string.app_start_text),
@@ -201,7 +204,13 @@ private fun AddHint(canAdd: Boolean) =
         style = if (canAdd) Styles.small else Styles.normal,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 13.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 13.dp)
+                .wider()
+                .reachable()
+                .padding(horizontal = BEYOND),
     )
 
 @Composable
@@ -213,6 +222,8 @@ private fun BigButton(
     modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 50.dp),
 ) { Text(text, style = Styles.strong.copy(fontSize = Styles.normal.fontSize), textAlign = TextAlign.Center) }
 
+private val CARD = RoundedCornerShape(16.dp)
+
 @Composable
 private fun WidgetRow(
     card: WidgetCard,
@@ -221,18 +232,28 @@ private fun WidgetRow(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(16.dp),
+        shape = CARD,
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
-                modifier = Modifier.weight(1f).clickable(role = Role.Button, onClick = onList).padding(14.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .clickable(null, ripple(focusRingShape = CARD), role = Role.Button, onClick = onList)
+                        .padding(14.dp),
             ) {
                 AppIcon(40.dp, ring = true)
                 Column {
-                    Text(card.name, style = Styles.strong, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        card.name,
+                        style = Styles.strong,
+                        // The page scrolls, and two lines hold little of a large text.
+                        maxLines = if (isTextLarge()) Int.MAX_VALUE else 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     SmallText(card.details)
                 }
             }
@@ -264,9 +285,10 @@ internal fun LinkRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .wider()
                 .clickable(role = Role.Button, onClick = onClick)
                 .heightIn(min = 52.dp)
-                .padding(horizontal = 2.dp, vertical = 10.dp),
+                .padding(horizontal = BEYOND + 2.dp, vertical = 10.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text, style = Styles.normal)

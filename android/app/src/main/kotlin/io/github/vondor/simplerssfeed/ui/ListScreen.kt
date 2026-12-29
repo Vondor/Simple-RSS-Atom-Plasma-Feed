@@ -54,6 +54,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -136,7 +137,7 @@ internal fun ListScreen(
         },
     ) {
         SearchField(query, { query = it }, openKeyboard = search)
-        if (loaded != null && content == null) Note(stringResource(R.string.app_storage_problem))
+        Announced { if (loaded != null && content == null) Note(stringResource(R.string.app_storage_problem)) }
         if (content != null) Articles(content, query, resumes) { showFailures = true }
     }
     if (showFailures && content != null && content.failed.isNotEmpty()) {
@@ -272,9 +273,11 @@ private fun Articles(
                 resources.failedLine(content)?.let { FailedLine(it, onFailures) }
                 Line(Modifier.padding(top = 10.dp, bottom = 2.dp))
             }
-        }
-        if (articles.isEmpty()) {
-            item { Note(stringResource(if (query.isEmpty()) R.string.app_no_articles else R.string.app_nothing_found)) }
+            Announced {
+                if (articles.isEmpty()) {
+                    Note(stringResource(if (query.isEmpty()) R.string.app_no_articles else R.string.app_nothing_found))
+                }
+            }
         }
         itemsIndexed(articles) { _, article -> ArticleItem(article, times.of(article)) }
     }
@@ -288,7 +291,14 @@ private fun FailedLine(
 ) {
     Box(
         contentAlignment = Alignment.CenterStart,
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = TOUCH),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .wider()
+                .clickable(role = Role.Button, onClick = onClick)
+                .semantics { liveRegion = LiveRegionMode.Polite }
+                .heightIn(min = TOUCH)
+                .padding(horizontal = BEYOND),
     ) {
         Text(
             text,
@@ -308,7 +318,7 @@ private fun ArticleItem(
         if (webAddress(article.link) != null) {
             Modifier.clickable { openWebPage(context, article.link) }
         } else {
-            Modifier.semantics(mergeDescendants = true) {}
+            Modifier.semantics(mergeDescendants = true) {}.reachable()
         }
     Column(
         modifier =
@@ -324,8 +334,6 @@ private fun ArticleItem(
             details.joinToString(" - "),
             style = Styles.small,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -352,11 +360,23 @@ internal fun FailureDialog(
     AlertDialog(
         onDismissRequest = onClose,
         containerColor = colors.surfaceContainer,
-        titleContentColor = colors.onSurface,
         textContentColor = colors.onSurface,
-        title = { Text(resources.failedLine(content).orEmpty(), style = Styles.heading) },
         text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            val scroll = rememberScrollState()
+            Column(
+                modifier =
+                    Modifier
+                        .wider()
+                        .scrolledByKeys(scroll)
+                        .padding(horizontal = BEYOND)
+                        .verticalScroll(scroll),
+            ) {
+                // Inside, because a large heading above it would leave the reasons no room.
+                Text(
+                    resources.failedLine(content).orEmpty(),
+                    style = Styles.heading,
+                    modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
+                )
                 content.failed.forEach {
                     Text(resources.reason(it), style = Styles.normal, modifier = Modifier.padding(bottom = 12.dp))
                 }
