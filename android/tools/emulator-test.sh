@@ -64,8 +64,34 @@ done
 # Room for the whole run: the widget tests search the log for transfer errors.
 "${adb}" -s "${serial}" logcat -G 16M
 
+# All tests together take about 12 minutes. One that hangs would otherwise use up
+# the time of the whole job, and nobody would learn which one it was.
+say_what_hangs() {
+    echo "::error::the tests did not end within 25 minutes; the last ones, and what the app is doing:"
+    "${adb}" -s "${serial}" logcat -d -v time -s TestRunner:I | grep -E 'started:|finished:|failed:' | tail -n 6
+    "${adb}" -s "${serial}" root > /dev/null
+    "${adb}" -s "${serial}" wait-for-device
+    app=$("${adb}" -s "${serial}" shell pidof io.github.vondor.simplerssfeed.test | tr -d '\r')
+    "${adb}" -s "${serial}" shell kill -3 "${app}"
+    sleep 5
+    trace=$("${adb}" -s "${serial}" shell ls -t /data/anr | head -n 1 | tr -d '\r')
+    "${adb}" -s "${serial}" shell cat "/data/anr/${trace}" |
+        grep -E -A 25 '^"(main|Instr:)' | cut -c 1-200 | head -n 80
+}
 result=0
-ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest || result=$?
+ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest &
+tests=$!
+waited=0
+while kill -0 "${tests}" 2>/dev/null; do
+    if [ "${waited}" -ge 1500 ]; then
+        say_what_hangs || true
+        kill "${tests}"
+        break
+    fi
+    sleep 5
+    waited=$((waited + 5))
+done
+wait "${tests}" || result=$?
 
 # Also after a failure, because the pictures and times explain it.
 widget="build/widget-test-${api}"
