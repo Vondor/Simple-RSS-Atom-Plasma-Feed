@@ -180,11 +180,21 @@ internal class OpenedApp(
                 texts.filter { node ->
                     val layouts = mutableListOf<TextLayoutResult>()
                     node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
-                    layouts.any { it.hasVisualOverflow }
+                    layouts.any(::isCutOff)
                 }
             }
         assertEquals("cut off", emptyList<String>(), cut.map { name(it) })
     }
+
+    /**
+     * Not hasVisualOverflow: it compares the text's place with the width that the
+     * text might have used, and so holds for every text that is shorter than its line.
+     */
+    private fun isCutOff(text: TextLayoutResult): Boolean =
+        text.didOverflowHeight ||
+            (0 until text.lineCount).any {
+                text.isLineEllipsized(it) || text.getLineRight(it) - text.getLineLeft(it) > text.size.width + 1
+            }
 
     private fun name(node: SemanticsNode): String {
         val config = node.config
