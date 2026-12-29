@@ -31,31 +31,32 @@ internal class WidgetRoom(
     private val metrics = context.resources.displayMetrics
     private val fontScale = context.resources.configuration.fontScale
 
-    /** [form] or the next one that leaves room for an article in a widget of this size. */
+    /** [form] with as many lines of the title as fit, or the next one that leaves room for an article in a widget of this size. */
     fun fit(
         form: WidgetForm,
         widthDp: Int,
         heightDp: Int,
-    ): WidgetForm {
-        if (form.isIcon || widthDp <= 0 || heightDp <= 0) return form
+    ): WidgetShape {
+        if (form.isIcon || widthDp <= 0 || heightDp <= 0) return WidgetShape(form)
         return listOf(WidgetForm.LIST, WidgetForm.LOW_LIST)
             .filter { it <= form }
+            .flatMap { possible -> titleLines().map { WidgetShape(possible, it) } }
             .firstOrNull { heightDp - above(it, widthDp) >= ARTICLE + ARTICLE_FOR_TEXT * fontScale }
-            ?: WidgetForm.ONE_LINE_LIST.takeIf { !hasPages || heightDp >= TOP + 2 * BUTTON + ROW }
-            ?: WidgetForm.ONE_PAGE_LIST
+            ?: WidgetShape(WidgetForm.ONE_LINE_LIST).takeIf { !hasPages || heightDp >= TOP + 2 * BUTTON + ROW }
+            ?: WidgetShape(WidgetForm.ONE_PAGE_LIST)
     }
 
     /** The height of everything but the articles, in dp. */
     private fun above(
-        form: WidgetForm,
+        shape: WidgetShape,
         widthDp: Int,
     ): Float {
         val parts =
             listOfNotNull<(Int) -> Float>(
                 content.title.takeIf { it.isNotEmpty() }?.let { title ->
-                    { width -> text(title, TITLE_SP, width, bold = true, maxLines = titleLines(context)) }
+                    { width -> text(title, TITLE_SP, width, bold = true, maxLines = shape.titleLines) }
                 },
-                { _: Int -> SEARCH }.takeIf { content.showSearch && form == WidgetForm.LIST },
+                { _: Int -> SEARCH }.takeIf { content.showSearch && shape.form == WidgetForm.LIST },
                 ::updated,
             )
         // The first part stands beside the buttons, the others below them.
@@ -63,6 +64,9 @@ internal class WidgetRoom(
         val below = parts.drop(1).sumOf { it(widthDp - SIDES).toDouble() }.toFloat()
         return TOP + beside + below + (if (hasPages) BUTTON else 0f)
     }
+
+    /** The title cannot be scrolled, so a large one gets more lines where the articles leave it the room. */
+    private fun titleLines(): List<Int> = if (fontScale > LARGE_TEXT) listOf(LINES_OF_LARGE_TITLE, 2) else listOf(2)
 
     private fun updated(widthDp: Int): Float {
         val updated = text(context.resources.updatedLine(content, ShownTimes(context)), SMALL_SP, widthDp)
@@ -113,10 +117,6 @@ internal class WidgetRoom(
         // One article with a title of one line: 60 dp, or 95 with the largest text.
         private const val ARTICLE = 25f
         private const val ARTICLE_FOR_TEXT = 35f
-
-        /** The title cannot be scrolled, so a large one gets more lines where the articles leave it the room. */
-        fun titleLines(context: Context): Int =
-            if (context.resources.configuration.fontScale > LARGE_TEXT) LINES_OF_LARGE_TITLE else 2
 
         private const val LINES_OF_LARGE_TITLE = 6
 

@@ -138,7 +138,7 @@ internal fun ListScreen(
     ) {
         SearchField(query, { query = it }, openKeyboard = search)
         Announced { if (loaded != null && content == null) Note(stringResource(R.string.app_storage_problem)) }
-        if (content != null) Articles(content, query, resumes) { showFailures = true }
+        if (content != null) Articles(content, query, resumes, refreshingSince != null) { showFailures = true }
     }
     if (showFailures && content != null && content.failed.isNotEmpty()) {
         FailureDialog(content, onSettings = {
@@ -245,6 +245,7 @@ private fun Articles(
     content: WidgetContent,
     query: String,
     resumes: Int,
+    refreshing: Boolean,
     onFailures: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -267,7 +268,8 @@ private fun Articles(
         item {
             Column(modifier = Modifier.padding(horizontal = SIDE)) {
                 SmallText(
-                    resources.updatedLine(content, times),
+                    // In words too, because the symbol stands still on a phone without animations.
+                    if (refreshing) stringResource(R.string.app_refreshing) else resources.updatedLine(content, times),
                     Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
                 resources.failedLine(content)?.let { FailedLine(it, onFailures) }

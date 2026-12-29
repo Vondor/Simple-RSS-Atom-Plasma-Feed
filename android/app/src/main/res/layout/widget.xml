@@ -139,7 +139,7 @@ the moment until the app has sent the first content.
             android:layout_weight="1"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="2" />
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/widget_older"
