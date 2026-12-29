@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.widget.RemoteViews
+import android.widget.TextView
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -77,20 +78,24 @@ class WidgetTest {
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("all articles", widget) { widget.rows == 60 && widget.shownRows().size > 3 }
-        // In small steps like a finger, so that Android uses the rows again.
-        home.waitFor("articles without a link", widget) {
-            val there = widget.list!!.firstVisiblePosition >= 20
-            if (!there) widget.list!!.scrollListBy(400)
-            there
-        }
-        home.waitFor("their titles", widget) { widget.shownRows().size > 3 }
-        // The first and the last row may be cut off. Looked up for each tap, as the list may build its rows anew.
-        for (row in 1 until home.onMain { widget.shownRows().size } - 1) {
-            home.waitFor("row $row", widget) { widget.shownRows().size > row }
-            home.tap(home.onMain { widget.shownRows()[row] })
+        repeat(4) { tap ->
+            TestHomeScreen.report(
+                "before tap $tap the list begins at row ${home.onMain { widget.list!!.firstVisiblePosition }}",
+            )
+            // In small steps like a finger, so that Android uses the rows again. Anew for each
+            // tap: the home screen may build the list again, which then starts at its top.
+            home.waitFor("articles without a link", widget) {
+                val there = widget.list!!.firstVisiblePosition >= 20
+                if (!there) widget.list!!.scrollListBy(400)
+                there && widget.shownRows().size > 3
+            }
+            // The first and the last row may be cut off.
+            val row = home.onMain { widget.shownRows().let { it[1 + tap % (it.size - 2)] } }
+            val title = home.onMain { row.findViewById<TextView>(R.id.article_title).text.toString() }
+            home.tap(row)
             SystemClock.sleep(1_000)
+            assertEquals("opened by \"$title\"", emptyList<String>(), browser.opened)
         }
-        assertEquals(emptyList<String>(), browser.opened)
     }
 
     @Test
