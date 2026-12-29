@@ -113,7 +113,8 @@ jobs:
   emulator:
     name: "Android: starts on Android ${{ matrix.android }}"
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    # Not again after the merge: the pull request was tested merged with main.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
