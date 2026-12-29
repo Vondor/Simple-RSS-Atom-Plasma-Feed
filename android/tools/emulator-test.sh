@@ -4,13 +4,27 @@
 # Starts an emulator with plain Android (no Google apps), runs the tests that
 # need a phone on it, and stops it again. Uses Google's own SDK tools only.
 #
-# Usage:  sh android/tools/emulator-test.sh <API level>     (28 = Android 9, 36 = Android 16)
+# Usage:  sh android/tools/emulator-test.sh <API level> [1|2]
+#           28 = Android 9, 36 = Android 16. With 1 or 2 only that half of the
+#           tests; Android's test runner decides which test is in which half.
 # Needs:  ANDROID_HOME, Java, /dev/kvm that this user may use.
 # Leaves: build/emulator-<API level>.log, and in build/widget-test-<API level>/ the
 #         pictures the widget tests took and times.txt with what they measured.
 
 set -eu
 api=$1
+half=${2:-}
+case "${half}" in
+    "") set -- ;;
+    1 | 2)
+        set -- -Pandroid.testInstrumentationRunnerArguments.numShards=2 \
+            "-Pandroid.testInstrumentationRunnerArguments.shardIndex=$((half - 1))"
+        ;;
+    *)
+        echo "The second word is 1, 2 or nothing, not ${half}." >&2
+        exit 1
+        ;;
+esac
 cd "$(dirname "$0")/.."
 bin="${ANDROID_HOME}/cmdline-tools/latest/bin"
 image="system-images;android-${api};default;x86_64"
@@ -64,8 +78,9 @@ done
 # Room for the whole run: the widget tests search the log for transfer errors.
 "${adb}" -s "${serial}" logcat -G 16M
 
-# All tests together take about 12 minutes. One that hangs would otherwise use up
-# the time of the whole job, and nobody would learn which one it was.
+# All tests together take about 13 minutes, on a slow machine twice that. One
+# that hangs would otherwise use up the time of the whole job, and nobody would
+# learn which one it was.
 say_what_hangs() {
     echo "::error::the tests did not end within 25 minutes; the last ones, and what the app is doing:"
     "${adb}" -s "${serial}" logcat -d -v time -s TestRunner:I | grep -E 'started:|finished:|failed:' | tail -n 6
@@ -79,7 +94,7 @@ say_what_hangs() {
         grep -E -A 25 '^"(main|Instr:)' | cut -c 1-200 | head -n 80
 }
 result=0
-ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest &
+ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest "$@" &
 tests=$!
 waited=0
 while kill -0 "${tests}" 2>/dev/null; do
@@ -101,6 +116,8 @@ mkdir -p "${widget}"
 "${adb}" -s "${serial}" logcat -d -v raw -s WidgetTrial:I > "${widget}/times.txt" || true
 echo "What the widget tests measured:"
 cat "${widget}/times.txt"
+echo "Tests that ran${half:+ in half ${half} of 2}:"
+find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec grep -h '<testcase' {} + | wc -l
 if [ "${result}" -ne 0 ]; then
     # Gradle names only a report file, which nobody can open from the log.
     echo "Tests that failed:"
