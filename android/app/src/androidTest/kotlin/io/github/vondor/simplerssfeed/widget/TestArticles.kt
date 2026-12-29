@@ -3,16 +3,22 @@
 package io.github.vondor.simplerssfeed.widget
 
 import io.github.vondor.simplerssfeed.core.model.Article
+import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
 
-/** Invented articles with long titles, for debug builds and tests only. */
+/** Invented articles with long titles. */
 object TestArticles {
     const val TITLE = "Morning news"
     private const val NEWEST = 1_798_520_000_000L
     private const val MINUTE = 60_000L
     private val sources = listOf("Example Daily", "Garden Notes", "Kitchen Letter", "Weather Weekly")
 
-    fun source(count: Int): ArticleSource {
-        val content = WidgetContent(TITLE, list(count))
+    fun source(count: Int) = source(TITLE, list(count))
+
+    fun source(
+        title: String,
+        articles: List<Article>,
+    ): ArticleSource {
+        val content = WidgetContent(title, articles, lastUpdated = NEWEST, failed = emptyList(), feedCount = 1)
         return ArticleSource { _, _ -> content }
     }
 
@@ -30,6 +36,3 @@ object TestArticles {
             )
         }
 }
-
-/** 2,000 articles, as many as 20 feeds with 100 each, to try the widget by hand. */
-internal val buildTypeArticles = TestArticles.source(2_000)

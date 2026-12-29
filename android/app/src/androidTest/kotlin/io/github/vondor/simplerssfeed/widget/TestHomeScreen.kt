@@ -26,6 +26,10 @@ import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.MainActivity
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.core.model.WidgetSettings
+import io.github.vondor.simplerssfeed.data.WidgetStore
+import kotlinx.coroutines.runBlocking
+import java.io.File
 import java.util.Locale
 
 /**
@@ -62,14 +66,30 @@ internal class TestHomeScreen : AutoCloseable {
         }
     }
 
-    /** Adds a widget like a home screen does and returns it once Android has delivered its first content. */
+    /**
+     * Adds a widget like a home screen does and returns it once Android has
+     * delivered its first content.
+     *
+     * @param settings stored before Android tells the app about the widget. The
+     * widget then counts as known and loads nothing by itself. With null it is
+     * new, as for a user, and loads the default feed.
+     */
     fun addWidget(
+        settings: WidgetSettings? = WidgetSettings(feeds = emptyList()),
         widthDp: Int = 360,
         heightDp: Int = 520,
         gravity: Int = Gravity.CENTER,
     ): HostView {
         val id = host.allocateAppWidgetId()
         ids += id
+        if (settings != null) {
+            // A store of its own: the app's would refuse a widget that Android does not have yet.
+            val store = WidgetStore(File(context.noBackupFilesDir, "widgets"))
+            runBlocking {
+                store.updateSettings(id) { settings }
+                store.close()
+            }
+        }
         check(manager.bindAppWidgetIdIfAllowed(id, ComponentName(context, RssWidget::class.java))) {
             "Android did not let the test add the widget: the 'appwidget grantbind' command had no effect"
         }
@@ -86,6 +106,12 @@ internal class TestHomeScreen : AutoCloseable {
             waitFor("the widget's first content", it) { it.updates > 0 && ArticleListService.loadsOf(id) > 0 }
         }
     }
+
+    fun removeWidget(widget: HostView) =
+        onMain {
+            screen.removeView(widget)
+            host.deleteAppWidgetId(widget.appWidgetId)
+        }
 
     fun <T> onMain(work: () -> T): T {
         var result: Result<T>? = null
@@ -124,19 +150,26 @@ internal class TestHomeScreen : AutoCloseable {
     }
 
     /** What Android logs when something was too large to send, since this home screen was started. */
-    fun transactionProblems(): List<String> {
+    fun transactionProblems(): List<String> =
+        log().filter { line -> TRANSFER_ERRORS.any { line.contains(it, ignoreCase = true) } }
+
+    /** Everything Android and all apps have logged since this home screen was started. */
+    fun log(): List<String> {
         val log = shell("logcat -d -v brief -T $started")
         // Without this, a log that could not be read would look like one without errors.
         check("$MARK $started" in log) { "the test could not read Android's log: ${log.take(LOG_START)}" }
-        return log.lines().filter { line -> TRANSFER_ERRORS.any { line.contains(it, ignoreCase = true) } }
+        return log.lines()
     }
 
     /** Touches the middle of [target] like a finger. */
     fun tap(target: View) {
         // Android refuses touches while a window of another app, such as a starting one, is in front.
         val end = SystemClock.uptimeMillis() + OPEN_MS
-        while (!onMain { target.hasWindowFocus() }) {
-            check(SystemClock.uptimeMillis() < end) { "the home screen did not come to the front within $OPEN_MS ms" }
+        while (!onMain { activity.hasWindowFocus() }) {
+            check(SystemClock.uptimeMillis() < end) {
+                val front = shell("dumpsys window").lines().filter { "mCurrentFocus" in it || "mFocusedApp" in it }
+                "the home screen did not come to the front within $OPEN_MS ms, but ${front.map(String::trim)}"
+            }
             SystemClock.sleep(POLL_MS)
         }
         val (x, y) =

@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.coroutines.core)
     implementation(libs.datastore)
     implementation(libs.serialization.json)
+    implementation(libs.work.runtime)
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom))

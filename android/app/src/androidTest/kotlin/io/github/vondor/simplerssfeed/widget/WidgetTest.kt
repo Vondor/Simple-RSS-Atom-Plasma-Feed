@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.widget.RemoteViews
+import android.widget.TextView
 import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -35,14 +36,14 @@ class WidgetTest {
     fun stop() {
         home?.close()
         browser.remove()
-        WidgetArticles.source = buildTypeArticles
+        WidgetArticles.source = WidgetArticles.stored
     }
 
     private fun homeScreen() = TestHomeScreen().also { home = it }
 
     @Test
     fun saysSoWhenThereAreNoArticles() {
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", emptyList()) }
+        WidgetArticles.source = TestArticles.source("", emptyList())
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("note that there are no articles", widget) {
@@ -56,7 +57,7 @@ class WidgetTest {
     fun aTapOpensWebPagesOnly() {
         val articles = TestArticles.list(2)
         val unsafe = articles[0].copy(link = "javascript:alert(1)")
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", listOf(unsafe, articles[1])) }
+        WidgetArticles.source = TestArticles.source("", listOf(unsafe, articles[1]))
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("two articles", widget) { widget.shownRows().size == 2 }
@@ -68,9 +69,39 @@ class WidgetTest {
     }
 
     @Test
+    fun aRowUsedAgainForgetsTheLinkBefore() {
+        val articles =
+            TestArticles.list(60).mapIndexed { number, article ->
+                if (number < 15) article else article.copy(link = "javascript:alert($number)")
+            }
+        WidgetArticles.source = TestArticles.source("", articles)
+        val home = homeScreen()
+        val widget = home.addWidget()
+        home.waitFor("all articles", widget) { widget.rows == 60 && widget.shownRows().size > 3 }
+        repeat(4) { tap ->
+            TestHomeScreen.report(
+                "before tap $tap the list begins at row ${home.onMain { widget.list!!.firstVisiblePosition }}",
+            )
+            // In small steps like a finger, so that Android uses the rows again. Anew for each
+            // tap: the home screen may build the list again, which then starts at its top.
+            home.waitFor("articles without a link", widget) {
+                val there = widget.list!!.firstVisiblePosition >= 20
+                if (!there) widget.list!!.scrollListBy(400)
+                there && widget.shownRows().size > 3
+            }
+            // The first and the last row may be cut off.
+            val row = home.onMain { widget.shownRows().let { it[1 + tap % (it.size - 2)] } }
+            val title = home.onMain { row.findViewById<TextView>(R.id.article_title).text.toString() }
+            home.tap(row)
+            SystemClock.sleep(1_000)
+            assertEquals("opened by \"$title\"", emptyList<String>(), browser.opened)
+        }
+    }
+
+    @Test
     fun aLinkWithASpaceOrBackslashOpensEncoded() {
         val article = TestArticles.list(1)[0].copy(link = "https://news.example.org/a b\\c")
-        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", listOf(article)) }
+        WidgetArticles.source = TestArticles.source("", listOf(article))
         val home = homeScreen()
         val widget = home.addWidget()
         home.waitFor("the article", widget) { widget.shownRows().size == 1 }

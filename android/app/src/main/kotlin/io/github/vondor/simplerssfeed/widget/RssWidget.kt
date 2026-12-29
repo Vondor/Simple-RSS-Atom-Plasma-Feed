@@ -5,9 +5,14 @@ package io.github.vondor.simplerssfeed.widget
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import io.github.vondor.simplerssfeed.data.WidgetStore
+import io.github.vondor.simplerssfeed.work.RefreshScheduler
+import io.github.vondor.simplerssfeed.work.await
+import kotlinx.coroutines.runBlocking
 import java.io.IOException
 import java.util.concurrent.Executors
 
@@ -17,19 +22,61 @@ class RssWidget : AppWidgetProvider() {
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
-    ) = inBackground { appWidgetIds.forEach { WidgetUpdater.update(context, it) } }
+    ) = inBackground {
+        // Also comes after a restart of the phone and an update of the app.
+        val store = WidgetStore.of(context)
+        val scheduler = RefreshScheduler(context)
+        appWidgetIds.forEach { id ->
+            if (store.isStored(id)) {
+                scheduler.keepRepeating(id, runBlocking { store.settings(id) }.refreshMinutes).await()
+            } else {
+                scheduler.enqueueNow(id).await()
+            }
+            WidgetUpdater.update(context, id)
+        }
+        cleanUp(context, store, appWidgetIds)
+    }
+
+    override fun onDeleted(
+        context: Context,
+        appWidgetIds: IntArray,
+    ) = inBackground {
+        val scheduler = RefreshScheduler(context)
+        appWidgetIds.forEach(scheduler::cancel)
+        runBlocking { appWidgetIds.forEach { WidgetStore.of(context).remove(it) } }
+    }
+
+    /** Deletes what is left of widgets whose removal the app missed. */
+    private fun cleanUp(
+        context: Context,
+        store: WidgetStore,
+        updated: IntArray,
+    ) {
+        val all = AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, RssWidget::class.java))
+        // Settings are at stake, so not when Android's answer is odd.
+        if (updated.isNotEmpty() && updated.all { it in all }) runBlocking { store.removeAllExcept(all.toSet()) }
+    }
 
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
-        if (intent.action != ACTION_SHOW_PAGE) {
-            super.onReceive(context, intent)
-            return
-        }
         val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
-        val page = intent.getIntExtra(EXTRA_PAGE, 0)
-        inBackground { WidgetUpdater.update(context, id, page) }
+        when (intent.action) {
+            ACTION_SHOW_PAGE -> {
+                val page = intent.getIntExtra(EXTRA_PAGE, 0)
+                inBackground { WidgetUpdater.update(context, id, page) }
+            }
+
+            ACTION_REFRESH -> {
+                // Android may end the app right after this, so it has to be noted by then.
+                inBackground { RefreshScheduler(context).enqueueNow(id).await() }
+            }
+
+            else -> {
+                super.onReceive(context, intent)
+            }
+        }
     }
 
     /** Reading and sending many articles takes too long for the main thread. */
@@ -48,10 +95,28 @@ class RssWidget : AppWidgetProvider() {
 
     internal companion object {
         private const val ACTION_SHOW_PAGE = "io.github.vondor.simplerssfeed.widget.SHOW_PAGE"
+        private const val ACTION_REFRESH = "io.github.vondor.simplerssfeed.widget.REFRESH"
         private const val EXTRA_PAGE = "page"
 
         // One thread, so updates of a widget never overtake each other.
         private val worker = Executors.newSingleThreadExecutor()
+
+        fun refresh(
+            context: Context,
+            appWidgetId: Int,
+        ): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, RssWidget::class.java)
+                    .setAction(ACTION_REFRESH)
+                    // Keeps the buttons of different widgets apart.
+                    .setData("widget:$appWidgetId".toUri())
+                    // Someone waits for it, so Android must not put it behind other work.
+                    .addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
 
         fun showPage(
             context: Context,

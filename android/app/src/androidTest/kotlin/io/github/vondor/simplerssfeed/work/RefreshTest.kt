@@ -1,0 +1,175 @@
+// SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+// SPDX-License-Identifier: GPL-3.0-or-later
+package io.github.vondor.simplerssfeed.work
+
+import android.content.Context
+import android.view.Gravity
+import android.widget.TextView
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.core.model.WidgetSettings
+import io.github.vondor.simplerssfeed.core.net.TestServer
+import io.github.vondor.simplerssfeed.data.WidgetStore
+import io.github.vondor.simplerssfeed.widget.TestHomeScreen
+import io.github.vondor.simplerssfeed.widget.TestHomeScreen.HostView
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+/** Real widgets, real WorkManager and a server on the phone itself. */
+@RunWith(AndroidJUnit4::class)
+class RefreshTest {
+    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val server = TestServer()
+    private val home = TestHomeScreen()
+    private val store = WidgetStore.of(context)
+    private val scheduler = RefreshScheduler(context)
+
+    @After
+    fun stop() {
+        home.close()
+        server.close()
+    }
+
+    /** Needs no network: without one, the failure is what the refresh leaves. */
+    @Test
+    fun aNewWidgetLoadsByItselfAndThenEvery15Minutes() {
+        val widget = home.addWidget(settings = null)
+        home.waitFor("first refresh", widget, LONG) {
+            val content = content(widget)
+            content.lastUpdated != null || content.failed.isNotEmpty()
+        }
+        assertEquals(TimeUnit.MINUTES.toMillis(15), interval(widget))
+    }
+
+    @Test
+    fun theButtonLoadsAndAFailureKeepsArticlesAndTime() {
+        val feed = server.page("/feed", TestServer.feed("News", "One"))
+        val widget = home.addWidget(WidgetSettings(feeds = listOf(feed)))
+        home.tap(home.onMain { widget.findViewById(R.id.widget_refresh) })
+        home.waitFor("the article", widget, LONG) { titles(widget) == listOf("One") }
+        val before = content(widget)
+        assertNotNull(before.lastUpdated)
+
+        server.page("/feed", "", status = "500 Broken")
+        home.tap(home.onMain { widget.findViewById(R.id.widget_refresh) })
+        home.waitFor("failure", widget, LONG) { content(widget).failed.size == 1 }
+        assertEquals(before.articles, content(widget).articles)
+        assertEquals(before.lastUpdated, content(widget).lastUpdated)
+        // The home screen may just be building the rows anew after the refresh.
+        home.waitFor("the article from before", widget) { titles(widget) == listOf("One") }
+    }
+
+    @Test
+    fun changedSettingsAreShownLoadedAndPlanned() {
+        val widget = home.addWidget()
+        val feed = server.page("/feed", TestServer.feed("News", "One", "Two"))
+        runBlocking {
+            store.updateSettings(widget.appWidgetId) {
+                WidgetSettings("Mine", refreshMinutes = 60, feeds = listOf(feed), hiddenPatterns = listOf("two"))
+            }
+        }
+        scheduler.settingsChanged(widget.appWidgetId)
+        home.waitFor("title and article", widget, LONG) {
+            widget.text(R.id.widget_title) == "Mine" && titles(widget) == listOf("One")
+        }
+        assertEquals(TimeUnit.MINUTES.toMillis(60), interval(widget))
+    }
+
+    @Test
+    fun aNewerRefreshReplacesARunningOneAndOtherWidgetsGoOn() {
+        val slow = server.silent("/slow")
+        val good = server.page("/good", TestServer.feed("News", "One"))
+        val first = home.addWidget(WidgetSettings(feeds = listOf(slow)), heightDp = 300, gravity = Gravity.TOP)
+        val second = home.addWidget(WidgetSettings(feeds = listOf(good)), heightDp = 300, gravity = Gravity.BOTTOM)
+
+        scheduler.refreshNow(first.appWidgetId)
+        home.waitFor("request for the slow feed", first, LONG) { server.requests.isNotEmpty() }
+        scheduler.refreshNow(second.appWidgetId)
+        home.waitFor("article of the other widget", second, LONG) { titles(second) == listOf("One") }
+
+        // The connection of the replaced refresh ends long before its 15 seconds are over.
+        val replaced = work(RefreshScheduler.nowName(first.appWidgetId)).single().id
+        scheduler.refreshNow(first.appWidgetId)
+        home.waitFor("second request for the slow feed", first, LONG) {
+            server.requests.count { "/slow" in it.first() } == 2
+        }
+        val now = work(RefreshScheduler.nowName(first.appWidgetId)).single()
+        assertFalse(now.id == replaced)
+        assertEquals(WorkInfo.State.RUNNING, now.state)
+        assertTrue(content(first).failed.isEmpty())
+    }
+
+    @Test
+    fun aRemovedWidgetIsForgotten() {
+        val widget = home.addWidget(WidgetSettings(feeds = listOf(server.silent("/slow"))))
+        val id = widget.appWidgetId
+        scheduler.refreshNow(id)
+        home.waitFor("request for the feed", widget, LONG) { server.requests.isNotEmpty() }
+        home.removeWidget(widget)
+        val folder = File(context.noBackupFilesDir, "widgets/$id")
+        home.waitFor("removal", widget, LONG) {
+            !folder.exists() &&
+                (work(RefreshScheduler.nowName(id)) + work(RefreshScheduler.repeatName(id)))
+                    .all { it.state == WorkInfo.State.CANCELLED }
+        }
+        assertTrue(server.hungUp("/slow", 5_000))
+        // Too late: the widget is gone.
+        scheduler.refreshNow(id)
+        home.waitFor("end of the late refresh", widget, LONG) {
+            work(RefreshScheduler.nowName(id)).all { it.state.isFinished }
+        }
+        assertFalse(folder.exists())
+        assertEquals(1, server.requests.size)
+    }
+
+    @Test
+    fun noFeedAddressIsInAndroidsLog() {
+        val secret = "geheim-4711"
+        val feeds =
+            listOf(
+                server.page("/$secret/good", TestServer.feed("News", "One")),
+                server.page("/$secret/broken", "", status = "500 Broken"),
+                server.redirect("/$secret/moved", server.url("/$secret/good")),
+                "http://127.0.0.1:1/$secret",
+                "https://$secret.invalid/",
+                "http://[$secret/",
+            )
+        val widget = home.addWidget(WidgetSettings(feeds = feeds))
+        scheduler.settingsChanged(widget.appWidgetId)
+        home.waitFor("four failed feeds", widget, LONG) {
+            content(widget).failed.size == 4 && titles(widget) == listOf("One")
+        }
+        assertEquals(emptyList<String>(), home.log().filter { secret in it })
+    }
+
+    private fun content(widget: HostView) = runBlocking { store.content(widget.appWidgetId) }
+
+    private fun titles(widget: HostView) =
+        widget.shownRows().map { it.findViewById<TextView>(R.id.article_title).text.toString() }
+
+    private fun work(name: String): List<WorkInfo> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork(name).get()
+
+    /** Of the repeating refresh, which has to be planned. */
+    private fun interval(widget: HostView): Long? {
+        val planned = work(RefreshScheduler.repeatName(widget.appWidgetId)).single()
+        assertEquals(WorkInfo.State.ENQUEUED, planned.state)
+        return planned.periodicityInfo?.repeatIntervalMillis
+    }
+
+    private companion object {
+        /** A slow emulator needs a while, and a dead feed 15 seconds. */
+        const val LONG = 60_000L
+    }
+}

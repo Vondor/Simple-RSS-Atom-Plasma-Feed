@@ -32,6 +32,12 @@ When the two disagree about how a feed is read, sorted, hidden or searched, the 
 
 Kotlin; Jetpack Compose for the app, Android's own `RemoteViews` for the home screen widget: Glance builds and sends every article at once and so cannot show a very long list (see "Very long lists"). All feed logic is in `core/`, plain Kotlin without Android classes, so it runs and is tested without the Android SDK. Minimum Android 9 (API 28).
 
+## Refreshing
+
+`RefreshScheduler` gives every widget two works in WorkManager, named after its number: one at once (new widget, refresh button, changed settings) and one that repeats in the widget's interval; each refresh at once starts the interval anew. None asks for a network, so a refresh without one ends with "no connection".
+
+A refresh at once is "expedited", so it also runs while Android saves battery. Before Android 12 that needs a notification, so there it is expedited only while the phone saves battery or data. Android limits how much expedited work an app may do; beyond that it runs as ordinary work.
+
 ## Very long lists
 
 The widget promises all articles, up to 2,000 (20 feeds with 100 each). What Android does, read in its source for Android 9, 14, 15 and 16 and in Glance 1.2.0:

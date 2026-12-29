@@ -40,7 +40,7 @@ class LongListTest(
     fun stop() {
         home.close()
         browser.remove()
-        WidgetArticles.source = buildTypeArticles
+        WidgetArticles.source = WidgetArticles.stored
     }
 
     @Test
