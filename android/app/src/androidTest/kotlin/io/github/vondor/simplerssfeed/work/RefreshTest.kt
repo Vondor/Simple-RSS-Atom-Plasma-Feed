@@ -66,7 +66,8 @@ class RefreshTest {
         home.waitFor("failure", widget, LONG) { content(widget).failed.size == 1 }
         assertEquals(before.articles, content(widget).articles)
         assertEquals(before.lastUpdated, content(widget).lastUpdated)
-        assertEquals(listOf("One"), home.onMain { titles(widget) })
+        // The home screen may just be building the rows anew after the refresh.
+        home.waitFor("the article from before", widget) { titles(widget) == listOf("One") }
     }
 
     @Test
