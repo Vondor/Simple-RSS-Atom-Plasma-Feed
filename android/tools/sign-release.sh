@@ -53,9 +53,11 @@ got=$(sha256sum < "${work}/key.cer" | cut -c 1-64)
     fail "Nothing was signed: this is another key. Its fingerprint is ${got}, but android/release-key.sha256 says ${want}. Use the key folder from your backup, see 'Store the key' in android/RELEASE.md."
 
 if [ "${kind}" = apk ]; then
-    tools="${ANDROID_HOME:?}/build-tools/36.0.0"
+    tools="${ANDROID_HOME:-}/build-tools/36.0.0"
+    [ -x "${tools}/apksigner" ] || fail "ANDROID_HOME does not point to an Android SDK with build-tools 36.0.0."
     "${tools}/apksigner" sign --ks "$1/release.jks" --ks-key-alias "${alias}" --ks-pass "file:$1/password.txt" \
-        --v4-signing-enabled false --out "$3" "$2"
+        --v4-signing-enabled false --out "$3" "$2" > "${work}/apksigner.txt" 2>&1 ||
+        { cat "${work}/apksigner.txt" >&2; rm -f "$3"; fail "The APK could not be signed. The file $2 may be damaged."; }
     "${tools}/apksigner" verify --print-certs "$3" > "${work}/apk.txt"
     cat "${work}/apk.txt"
     grep -q "SHA-256 digest: ${want}\$" "${work}/apk.txt" || fail "The APK does not carry the release key's signature."

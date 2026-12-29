@@ -22,9 +22,10 @@ on:
 permissions:
   contents: read
 
-# A newer release ends an older run that still waits for its approval.
+# A newer run on main ends an older one, which may still wait for its approval.
+# A run by hand on another branch does nothing and ends nothing.
 concurrency:
-  group: android-release
+  group: android-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
