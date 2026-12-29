@@ -6,3 +6,10 @@ version = 1
 path = "core/src/test/resources/golden/*.json"
 SPDX-FileCopyrightText = "2026 Fabian Drywa <dev@serpentsoftware.de>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# Store texts, which the stores show as they are, and the pictures that
+# store/make-images.py draws from the app's own icon.
+[[annotations]]
+path = "fastlane/metadata/android/**"
+SPDX-FileCopyrightText = "2026 Fabian Drywa <dev@serpentsoftware.de>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

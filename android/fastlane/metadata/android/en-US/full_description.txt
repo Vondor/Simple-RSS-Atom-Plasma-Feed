@@ -1,0 +1,30 @@
+Simple RSS Feed is a widget for your home screen. It collects the articles of all your RSS and Atom feeds in one list, newest first. Tap an article and it opens in your browser.
+
+What it does
+
+• As many feeds as you like, RSS and Atom mixed. An article that comes twice is shown once.
+• Search: finds articles by a word in the title or the name of the source.
+• Hidden words: articles with one of these words in the title or source stay out of the list. Regular expressions work too, for those who know them.
+• Refreshes by itself, every 15 minutes up to once a day, as you choose. Your phone may delay this to save battery. There is also a refresh button.
+• Several widgets side by side, each with its own feeds, title, hidden words and interval.
+• When a feed cannot be loaded, its last articles stay in the list, and the app tells you what went wrong.
+• Light or dark, like your phone.
+
+No login, no ads, no tracking
+
+• The app has no account, no advertising and no analytics.
+• It connects only to the feeds in your list, and to where they redirect. A new widget starts with one feed, the announcements of the KDE project (kde.org), so you see something right away. You can remove it in the settings.
+• Your feeds and settings stay on your phone. They are not part of Android's backup, so after changing phones you add your feeds again.
+• A feed's server sees your internet address when the app loads the feed, as with any website. Feeds whose address starts with http:// are loaded without encryption.
+
+Good to know
+
+• The app shows titles, sources and dates. You read the article itself in the browser.
+• It takes up to 100 articles from each feed.
+• It does not mark articles as read and does not sync between devices.
+• You need the address of a feed. Many websites link to theirs as "RSS" or "Feed".
+
+Languages: English and German. As an extra there are Klingon and Quenya, both drafts, with some texts still in English.
+
+Simple RSS Feed is free software under the GNU General Public License, version 3 or later. The source code is on GitHub:
+https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed
