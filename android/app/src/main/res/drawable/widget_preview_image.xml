@@ -44,7 +44,7 @@ widget_preview.xml.
         android:fillColor="@color/widget_field"
         android:pathData="M22,44 h206 a6,6 0 0,1 6,6 v22 a6,6 0 0,1 -6,6 h-206 a6,6 0 0,1 -6,-6 v-22 a6,6 0 0,1 6,-6 Z"
         android:strokeWidth="1"
-        android:strokeColor="@color/widget_line" />
+        android:strokeColor="@color/widget_frame" />
     <path
         android:pathData="M31,55 a5,5 0 1,0 0,10 a5,5 0 0,0 0,-10 M34.5,63.5 L38,67"
         android:strokeWidth="1.5"

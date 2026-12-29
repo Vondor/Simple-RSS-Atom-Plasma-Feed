@@ -7,6 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <resources>
     <color name="widget_background">#FFFFFF</color>
     <color name="widget_field">#EFF0F1</color>
+    <color name="widget_frame">#85898D</color>
     <color name="widget_line">#1F000000</color>
     <color name="widget_text">#232629</color>
     <color name="widget_text_quiet">#5C6166</color>

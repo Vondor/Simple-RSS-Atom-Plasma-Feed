@@ -96,7 +96,7 @@ internal class WidgetFrame(
         content.title.takeIf { it.isNotEmpty() }?.let { title ->
             part(R.layout.widget_title).apply {
                 setTextViewText(R.id.widget_title, title)
-                if (form.hasOneLine) setInt(R.id.widget_title, "setMaxLines", 1)
+                setInt(R.id.widget_title, "setMaxLines", if (form.hasOneLine) 1 else WidgetRoom.titleLines(context))
             }
         }
 

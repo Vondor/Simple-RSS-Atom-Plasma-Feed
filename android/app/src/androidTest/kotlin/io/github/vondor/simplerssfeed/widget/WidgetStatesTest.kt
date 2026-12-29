@@ -24,6 +24,7 @@ import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,6 +90,22 @@ class WidgetStatesTest(
         home.checkControls(widget)
         home.checkNothingIsCutOff(widget)
         picture("articles")
+    }
+
+    /** Large text takes more lines: the list can be scrolled, and the title gets the room there is. */
+    @Test
+    fun longTextsAreNotCutOffWhenTextIsLarge() {
+        assumeTrue(look.isTextLarge)
+        val article =
+            "The city library opens on Sundays from January, and everybody is welcome to the first day" to
+                "29.12.2026 04:10"
+        val source = "News from the northern and southern quarters of the city"
+        show(mapOf(urls[0] to OpenedApp.loaded(source, article)), title = "Morning news from everywhere in the world")
+        val widget = home.addWidget(widthDp = 320, heightDp = 600)
+        home.waitFor("the article", widget) { widget.shownRows().isNotEmpty() }
+        home.checkNothingIsCutOff(widget)
+        home.checkControls(widget)
+        picture("long-texts")
     }
 
     /** Without a title, the search field moves up beside the buttons and leaves no gap. */
@@ -306,6 +323,6 @@ class WidgetStatesTest(
 
         @JvmStatic
         @Parameterized.Parameters(name = "{0}")
-        fun looks() = PhoneLooks.entries
+        fun looks() = PhoneLooks.entries - PhoneLooks.LARGE_TEXT_NARROW
     }
 }

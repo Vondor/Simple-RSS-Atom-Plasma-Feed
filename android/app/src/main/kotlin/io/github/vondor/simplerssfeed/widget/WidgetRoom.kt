@@ -10,6 +10,7 @@ import android.text.TextUtils
 import android.util.TypedValue
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.refresh.WidgetContent
+import io.github.vondor.simplerssfeed.ui.LARGE_TEXT
 import io.github.vondor.simplerssfeed.ui.ShownTimes
 import io.github.vondor.simplerssfeed.ui.failedLine
 import io.github.vondor.simplerssfeed.ui.updatedLine
@@ -52,7 +53,7 @@ internal class WidgetRoom(
         val parts =
             listOfNotNull<(Int) -> Float>(
                 content.title.takeIf { it.isNotEmpty() }?.let { title ->
-                    { width -> text(title, TITLE_SP, width, bold = true, maxLines = 2) }
+                    { width -> text(title, TITLE_SP, width, bold = true, maxLines = titleLines(context)) }
                 },
                 { _: Int -> SEARCH }.takeIf { content.showSearch && form == WidgetForm.LIST },
                 ::updated,
@@ -112,6 +113,12 @@ internal class WidgetRoom(
         // One article with a title of one line: 60 dp, or 95 with the largest text.
         private const val ARTICLE = 25f
         private const val ARTICLE_FOR_TEXT = 35f
+
+        /** The title cannot be scrolled, so a large one gets more lines where the articles leave it the room. */
+        fun titleLines(context: Context): Int =
+            if (context.resources.configuration.fontScale > LARGE_TEXT) LINES_OF_LARGE_TITLE else 2
+
+        private const val LINES_OF_LARGE_TITLE = 6
 
         /** How many small lines fit beside the buttons without making that row higher. */
         fun smallLines(context: Context): Int = if (context.resources.configuration.fontScale > 1f) 1 else 2

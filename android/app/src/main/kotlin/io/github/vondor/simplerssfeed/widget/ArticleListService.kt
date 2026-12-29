@@ -9,6 +9,7 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.ui.LARGE_TEXT
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -31,8 +32,6 @@ class ArticleListService : RemoteViewsService() {
 
     companion object {
         private const val EXTRA_PAGE = "page"
-        private const val LARGE_TEXT = 1.3f
-        private const val LINES_OF_LARGE_TEXT = 4
 
         private val loads = ConcurrentHashMap<Int, Int>()
 
@@ -61,9 +60,9 @@ class ArticleListService : RemoteViewsService() {
             val views = RemoteViews(context.packageName, R.layout.widget_article)
             views.setTextViewText(R.id.article_title, row.title)
             views.setTextViewText(R.id.article_details, row.details)
-            // Two lines hold a title, but not one with the largest text of the phone.
+            // Two lines hold most titles, but not with the largest text of the phone. The list scrolls.
             if (context.resources.configuration.fontScale > LARGE_TEXT) {
-                views.setInt(R.id.article_title, "setMaxLines", LINES_OF_LARGE_TEXT)
+                views.setInt(R.id.article_title, "setMaxLines", Int.MAX_VALUE)
             }
             // Also without a link: Android uses rows again while scrolling, and one that gets
             // nothing here would keep the link of the article it showed before.
