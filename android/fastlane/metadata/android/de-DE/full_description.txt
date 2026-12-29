@@ -3,7 +3,7 @@ Simple RSS Feed ist ein Widget für deinen Startbildschirm. Es sammelt die Artik
 Was es kann
 
 • So viele Feeds, wie du möchtest, RSS und Atom gemischt. Ein Artikel, der doppelt kommt, steht nur einmal in der Liste.
-• Suche: findet Artikel nach einem Wort im Titel oder im Namen der Quelle.
+• Suche: findet Artikel nach einem Wort im Titel oder im Namen der Quelle. Die Suche öffnet sich in der App.
 • Ausgeblendete Wörter: Artikel, in deren Titel oder Quelle eines dieser Wörter vorkommt, erscheinen nicht in der Liste. Reguläre Ausdrücke gehen auch, falls du sie kennst.
 • Aktualisiert sich von selbst, alle 15 Minuten bis einmal am Tag, wie du es einstellst. Dein Handy kann das verzögern, um Akku zu sparen. Es gibt auch einen Knopf zum Aktualisieren.
 • Mehrere Widgets nebeneinander, jedes mit eigenen Feeds, eigenem Titel, eigenen ausgeblendeten Wörtern und eigenem Intervall.

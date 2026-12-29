@@ -9,7 +9,7 @@
 | Texts and pictures | `fastlane/metadata/android/`; `store/make-images.py` draws the pictures |
 | App or game, price | App, free |
 | Category | "Tools". **Not "News & Magazines"**, see "News" below |
-| Privacy policy | A public web address of `store/PRIVACY.md`, once its open points are closed. Google also wants it inside the app; the app has it as text under "About" → "Privacy" (`…/ui/AboutScreens.kt`), but without a contact |
+| Privacy policy | A public web address of `store/PRIVACY.md`, once its open points are closed. Google also wants it inside the app, clearly labelled as a privacy policy; the app has a text under "About" → "Privacy" (`…/ui/AboutScreens.kt`), but it is called "Privacy" and has no contact |
 
 ## Data safety
 
@@ -22,6 +22,10 @@
 | Can users request deletion? | Not asked after "No". Everything is on the phone and goes with the widget or the app | `…/data/WidgetStore.kt` (`remove`), `…/widget/RssWidget.kt` (`onDeleted`) |
 
 **Note, for the data protection check.** A feed's server necessarily sees the phone's IP address. Google asks to declare IP addresses "based on their particular usage", for example when they are used to find a location. The app does not use or read the IP address, and its maker receives nothing. The request goes to a server that the user chose. This is why the draft says "No". It is our reading; Google's help does not name feed readers. The one server the user did not choose is that of the first feed, kde.org.
+
+Google's exemption for actions the user starts covers sharing, not collecting. The "No" therefore rests on the request holding no data about the user. A feed address with a personal key is the weak point: the app sends it, but only to the server that issued it.
+
+**No library may connect on its own.** One that the app uses would ask Google Play services for an emoji font when the app starts. The app switches this off, and `tools/check-apk.sh` checks every build for it.
 
 What stays on the phone does not count as collected: titles, feed addresses, hidden words, last articles (`…/data/StoredFormat.kt`) and the language (`…/language/Languages.kt`). Backup is off: `app/src/main/AndroidManifest.xml` (`allowBackup`), `app/src/main/res/xml/backup_rules.xml`, `data_extraction_rules.xml`.
 
@@ -56,7 +60,12 @@ The questions are in Google's [list of declarations](https://developers.google.c
 | News | Not a news app, see below | |
 | [Foreground services](https://support.google.com/googleplay/android-developer/answer/13392821?hl=en) | No type to declare | WorkManager brings the permission `FOREGROUND_SERVICE`, but no type. The app uses it only before Android 12: `…/work/RefreshScheduler.kt`, `RefreshWorker.kt` |
 
-**News.** Google's [news rules](https://support.google.com/googleplay/android-developer/answer/10523915?hl=en) cover apps, also aggregators, that are in the category "News & Magazines" or call themselves "news" in title, icon, developer name or description. They then need contact details of a publisher and more. So the store texts say "articles" and "feeds", never "news" or "Nachrichten". Keep it that way. The app's start page does say "Put your news on the home screen".
+**News.** Google's [news rules](https://support.google.com/googleplay/android-developer/answer/10523915?hl=en) cover apps, also aggregators, that are in the category "News & Magazines" or call themselves "news" in title, icon, developer name or description. They then need contact details of a publisher and more. So the store texts say "articles" and "feeds", never "news" or "Nachrichten". Keep it that way.
+
+Two texts in the app do use the word. Keep both out of screenshots:
+
+- the start page without a widget: "Put your news on the home screen" / "Hol deine Nachrichten auf den Startbildschirm" (`app_start_heading`)
+- the example in the phone's list of widgets: "Morning news" / "Nachrichten am Morgen" (`widget_preview_title`)
 
 **Permissions in the release build:** `INTERNET` from the app; `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED` and `FOREGROUND_SERVICE` from WorkManager, for refreshing on time. None of them asks the user.
 
@@ -85,11 +94,15 @@ For Google's own review: no login. Steps 2 and 3 show the whole app; it does not
 
 ## Phone screenshots still needed
 
-From the real app, once in English and once in German, into `fastlane/metadata/android/<language>/images/phoneScreenshots/` as `1.png`, `2.png` and so on; they are shown in that order. Google takes [2 to 8](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en), PNG or JPEG, 9:16, each side 320 to 3,840 pixels, up to 8 MB. Use invented feeds, no real publisher's name, and a clean status bar.
+From the real app, once in English and once in German, into `fastlane/metadata/android/<language>/images/phoneScreenshots/` as `1.png`, `2.png` and so on; they are shown in that order. Google takes [2 to 8](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en), PNG or JPEG, 9:16, each side 320 to 3,840 pixels, up to 8 MB. Use invented feeds, no real publisher's name, and a clean status bar. Leave out the two texts named under "News".
 
 1. Home screen with the widget: title, search field, several articles from two or three feeds.
 2. The full list in the app.
 3. Search with a word and its results.
 4. Settings: title, interval, feeds, hidden words.
 5. Home screen with two widgets, dark.
-6. The start page with "Add the widget".
+6. The start page with two widgets and "Add another widget".
+
+## F-Droid
+
+**Open point.** F-Droid's tool (fdroidserver 2.4.6, `update.py`) looks for `fastlane/metadata/android/` only at the root of the repository or in `src/<build flavour>/` there. Ours is in `android/`, so F-Droid would not find these texts and pictures. To be solved before the app goes there, for example by putting them into F-Droid's own data collection.

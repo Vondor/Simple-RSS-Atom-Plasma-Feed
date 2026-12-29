@@ -2,10 +2,10 @@ Simple RSS Feed is a widget for your home screen. It collects the articles of al
 
 What it does
 
-• As many feeds as you like, RSS and Atom mixed. An article that comes twice is shown once.
-• Search: finds articles by a word in the title or the name of the source.
+• As many feeds as you like, RSS and Atom mixed. An article that appears twice is shown once.
+• Search: finds articles by a word in the title or the name of the source. The search opens in the app.
 • Hidden words: articles with one of these words in the title or source stay out of the list. Regular expressions work too, for those who know them.
-• Refreshes by itself, every 15 minutes up to once a day, as you choose. Your phone may delay this to save battery. There is also a refresh button.
+• Refreshes by itself, from every 15 minutes to once a day, as you choose. Your phone may delay this to save battery. There is also a refresh button.
 • Several widgets side by side, each with its own feeds, title, hidden words and interval.
 • When a feed cannot be loaded, its last articles stay in the list, and the app tells you what went wrong.
 • Light or dark, like your phone.
