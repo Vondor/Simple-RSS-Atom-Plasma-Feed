@@ -10,11 +10,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
         An empty window in a task of its own, only in test builds: TestHomeScreen
         shows widgets in it. In MainActivity, Android would hand it what the
         widget opens, because that is the same activity. It stays when a test
-        changes the language, as a real home screen does.
+        changes the language, as a real home screen does; Android counts the
+        direction of the writing under screenLayout, too.
         -->
         <activity
             android:name="android.app.Activity"
-            android:configChanges="locale|layoutDirection"
+            android:configChanges="layoutDirection|locale|screenLayout"
             android:exported="false"
             android:taskAffinity="io.github.vondor.simplerssfeed.testhome" />
     </application>
