@@ -60,4 +60,10 @@ mkdir -p "${widget}"
 "${adb}" -s "${serial}" logcat -d -v raw -s WidgetTrial:I > "${widget}/times.txt" || true
 echo "What the widget tests measured:"
 cat "${widget}/times.txt"
+if [ "${result}" -ne 0 ]; then
+    # Gradle names only a report file, which nobody can open from the log.
+    echo "Tests that failed:"
+    find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec \
+        grep -h -B 1 -A 12 '<failure' {} + | cut -c 1-300 || true
+fi
 exit "${result}"
