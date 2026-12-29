@@ -31,7 +31,7 @@ object WidgetUpdater {
         // One after the other: an older picture never replaces a newer one, and
         // the large transfers of several widgets do not add up.
         val app = context.applicationContext
-        show(app, appWidgetId, page, forms(app, appWidgetId))
+        show(app, appWidgetId, page, onlyNewForms = false)
     }
 
     /** For a new size of the widget. Most of them change nothing, as Android fits the views itself. */
@@ -41,9 +41,7 @@ object WidgetUpdater {
         appWidgetId: Int,
     ) = synchronized(this) {
         val app = context.applicationContext
-        val forms = forms(app, appWidgetId)
-        val before = shown[appWidgetId]
-        if (before?.forms != forms) show(app, appWidgetId, before?.page ?: 0, forms)
+        show(app, appWidgetId, shown[appWidgetId]?.page ?: 0, onlyNewForms = true)
     }
 
     /** From the next [update] on the widget shows that a refresh runs, until [refresh] has ended. */
@@ -65,22 +63,21 @@ object WidgetUpdater {
         refreshes.remove(appWidgetId)
     }
 
-    private fun forms(
-        context: Context,
-        appWidgetId: Int,
-    ) = WidgetForms.of(
-        AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId),
-        context.resources.configuration.fontScale,
-    )
-
     private fun show(
         context: Context,
         appWidgetId: Int,
         wantedPage: Int,
-        forms: WidgetForms,
+        onlyNewForms: Boolean,
     ) {
         val manager = AppWidgetManager.getInstance(context)
         val list = WidgetList.load(context, appWidgetId)
+        val forms =
+            WidgetForms.of(
+                WidgetSizes.of(manager.getAppWidgetOptions(appWidgetId)),
+                context.resources.configuration.fontScale,
+                WidgetRoom(context, list.content, hasPages = list.pages.size > 1),
+            )
+        if (onlyNewForms && shown[appWidgetId]?.forms == forms) return
         val page = list.pageNumber(wantedPage)
         val frame = WidgetFrame(context, appWidgetId, list, page, refreshing = refreshes.containsKey(appWidgetId))
         val loadsBefore = ArticleListService.loadsOf(appWidgetId)

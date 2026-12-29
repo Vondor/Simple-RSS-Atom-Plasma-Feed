@@ -72,29 +72,40 @@ internal enum class WidgetForm {
     }
 }
 
-/** The forms for the phone held upright and on its side; Android picks the one it needs. */
+/** The sizes of a widget with the phone held upright and on its side, in dp. */
+internal data class WidgetSizes(
+    val portrait: Pair<Int, Int>,
+    val landscape: Pair<Int, Int>,
+) {
+    companion object {
+        /** @param options of the widget, where the smaller width and the larger height belong together */
+        fun of(options: Bundle) =
+            WidgetSizes(
+                portrait =
+                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to
+                        options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+                landscape =
+                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) to
+                        options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+            )
+    }
+}
+
+/** The forms for both sizes; Android picks the one it needs. */
 internal data class WidgetForms(
     val portrait: WidgetForm,
     val landscape: WidgetForm,
 ) {
     companion object {
-        /** @param options of the widget, where the smaller width and the larger height belong together */
+        /** The forms by size alone, then made smaller by [room] where the texts take too much of it. */
         fun of(
-            options: Bundle,
+            sizes: WidgetSizes,
             fontScale: Float,
-        ) = WidgetForms(
-            portrait =
-                WidgetForm.of(
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
-                    fontScale,
-                ),
-            landscape =
-                WidgetForm.of(
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),
-                    options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
-                    fontScale,
-                ),
-        )
+            room: WidgetRoom,
+        ): WidgetForms {
+            fun form(size: Pair<Int, Int>) =
+                room.fit(WidgetForm.of(size.first, size.second, fontScale), size.first, size.second)
+            return WidgetForms(form(sizes.portrait), form(sizes.landscape))
+        }
     }
 }

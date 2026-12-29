@@ -8,5 +8,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     style="@style/WidgetSmall"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:ellipsize="end"
     android:paddingTop="6dp"
     android:paddingBottom="8dp" />

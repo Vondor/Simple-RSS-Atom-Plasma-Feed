@@ -61,8 +61,9 @@ internal class WidgetFrame(
         val hasSearch = content.showSearch && form == WidgetForm.LIST
         views.removeAllViews(R.id.widget_beside)
         views.removeAllViews(R.id.widget_below)
-        val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated())
-        val shown = if (form == WidgetForm.ONE_LINE_LIST) listOf(failure() ?: parts[0]) else parts
+        val isShort = form == WidgetForm.ONE_LINE_LIST
+        val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated(isShort))
+        val shown = if (isShort) listOf(failure(short = true) ?: parts[0]) else parts
         shown.forEachIndexed { index, part ->
             views.addView(if (index == 0) R.id.widget_beside else R.id.widget_below, part)
         }
@@ -99,25 +100,27 @@ internal class WidgetFrame(
         }
 
     /** When the articles came and, below it, how many feeds failed. */
-    private fun updated(): RemoteViews =
+    private fun updated(short: Boolean): RemoteViews =
         (failure() ?: part(R.layout.widget_updated)).apply {
             setTextViewText(R.id.widget_updated, context.resources.updatedLine(content, ShownTimes(context)))
             setViewVisibility(R.id.widget_updated, View.VISIBLE)
+            if (short) setInt(R.id.widget_updated, "setMaxLines", WidgetRoom.smallLines(context))
         }
 
     /** Only how many feeds failed; null when none did. */
-    private fun failure(): RemoteViews? =
+    private fun failure(short: Boolean = false): RemoteViews? =
         context.resources.failedLine(content)?.let { failed ->
             part(R.layout.widget_failed).apply {
                 setTextViewText(R.id.widget_failed_line, failed)
+                if (short) setInt(R.id.widget_failed_line, "setMaxLines", WidgetRoom.smallLines(context))
                 setOnClickPendingIntent(R.id.widget_failed, open(FailuresActivity.intent(context, appWidgetId)))
             }
         }
 
-    /** A new widget has nothing to complain about while its feeds are loaded for the first time. */
+    /** A new widget has nothing to complain about until its feeds were loaded for the first time, which begins at once. */
     private fun emptyText(): Int {
         val isFirst = content.feedCount > 0 && content.lastUpdated == null && content.failed.isEmpty()
-        return if (refreshing && isFirst) R.string.refreshing else R.string.app_no_articles
+        return if (isFirst) R.string.refreshing else R.string.app_no_articles
     }
 
     private fun showPages(views: RemoteViews) {

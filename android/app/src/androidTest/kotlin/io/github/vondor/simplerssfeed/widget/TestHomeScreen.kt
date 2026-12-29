@@ -412,7 +412,6 @@ internal class TestHomeScreen : AutoCloseable {
         // An emulator without help from the processor needs more than 30 seconds for a broadcast.
         private const val WAIT_MS = 120_000L
         private const val POLL_MS = 20L
-        private const val OPEN_MS = 30_000L
         private const val TAP_MS = 60L
         private const val SETTLE_MS = 500L
         private const val TITLE_START = 30

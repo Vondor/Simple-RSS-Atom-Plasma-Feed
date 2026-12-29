@@ -180,7 +180,8 @@ class WidgetStatesTest(
         WidgetArticles.source = ArticleSource { _, _ -> new }
         val widget = home.addWidget()
         val id = widget.appWidgetId
-        home.waitFor("the note", widget) { widget.text(R.id.widget_empty) == text(R.string.app_no_articles) }
+        // Its feeds are loaded at once, so it does not complain that there is nothing.
+        home.waitFor("the note", widget) { widget.text(R.id.widget_empty) == text(R.string.refreshing) }
 
         WidgetUpdater.refreshStarted(id, "first")
         WidgetUpdater.update(OpenedApp.targetContext, id)
@@ -231,7 +232,28 @@ class WidgetStatesTest(
         assertNotEquals(null, view(lowest, R.id.widget_failed_line))
         assertEquals(null, view(lowest, R.id.widget_updated))
         picture("small")
-        if (look != PhoneLooks.LARGE_TEXT) home.checkControls(lowest)
+        home.checkControls(lowest)
+    }
+
+    /** Long texts in a narrow widget take many lines; an article still has to fit below them. */
+    @Test
+    fun everySizeHasRoomForAnArticle() {
+        val long = "Morning news from everywhere in the world"
+        val sizes = listOf(180 to 130, 180 to 150, 180 to 220, 250 to 255, 180 to 330, 360 to 210)
+        listOf(news + (urls.last() to failure), news.mapValues { failure }).forEachIndexed { number, later ->
+            show(news, later, title = long)
+            val widget = home.addWidget(widthDp = 180, heightDp = 130)
+            sizes.forEach { (width, height) ->
+                home.resize(widget, width, height)
+                home.waitFor("room at $width x $height, state $number", widget) {
+                    val list = widget.list
+                    val density = widget.resources.displayMetrics.density
+                    widget.shownRows().isNotEmpty() && widget.height == (height * density).toInt() &&
+                        list!!.height >= ROOM_DP * density
+                }
+            }
+            home.removeWidget(widget)
+        }
     }
 
     @Test
@@ -274,6 +296,7 @@ class WidgetStatesTest(
         }
 
     companion object {
+        private const val ROOM_DP = 48
         private const val DAY = 24 * 60 * 60 * 1_000L
 
         @JvmStatic
