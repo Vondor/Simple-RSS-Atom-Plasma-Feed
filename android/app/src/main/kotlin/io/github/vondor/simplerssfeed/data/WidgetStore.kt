@@ -19,10 +19,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import java.io.File
@@ -44,6 +47,11 @@ class WidgetStore internal constructor(
     // One for all widgets: only files are read and written under it, never the network.
     private val lock = Mutex()
     private val open = HashMap<Int, WidgetFiles>()
+
+    private val changeCount = MutableStateFlow(0)
+
+    /** Another number after every change of any widget, also after a refresh without news: time to read again. */
+    val changes: StateFlow<Int> = changeCount.asStateFlow()
 
     /** Whether Android has this widget. */
     internal fun isWidget(widgetId: Int): Boolean = known(widgetId)
@@ -70,6 +78,7 @@ class WidgetStore internal constructor(
             files.settings()
             val settings = files.settings.updateData { StoredSettings(change(it.orDefaults())) }.orDefaults()
             files.updateState { it.only(settings.feedsToLoad) }
+            changeCount.update { it + 1 }
             settings
         }
 
@@ -99,6 +108,7 @@ class WidgetStore internal constructor(
                 val short = results.mapValues { (_, result) -> result.shortened(settings.hiddenPatterns) }
                 files.updateState { it.after(urls, short, now) }
             }
+            changeCount.update { it + 1 }
             files.content()
         }
 
@@ -129,8 +139,18 @@ class WidgetStore internal constructor(
         }
 
     /** Runs to its end even if the caller is cancelled, so a widget is never half deleted. */
-    private suspend fun <T> locked(block: suspend () -> T): T =
-        lock.withLock { withContext(NonCancellable + Dispatchers.IO) { block() } }
+    private suspend fun <T> locked(block: suspend () -> T): T {
+        // Queued in the order of the calls, before the thread changes: who reads after a write gets what was written.
+        lock.lock()
+        return withContext(NonCancellable + Dispatchers.IO) {
+            // Let go of here and not by the caller, whose thread may itself be waiting for the lock.
+            try {
+                block()
+            } finally {
+                lock.unlock()
+            }
+        }
+    }
 
     private fun folderOf(widgetId: Int) = File(folder, widgetId.toString())
 

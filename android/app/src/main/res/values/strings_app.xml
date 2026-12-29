@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- The texts of the app's screens. -->
+<resources>
+    <!-- From the Plasma widget, word for word, so that its translations fit (translate/*.po). -->
+    <string name="app_never">Never</string>
+    <string name="app_search">Search articles…</string>
+    <string name="app_clear_search">Clear search</string>
+    <string name="app_last_updated">Last Updated: %1$s</string>
+    <string name="app_no_sources">No sources configured</string>
+    <string name="app_all_failed">No feed could be loaded.</string>
+    <string name="app_all_failed_showing">No feed could be loaded. Showing articles from %1$s.</string>
+    <plurals name="app_failed">
+        <item quantity="one">%1$d of %2$d feeds could not be loaded.</item>
+        <item quantity="other">%1$d of %2$d feeds could not be loaded.</item>
+    </plurals>
+    <string name="app_check_address">Check the address in the settings, or wait for the next update.</string>
+    <string name="app_no_answer">%1$s: no answer within 15 seconds</string>
+    <string name="app_no_connection">%1$s: could not connect</string>
+    <string name="app_not_a_feed">%1$s: this address is not an RSS or Atom feed</string>
+    <string name="app_http_status">%1$s: the server answered with error %2$d</string>
+    <string name="app_nothing_found">No articles match your search.</string>
+    <string name="app_no_articles">No articles to show. Check your feed sources or your connection.</string>
+
+    <!-- The same, but on Plasma these four end with a colon: "Widget Title:". -->
+    <string name="app_widget_title">Widget Title</string>
+    <string name="app_interval">Refresh Interval</string>
+    <string name="app_feeds">RSS Feed Sources</string>
+    <string name="app_hidden">Hide Articles Matching</string>
+    <string name="app_widget_title_empty">Leave empty to show no title</string>
+    <string name="app_remove_feed">Remove Source</string>
+    <string name="app_no_feeds">No feeds configured yet.</string>
+    <string name="app_new_feed">Paste a feed address…</string>
+    <string name="app_add">Add</string>
+    <string name="app_feed_known">This feed is already in the list.</string>
+    <string name="app_feed_wrong">This is not a web address. A feed address looks like https://example.org/feed.</string>
+    <string name="app_remove_pattern">Remove Pattern</string>
+    <string name="app_nothing_hidden">No articles are hidden.</string>
+    <string name="app_new_pattern">Add a word…</string>
+    <string name="app_hidden_hint">Articles whose title or source contains one of these words are hidden. Upper and lower case do not matter. Regular expressions work too.</string>
+
+    <!-- New in the app. -->
+    <string name="app_back">Back</string>
+    <string name="app_close">Close</string>
+    <string name="app_refresh">Refresh</string>
+    <string name="app_refreshing">Refreshing</string>
+    <string name="app_settings">Settings</string>
+    <string name="app_no_browser">There is no browser to open this page. Please install one.</string>
+    <string name="app_storage_problem">The phone could not read or save the app\'s data. Make some room on it and try again.</string>
+    <!-- Behind the number in the field, which can be typed. -->
+    <plurals name="app_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <!-- Chosen by the second number. -->
+    <plurals name="app_interval_hint">
+        <item quantity="one">%1$d to %2$d minute. The phone may delay it to save battery.</item>
+        <item quantity="other">%1$d to %2$d minutes. The phone may delay it to save battery.</item>
+    </plurals>
+    <string name="app_interval_less">Shorter interval</string>
+    <string name="app_interval_more">Longer interval</string>
+
+    <string name="app_start_heading">Put your news on the home screen</string>
+    <string name="app_start_text">Add the widget, then choose your feeds. It starts with KDE\'s announcements, so you see something right away.</string>
+    <string name="app_add_widget">Add the widget</string>
+    <string name="app_add_another">Add another widget</string>
+    <!-- %1$s is the app's name. -->
+    <string name="app_add_if_nothing">If nothing happens: hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <string name="app_add_by_hand">To add a widget, hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <!-- Below a widget's name; %2$s is a time. -->
+    <plurals name="app_feeds_updated">
+        <item quantity="one">%1$d feed, updated %2$s</item>
+        <item quantity="other">%1$d feeds, updated %2$s</item>
+    </plurals>
+    <plurals name="app_feeds_not_updated">
+        <item quantity="one">%1$d feed, not updated yet</item>
+        <item quantity="other">%1$d feeds, not updated yet</item>
+    </plurals>
+    <!-- For a screen reader; %1$s is the widget's name. -->
+    <string name="app_settings_of">Settings: %1$s</string>
+    <string name="app_about_row">About, licence and privacy</string>
+
+    <string name="app_about">About</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="app_licence">Licence</string>
+    <string name="app_licence_short">GPL-3.0-or-later, free and open source</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
+    <string name="app_privacy">Privacy</string>
+    <string name="app_privacy_short">No login, no ads, no tracking</string>
+    <string name="app_source_code">Source code</string>
+    <string name="app_source_code_short">On GitHub</string>
+    <string name="app_problem">Report a problem</string>
+    <string name="app_problem_short">Opens the issue page on GitHub</string>
+    <string name="app_libraries">Parts by others</string>
+    <string name="app_libraries_short">Licences of the libraries used</string>
+    <string name="app_libraries_text">This app contains these free libraries. The full texts of their licences are at the end of this page.</string>
+
+    <string name="app_privacy_none_title">No login, no ads, no tracking</string>
+    <string name="app_privacy_none">The app has no account, no advertising and no analytics, and it sends no reports. Its makers run no server for it and learn nothing about you or your feeds.</string>
+    <string name="app_privacy_net_title">Where the app connects</string>
+    <string name="app_privacy_net">It connects only to the feed addresses in your widgets\' settings, and to where those addresses redirect. A new widget starts with one feed, the announcements of KDE (kde.org), and loads it until you change it. The app loads the feeds at the interval you set, and when you refresh or change the settings.</string>
+    <string name="app_privacy_server_title">What the feeds\' servers see</string>
+    <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it.</string>
+    <string name="app_privacy_phone_title">What stays on the phone</string>
+    <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
+    <string name="app_privacy_links_title">Links</string>
+    <string name="app_privacy_links">An article, the source code and the issue page open in your browser. From there on, the rules of the browser and of that website apply.</string>
+</resources>

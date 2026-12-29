@@ -14,6 +14,7 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import io.github.vondor.simplerssfeed.ui.Refreshes
 import java.io.IOException
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -33,12 +34,12 @@ import java.util.concurrent.TimeUnit
  */
 class RefreshScheduler(
     context: Context,
-) {
+) : Refreshes {
     private val app = context.applicationContext
     private val work get() = WorkManager.getInstance(app)
 
     /** Loads the widget's feeds now. Returns at once and may be called from any thread. */
-    fun refreshNow(widgetId: Int) {
+    override fun refreshNow(widgetId: Int) {
         enqueueNow(widgetId)
     }
 
@@ -47,7 +48,7 @@ class RefreshScheduler(
      * loads its feeds now and then in the new interval. Returns at once and may
      * be called from any thread.
      */
-    fun settingsChanged(widgetId: Int) {
+    override fun settingsChanged(widgetId: Int) {
         // The worker reads interval and feeds itself, so there is nothing to tell it.
         enqueueNow(widgetId)
     }
