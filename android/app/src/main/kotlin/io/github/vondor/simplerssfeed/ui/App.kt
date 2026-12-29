@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package io.github.vondor.simplerssfeed.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.res.stringResource
+import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.core.model.WidgetSettings
+
+/**
+ * Shows the page that is open.
+ *
+ * @param leave ends the app, for going back from the only page
+ */
+@Composable
+internal fun App(
+    parts: AppParts,
+    pages: Pages,
+    save: (widgetId: Int, settings: WidgetSettings) -> Unit,
+    leave: () -> Unit,
+) = AppTheme {
+    val resumes = resumeCount()
+    LaunchedEffect(resumes) {
+        // The widget may have been removed from the home screen in the meantime.
+        val widgetId = pages.current.page.widgetId
+        if (widgetId != 0 && widgetId !in parts.widgets.ids()) pages.startWith(Page(Screen.START))
+    }
+    val back = { if (pages.canGoBack) pages.back() else leave() }
+    BackHandler(enabled = pages.canGoBack, onBack = back)
+
+    // Keeps what was typed and the place in a page while another one lies over it.
+    val states = rememberSaveableStateHolder()
+    val (page, key) = pages.current
+    LaunchedEffect(key) { pages.takeClosed().forEach(states::removeState) }
+    key(key) {
+        states.SaveableStateProvider(key) {
+            when (page.screen) {
+                Screen.LIST -> {
+                    ListScreen(parts, page.widgetId, page.search, onBack = back) {
+                        pages.open(Page(Screen.SETTINGS, page.widgetId))
+                    }
+                }
+
+                // The other pages follow in the next steps.
+                else -> {
+                    PageFrame(stringResource(R.string.app_name), onBack = back.takeIf { pages.canGoBack }) {}
+                }
+            }
+        }
+    }
+}

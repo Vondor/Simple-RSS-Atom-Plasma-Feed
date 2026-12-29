@@ -19,7 +19,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,6 +48,11 @@ class WidgetStore internal constructor(
     // One for all widgets: only files are read and written under it, never the network.
     private val lock = Mutex()
     private val open = HashMap<Int, WidgetFiles>()
+
+    private val changeCount = MutableStateFlow(0)
+
+    /** Another number after every change of any widget, also after a refresh without news: time to read again. */
+    val changes: StateFlow<Int> = changeCount.asStateFlow()
 
     /** Whether Android has this widget. */
     internal fun isWidget(widgetId: Int): Boolean = known(widgetId)
@@ -70,6 +79,7 @@ class WidgetStore internal constructor(
             files.settings()
             val settings = files.settings.updateData { StoredSettings(change(it.orDefaults())) }.orDefaults()
             files.updateState { it.only(settings.feedsToLoad) }
+            changeCount.update { it + 1 }
             settings
         }
 
@@ -99,6 +109,7 @@ class WidgetStore internal constructor(
                 val short = results.mapValues { (_, result) -> result.shortened(settings.hiddenPatterns) }
                 files.updateState { it.after(urls, short, now) }
             }
+            changeCount.update { it + 1 }
             files.content()
         }
 
