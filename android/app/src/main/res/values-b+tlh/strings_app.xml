@@ -13,7 +13,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <plurals name="app_minutes">
         <item quantity="other">tup</item>
     </plurals>
-    <string name="app_show_search">nejmeH \'ay\' yI\'ang</string>
     <string name="app_interval_less">poH yIngajmoH</string>
     <string name="app_interval_more">poH yInI\'moH</string>
     <string name="app_add_widget">Doch yIchel</string>
