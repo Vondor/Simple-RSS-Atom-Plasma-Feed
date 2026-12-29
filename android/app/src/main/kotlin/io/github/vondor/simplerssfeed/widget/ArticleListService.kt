@@ -59,9 +59,9 @@ class ArticleListService : RemoteViewsService() {
             val views = RemoteViews(context.packageName, R.layout.widget_article)
             views.setTextViewText(R.id.article_title, row.title)
             views.setTextViewText(R.id.article_details, row.details)
-            if (row.link != null) {
-                views.setOnClickFillInIntent(R.id.article, Intent().setData(row.link.toUri()))
-            }
+            // Also without a link: Android uses rows again while scrolling, and one that gets
+            // nothing here would keep the link of the article it showed before.
+            views.setOnClickFillInIntent(R.id.article, Intent().setData(row.link?.toUri()))
             return views
         }
     }

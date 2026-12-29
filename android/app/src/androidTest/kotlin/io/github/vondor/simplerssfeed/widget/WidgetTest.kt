@@ -68,6 +68,31 @@ class WidgetTest {
     }
 
     @Test
+    fun aRowUsedAgainForgetsTheLinkBefore() {
+        val articles =
+            TestArticles.list(60).mapIndexed { number, article ->
+                if (number < 15) article else article.copy(link = "javascript:alert($number)")
+            }
+        WidgetArticles.source = TestArticles.source("", articles)
+        val home = homeScreen()
+        val widget = home.addWidget()
+        home.waitFor("all articles", widget) { widget.rows == 60 && widget.shownRows().size > 3 }
+        // In small steps like a finger, so that Android uses the rows again.
+        home.waitFor("articles without a link", widget) {
+            val there = widget.list!!.firstVisiblePosition >= 20
+            if (!there) widget.list!!.scrollListBy(400)
+            there
+        }
+        home.waitFor("their titles", widget) { widget.shownRows().size > 3 }
+        val rows = home.onMain { widget.shownRows() }
+        rows.drop(1).dropLast(1).forEach {
+            home.tap(it)
+            SystemClock.sleep(1_000)
+        }
+        assertEquals(emptyList<String>(), browser.opened)
+    }
+
+    @Test
     fun aLinkWithASpaceOrBackslashOpensEncoded() {
         val article = TestArticles.list(1)[0].copy(link = "https://news.example.org/a b\\c")
         WidgetArticles.source = TestArticles.source("", listOf(article))
