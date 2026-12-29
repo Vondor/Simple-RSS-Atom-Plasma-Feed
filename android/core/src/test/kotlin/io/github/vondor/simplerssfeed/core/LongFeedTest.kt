@@ -4,6 +4,9 @@
 package io.github.vondor.simplerssfeed.core
 
 import io.github.vondor.simplerssfeed.core.feed.FeedParser
+import io.github.vondor.simplerssfeed.core.input.JsRegex
+import io.github.vondor.simplerssfeed.core.list.ArticleList
+import io.github.vondor.simplerssfeed.core.model.Article
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,7 +32,7 @@ class LongFeedTest {
         assertEquals(FeedParser.MAX_ITEMS_PER_FEED, parseInTime("small articles", feed))
     }
 
-    @Test
+    @Test(timeout = 120_000)
     fun brokenFeedsDoNotHang() {
         val pieces =
             listOf(
@@ -41,6 +44,12 @@ class LongFeedTest {
                 "<link ",
                 "<link>",
                 "<image>",
+                "<link a>",
+                "<link rel=>",
+                "<link href=\">",
+                "<link href='a'>",
+                "<link rel='alternate'>",
+                "<link href='a' x='>",
                 "<guid ",
                 "<link rel=\"alternate\" ",
                 "<link href='a' ",
@@ -74,6 +83,75 @@ class LongFeedTest {
                 )
             }
         }
+    }
+
+    @Test(timeout = 120_000)
+    fun hiddenPatternsDoNotHang() {
+        val letters = "ab".repeat(10_000)
+        val cases =
+            listOf(
+                "^(\\w+\\s?)*$" to "The quick brown foxes jumped over the lazy dogs today!",
+                "(a+)+$" to "a".repeat(29) + "!",
+                "(a+)+$" to "a".repeat(20_000) + "!",
+                "foo.*bar" to "foo".repeat(6_666),
+                "(a|b)*c" to letters,
+                // With lookaheads and references a search cannot remember what it tried.
+                "^(?!x)(\\w+\\s?)*$" to "The quick brown foxes jumped over the lazy dogs today!",
+                "(a|b)*\\1c" to letters,
+                "(a?b?[^x]?)".repeat(700) + "x" to letters,
+            )
+        for ((pattern, title) in cases) {
+            val articles = List(500) { Article("$it $title", "S!", null, "", "$it") }
+            assertEquals(500, mergeInTime(pattern.take(30), articles, listOf(pattern)))
+        }
+        val articles = List(500) { Article("$it $letters", "S!", null, "", "$it") }
+        assertEquals(500, mergeInTime("20 patterns", articles, List(20) { "(a|b|c)*\\w*#$it" }))
+        for ((pattern, title) in listOf("foo.*bar" to "foo".repeat(33_333), "(a|b)*c" to "ab".repeat(1_000_000))) {
+            mergeInTime("$pattern, one title", listOf(Article(title, "S!", null, "", "")), listOf(pattern))
+        }
+    }
+
+    @Test
+    fun aHostileFeedDoesNotStopOrdinaryPatterns() {
+        val hostile = List(500) { Article("$it " + "ab".repeat(10_000), "S!", null, "", "$it") }
+        val ad = Article("Ten chairs you will like (sponsored)", "S!", null, "", "ad")
+        assertEquals(500, ArticleList.merge(hostile + ad, listOf("(a|b)*\\1c", "\\bsponsored\\b")).size)
+    }
+
+    /** Ordinary use must stay far below the limit of steps, or a title would be shown by mistake. */
+    @Test
+    fun ordinaryPatternsStayWithinTheLimit() {
+        val words = List(300) { "word$it" }.joinToString("|")
+        val title = "A long headline of an ordinary article, with a part behind the colon: ".repeat(3)
+        assertEquals(true, JsRegex.compile("\\b($words|sponsored)\\b")!!.containsMatchIn(title + "sponsored"))
+        val articles =
+            List(2_000) { Article("$it ${title.take(90)}", "S!", null, "", "$it") } +
+                Article("x99y", "S!", null, "", "x")
+        assertEquals(2_000, mergeInTime("50 patterns, 2,000 articles", articles, List(50) { "^.*x${it + 50}y" }))
+    }
+
+    /** Every article holds the title of its feed as its source. */
+    @Test
+    fun aVeryLongFeedTitleIsNotCopied() {
+        val source = "x".repeat(1_900_000)
+        val articles = List(100) { Article("$it", source, null, "", "") }
+        assertEquals(100, mergeInTime("long feed title", articles, listOf("zz")))
+        val start = System.nanoTime()
+        assertEquals(100, ArticleList.search(articles, "x").size)
+        assertTrue((System.nanoTime() - start) / 1_000_000 < 500)
+    }
+
+    private fun mergeInTime(
+        name: String,
+        articles: List<Article>,
+        patterns: List<String>,
+    ): Int {
+        val start = System.nanoTime()
+        val shown = ArticleList.merge(articles, patterns)
+        val ms = (System.nanoTime() - start) / 1_000_000
+        println("$name: ${articles.size} articles, ${shown.size} shown, $ms ms")
+        assertTrue("$name took $ms ms", ms < 2000)
+        return shown.size
     }
 
     private fun fill(

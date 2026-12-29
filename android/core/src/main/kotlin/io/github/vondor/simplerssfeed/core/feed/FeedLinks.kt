@@ -14,7 +14,8 @@ import io.github.vondor.simplerssfeed.core.isJsWord
 internal object FeedLinks {
     private const val LINK = "<link"
     private const val HREF = "href="
-    private val ALTERNATE = quoted("rel=", "alternate")
+    private const val REL = "rel="
+    private val ALTERNATE = quoted(REL, "alternate")
     private val NOT_PERMANENT = quoted("ispermalink=", "false")
 
     private class Href(
@@ -86,8 +87,8 @@ internal object FeedLinks {
     ): Href? {
         var at = end
         while (at > from) {
-            at = content.lastIndexOf(HREF, at - 1)
-            if (at < from) return null
+            at = lastIndexIn(content, HREF, from, at)
+            if (at < 0) return null
             val open = at + HREF.length
             if (open < end && isQuote(content[open]) && (!wholeWord || startsWord(content, at))) {
                 val close = nextQuote(content, open + 1)
@@ -123,8 +124,8 @@ internal object FeedLinks {
     ): Int {
         var at = end
         while (at > from) {
-            at = content.lastIndexOf("rel=", at - 1)
-            if (at < from) return -1
+            at = lastIndexIn(content, REL, from, at)
+            if (at < 0) return -1
             if (isAlternate(content, at, end)) return at
         }
         return -1
@@ -134,13 +135,17 @@ internal object FeedLinks {
         content: String,
         from: Int,
         end: Int,
-    ): Boolean {
-        var at = content.indexOf("rel=", from)
-        while (at in 0 until end) {
-            if (isAlternate(content, at, end)) return true
-            at = content.indexOf("rel=", at + 1)
-        }
-        return false
+    ): Boolean = lastAlternate(content, from, end) >= 0
+
+    /** Where the last [wanted] starts from [from] on and before [before], or -1; the rest of the text is not searched. */
+    private fun lastIndexIn(
+        content: String,
+        wanted: String,
+        from: Int,
+        before: Int,
+    ): Int {
+        for (at in before - 1 downTo from) if (content.startsWith(wanted, at)) return at
+        return -1
     }
 
     private fun isAlternate(

@@ -209,8 +209,6 @@ class GoldenTest(
                 // text there, and an article with such a link is never shown.
                 "title: name every JavaScript object has",
                 "merge: link that is a name every JavaScript object has",
-                // JavaScript forgets a group's text at each repetition; Java and Android keep it.
-                "pattern: ^(?:(a)|b)*\\1c$",
                 // The engine reads the hour as the day (10 November) here.
                 "date: 2026-11-17 10",
                 // Forms that no feed standard knows; shown as text here.

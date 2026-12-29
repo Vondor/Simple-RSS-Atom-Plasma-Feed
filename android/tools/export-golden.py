@@ -146,6 +146,10 @@ PATTERNS = [
     ("\U0001f600{2}", ["\U0001f600\U0001f600"]), ("\\ud83d", ["\U0001f600"]), ("\U00010400", ["\U00010428", "\U00010400"]),
     ("sponsor(ed)?", ["Sponsored", "SPONSOR", "spons"]), ("^ad:|\\[ad\\]", ["Ad: x", "x [AD]", "bad: x"]), ("#", ["#1"]), ("a b", ["ab", "A b"]),
     ("(a*)*b", ["b", "aab", "c"]), ("(?:a|)*b", ["aab"]), ("(a+)+$", ["aaaaaaaaaaaaaaaab"]),
+    # These freeze java.util.regex on a phone; short texts here, long ones in LongFeedTest.
+    ("^(\\w+\\s?)*$", ["The quick fox!", "The quick fox", "Fox news: 1"]), ("foo.*bar", ["foo" * 30, "a foo, then a BAR", "bar foo"]), ("(a|b)*c", ["ab" * 20, "ababc", ""]),
+    ("^(?!.*(foo|bar)).*news", ["Good news", "Foo news", "news of a bar"]), ("(?:(a)|(b)\\1)+\\2c", ["abc", "ac", "bbc"]),
+    ("^(?:a{1,2}){2,3}$", ["a", "aa", "a" * 6, "a" * 7]), ("(?:a?){3}b", ["b", "aab"]), ("(a{0,5000}){2}b", ["aab", "a"]),
 ]
 
 
@@ -193,7 +197,9 @@ def reading_cases():
         ("no value but rel", '<link rel="alternate" href="'), ("href directly after rel", '<link rel="alternate"href="a"/>'), ("rel directly after href", '<link href="a"rel="alternate"/>')]:
         yield feed("link: %s" % name, item("<title>x</title>" + body))
 
-    for name, body in [("empty published, then updated", "<published></published><updated>2026-11-17T10:00:00Z</updated>"), ("unreadable first one stays", "<published>soon</published><updated>2026-11-17T10:00:00Z</updated>"),
+    for name, body in [("empty published, then updated", "<published></published><updated>2026-11-17T10:00:00Z</updated>"), ("published wins over pubDate", "<pubDate>18 Nov 2026 10:00</pubDate><published>2026-11-17T10:00:00Z</published>"),
+                       ("pubDate wins over dc:date and updated", "<updated>2026-11-19</updated><dc:date>2026-11-18</dc:date><pubDate>17 Nov 2026 10:00</pubDate>"),
+                       ("unreadable first one stays", "<published>soon</published><updated>2026-11-17T10:00:00Z</updated>"),
                        ("dc:date with attribute", "<dc:date x='y'>2026-11-17</dc:date>"), ("first of two", "<pubDate>17 Nov 2026 10:00</pubDate><pubDate>18 Nov 2026 10:00</pubDate>"),
                        ("epoch", "<pubDate>Thu, 01 Jan 1970 00:00:00 GMT</pubDate>"), ("before the epoch", "<pubDate>Wed, 31 Dec 1969 00:00:00 GMT</pubDate>"),
                        ("CDATA", "<pubDate><![CDATA[Tue, 17 Nov 2026 10:00:00 GMT]]></pubDate>"), ("raw text is cleaned", "<pubDate> next  &lt;week&gt; <b>x</b></pubDate>")]:
