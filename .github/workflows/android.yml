@@ -98,6 +98,7 @@ jobs:
         run: |
           sh tools/check-apk.sh debug app/build/outputs/apk/debug/app-debug.apk
           sh tools/check-apk.sh release app/build/outputs/apk/release/app-release-unsigned.apk
+          sh tools/check-apk.sh bundle app/build/outputs/bundle/release/app-release.aab
           ls -l app/build/outputs/apk/*/*.apk app/build/outputs/bundle/release/*.aab
       - uses: actions/upload-artifact@v6
         with:

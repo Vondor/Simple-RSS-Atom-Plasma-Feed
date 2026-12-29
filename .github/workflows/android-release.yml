@@ -1,0 +1,131 @@
+name: Android release
+
+# Prepares a release of the Android app: checks, builds, signs, and puts the APK
+# into a draft release that nobody else sees. Nothing is public until a person
+# opens the draft and clicks "Publish release" (android/RELEASE.md). It starts
+# when a merged pull request changed the app's version file, or by hand.
+#
+# The Plasma widget is not touched: its release.yml starts with tags "v*", which
+# "android-v*" does not match. And because the draft is marked as a pre-release,
+# GitHub can never show it as the repository's "latest release", which is the
+# widget's. "Publish release" would make an ordinary draft exactly that.
+on:
+  push:
+    branches: [main]
+    paths: ["android/version.properties"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: "Android: check, build and sign"
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: android
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Is there a release key?
+        working-directory: .
+        env:
+          KEYSTORE: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          missing=""
+          if [ -z "${KEYSTORE}" ]; then missing="${missing} RSSFEED_RELEASE_KEYSTORE_BASE64"; fi
+          if [ -z "${PASSWORD}" ]; then missing="${missing} RSSFEED_RELEASE_KEYSTORE_PASSWORD"; fi
+          if [ -n "${missing}" ]; then
+              echo "::error::Nothing was built, because this repository has no secret named:${missing}. android/RELEASE.md says how the owner makes the release key and stores it. Then choose 'Re-run all jobs' here."
+              exit 1
+          fi
+      # Full history: the version number counts the day's merges (D-025).
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # F-Droid and source archives read the file, everything else asks git.
+      - name: The version file says what git says
+        id: version
+        run: |
+          git=$(sh tools/build-version.sh --properties)
+          file=$(grep '^version' version.properties)
+          if [ "${git}" != "${file}" ]; then
+              echo "::error::version.properties says $(echo "${file}" | xargs), but this commit is $(echo "${git}" | xargs). Another merge came first, or it was past midnight UTC. Make a new release pull request with: sh android/tools/next-version.sh --write"
+              exit 1
+          fi
+          echo "version=$(sh tools/build-version.sh)" >> "${GITHUB_OUTPUT}"
+      - name: Use Java 21
+        run: |
+          echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+          echo "${JAVA_HOME_21_X64}/bin" >> "${GITHUB_PATH}"
+      - name: Android SDK
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Checks
+        run: |
+          sh tools/gradle.sh --console=plain --no-daemon checkDependencies
+          sh tools/gradle.sh --console=plain --no-daemon -p core test
+          sh tools/gradle.sh --console=plain --no-daemon :app:testDebugUnitTest :app:lintRelease
+      - name: Build
+        run: sh tools/gradle.sh --console=plain --no-daemon :app:assembleRelease :app:bundleRelease
+      # Only this step has the key, after the build and its plugins have ended.
+      # The script deletes the key file, also when it fails.
+      - name: Sign with the release key
+        env:
+          KEYSTORE: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_PASSWORD }}
+        run: sh tools/sign-release.sh "${RUNNER_TEMP}/signed"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simple-rss-feed-apk
+          path: ${{ runner.temp }}/signed/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simple-rss-feed-bundle-for-google-play
+          path: ${{ runner.temp }}/signed/*.aab
+          if-no-files-found: error
+
+  # A job of its own, because only it may write to the repository, and it has
+  # neither the key nor any code of a library.
+  draft:
+    name: "Android: draft release"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: simple-rss-feed-apk
+          path: signed
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="android-v${VERSION}"
+          # A second run replaces its own draft, but never a published release.
+          state=$(gh release view "${tag}" --json isDraft --jq .isDraft 2>/dev/null || echo none)
+          if [ "${state}" = false ]; then
+              echo "::error::${tag} is already published, so it stays as it is."
+              exit 1
+          fi
+          if [ "${state}" = true ]; then
+              gh release delete "${tag}" --yes
+          fi
+          gh release create "${tag}" "signed/Simple-RSS-Feed-${VERSION}.apk" \
+              --draft --prerelease --latest=false --target "${GITHUB_SHA}" \
+              --title "Simple RSS Feed for Android ${VERSION}" \
+              --notes "The Android app. Open the file ending in .apk on the phone to install or update it. The Plasma widget has its own releases."
+          echo "The draft ${tag} is ready. It is public only after 'Publish release', see android/RELEASE.md." | tee -a "${GITHUB_STEP_SUMMARY}"
