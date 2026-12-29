@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Written by tools/po-to-strings.py. Do not edit: change translate/qya.po or tools/stays-english.txt. -->
+<resources>
+    <!-- From the Plasma widget. -->
+    <string name="app_never">Ullumë</string>
+    <string name="app_search">Á cesta sinyar…</string>
+    <string name="app_last_updated">Métima envinyatië: %1$s</string>
+    <string name="app_no_sources">Lá ëar ehteli</string>
+    <string name="app_all_failed">Ua ehtelë polë cólienna.</string>
+    <string name="app_all_failed_showing">Ua ehtelë polë cólienna. Tanin sinyar ho %1$s.</string>
+    <plurals name="app_failed">
+        <item quantity="other">%1$d ho %2$d ehteler uar polir cólienna.</item>
+    </plurals>
+    <string name="app_check_address">Á tirë i tengwa mi i panyaler, hya á hópa i hilyala envinyatien.</string>
+    <string name="app_no_answer">%1$s: ua hanquenta mí lepenquean lúmissi</string>
+    <string name="app_no_connection">%1$s: ua polë yanwë</string>
+    <string name="app_not_a_feed">%1$s: tengwa sina ua ehtelë RSS hya Atom</string>
+    <string name="app_http_status">%1$s: i núro hanquentë loima %2$d</string>
+    <string name="app_nothing_found">Lá ëar sinyar ve cestalya.</string>
+    <string name="app_no_articles">Lá ëar sinyar tanien. Á tirë ehtelelyar hya yanwelya.</string>
+    <string name="app_widget_title">Carmo essë</string>
+    <string name="app_interval">Envinyatiéno lúmë</string>
+    <string name="app_feeds">RSS ehteli</string>
+    <string name="app_hidden">Á nurta sinyar arwa</string>
+    <string name="app_widget_title_empty">Á lav lusta, ar essë ua tanina</string>
+    <string name="app_remove_feed">Á hehta ehtelë</string>
+    <string name="app_no_feeds">Lá ëar ehteli.</string>
+    <string name="app_new_feed">Á panya ehtelëo tengwa…</string>
+    <string name="app_add">Á napanë</string>
+    <string name="app_feed_known">Ehtelë sina ëa yando i combessë.</string>
+    <string name="app_feed_wrong">Si ua tengwa natsessë. Ehtelëo tengwa ná ve https://example.org/feed.</string>
+    <string name="app_remove_pattern">Á hehta tengwë</string>
+    <string name="app_nothing_hidden">Ua ëar nurtainë sinyar.</string>
+    <string name="app_new_pattern">Á napanë quetta…</string>
+    <string name="app_hidden_hint">Sinyar yaiva essë hya ehtelë samë quetta sine nar nurtainë. Tengwi alte hya pityë ua valir. Tengwi Regex mahtar yando.</string>
+    <string name="no_title">Ú essëo</string>
+
+    <!-- Stays English. -->
+    <string name="app_no_browser">There is no browser to open this page. Please install one.</string>
+    <string name="app_storage_problem">The phone could not read or save the app\'s data. Make some room on it and try again.</string>
+    <plurals name="app_interval_hint">
+        <item quantity="other">%1$d to %2$d minutes. The phone may delay it to save battery.</item>
+    </plurals>
+    <string name="app_show_search_hint">In the widget on the home screen. The full list in the app always has one.</string>
+    <string name="app_start_heading">Put your news on the home screen</string>
+    <string name="app_start_text">Add the widget, then choose your feeds. It starts with KDE\'s announcements, so you see something right away.</string>
+    <string name="app_add_if_nothing">If nothing happens: hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <string name="app_add_by_hand">To add a widget, hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <string name="app_licence_short">GPL-3.0-or-later, free and open source</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
+    <string name="app_privacy_short">No login, no ads, no tracking</string>
+    <string name="app_source_code_short">On GitHub</string>
+    <string name="app_problem_short">Opens the issue page on GitHub</string>
+    <string name="app_libraries_short">Licences of the libraries used</string>
+    <string name="app_libraries_text">This app contains these free libraries. The full texts of their licences are at the end of this page.</string>
+    <string name="app_privacy_none_title">No login, no ads, no tracking</string>
+    <string name="app_privacy_none">The app has no account, no advertising and no analytics, and it sends no reports. Its makers run no server for it and learn nothing about you or your feeds.</string>
+    <string name="app_privacy_net_title">Where the app connects</string>
+    <string name="app_privacy_net">It connects only to the feed addresses in your widgets\' settings, and to where those addresses redirect. A new widget starts with one feed, the announcements of KDE (kde.org), and loads it until you change it. The app loads the feeds at the interval you set, and when you refresh or change the settings.</string>
+    <string name="app_privacy_server_title">What the feeds\' servers see</string>
+    <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it.</string>
+    <string name="app_privacy_phone_title">What stays on the phone</string>
+    <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
+    <string name="app_privacy_links_title">Links</string>
+    <string name="app_privacy_links">An article, the source code and the issue page open in your browser. From there on, the rules of the browser and of that website apply.</string>
+    <string name="widget_description">Your RSS and Atom feeds in one list, newest first</string>
+    <string name="widget_preview_title">Morning news</string>
+    <string name="widget_preview_updated">Last Updated: 4:45 AM</string>
+    <string name="widget_preview_title_1">City library opens on Sundays from January</string>
+    <string name="widget_preview_details_1">Example Daily - 12/29/26 4:10 AM</string>
+    <string name="widget_preview_title_2">How to grow tomatoes on a north-facing balcony</string>
+    <string name="widget_preview_details_2">Garden Notes - 12/29/26 2:30 AM</string>
+    <string name="widget_preview_title_3">New night train between two capitals announced</string>
+    <string name="widget_preview_details_3">Example Daily - 12/28/26 9:12 PM</string>
+    <string name="widget_preview_title_4">Ten quick soups for cold evenings</string>
+    <string name="widget_preview_details_4">Kitchen Letter - 12/28/26 5:20 PM</string>
+    <string name="no_browser">There is no browser to open this article. Please install one.</string>
+</resources>

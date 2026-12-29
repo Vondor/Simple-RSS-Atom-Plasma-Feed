@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Written by tools/po-to-strings.py. Do not edit: change translate/de.po or tools/stays-english.txt. -->
+<resources>
+    <!-- From the Plasma widget. -->
+    <string name="app_never">Nie</string>
+    <string name="app_search">Artikel suchen …</string>
+    <string name="app_clear_search">Suche löschen</string>
+    <string name="app_last_updated">Zuletzt aktualisiert: %1$s</string>
+    <string name="app_no_sources">Keine Quellen eingerichtet</string>
+    <string name="app_all_failed">Kein Feed konnte geladen werden.</string>
+    <string name="app_all_failed_showing">Kein Feed konnte geladen werden. Angezeigt werden die Artikel von %1$s.</string>
+    <plurals name="app_failed">
+        <item quantity="one">%1$d von %2$d Feeds konnte nicht geladen werden.</item>
+        <item quantity="other">%1$d von %2$d Feeds konnten nicht geladen werden.</item>
+    </plurals>
+    <string name="app_check_address">Prüfe die Adresse in den Einstellungen oder warte auf die nächste Aktualisierung.</string>
+    <string name="app_no_answer">%1$s: keine Antwort innerhalb von 15 Sekunden</string>
+    <string name="app_no_connection">%1$s: keine Verbindung möglich</string>
+    <string name="app_not_a_feed">%1$s: diese Adresse ist kein RSS- oder Atom-Feed</string>
+    <string name="app_http_status">%1$s: der Server antwortete mit Fehler %2$d</string>
+    <string name="app_nothing_found">Keine Artikel passen zu deiner Suche.</string>
+    <string name="app_no_articles">Keine Artikel vorhanden. Überprüfe deine Feed-Quellen oder die Internetverbindung.</string>
+    <string name="app_widget_title">Widget-Titel</string>
+    <string name="app_interval">Aktualisierungsintervall</string>
+    <string name="app_feeds">RSS-Feed-Quellen</string>
+    <string name="app_hidden">Artikel ausblenden mit</string>
+    <string name="app_widget_title_empty">Leer lassen, um keinen Titel anzuzeigen</string>
+    <string name="app_remove_feed">Quelle entfernen</string>
+    <string name="app_no_feeds">Noch keine Feeds eingerichtet.</string>
+    <string name="app_new_feed">Feed-Adresse einfügen …</string>
+    <string name="app_add">Hinzufügen</string>
+    <string name="app_feed_known">Dieser Feed ist schon in der Liste.</string>
+    <string name="app_feed_wrong">Das ist keine Internetadresse. Eine Feed-Adresse sieht so aus: https://example.org/feed.</string>
+    <string name="app_remove_pattern">Muster entfernen</string>
+    <string name="app_nothing_hidden">Es werden keine Artikel ausgeblendet.</string>
+    <string name="app_new_pattern">Wort hinzufügen …</string>
+    <string name="app_hidden_hint">Artikel, deren Titel oder Quelle eines dieser Wörter enthält, werden ausgeblendet. Groß- und Kleinschreibung spielt keine Rolle. Reguläre Ausdrücke funktionieren auch.</string>
+    <string name="no_title">Ohne Titel</string>
+
+    <!-- Stays English. -->
+    <string name="app_version">Version %1$s</string>
+    <string name="app_privacy_links_title">Links</string>
+</resources>

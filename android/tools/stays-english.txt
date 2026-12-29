@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Texts that stay English on purpose, read by po-to-strings.py:
+#
+#     name: languages
+#
+# Everything that is neither here nor translated counts as missing.
+
+# The same word in German.
+app_version: de
+app_privacy_links_title: de tlh qya
+
+# Klingon and Quenya are easter eggs, drafted without a speaker. What a user
+# must understand correctly, and whole sentences, stay English there.
+app_no_browser: tlh qya
+app_storage_problem: tlh qya
+app_interval_hint: tlh qya
+app_show_search_hint: tlh qya
+app_start_heading: tlh qya
+app_start_text: tlh qya
+app_add_if_nothing: tlh qya
+app_add_by_hand: tlh qya
+no_browser: tlh qya
+
+# About, licence and privacy.
+app_licence_short: tlh qya
+app_licence_text: tlh qya
+app_privacy_short: tlh qya
+app_source_code_short: tlh qya
+app_problem_short: tlh qya
+app_libraries_short: tlh qya
+app_libraries_text: tlh qya
+app_privacy_none_title: tlh qya
+app_privacy_none: tlh qya
+app_privacy_net_title: tlh qya
+app_privacy_net: tlh qya
+app_privacy_server_title: tlh qya
+app_privacy_server: tlh qya
+app_privacy_phone_title: tlh qya
+app_privacy_phone: tlh qya
+app_privacy_links: tlh qya
+
+# The example in the phone's list of widgets.
+widget_description: tlh qya
+widget_preview_title: tlh qya
+widget_preview_updated: tlh qya
+widget_preview_title_1: tlh qya
+widget_preview_details_1: tlh qya
+widget_preview_title_2: tlh qya
+widget_preview_details_2: tlh qya
+widget_preview_title_3: tlh qya
+widget_preview_details_3: tlh qya
+widget_preview_title_4: tlh qya
+widget_preview_details_4: tlh qya
