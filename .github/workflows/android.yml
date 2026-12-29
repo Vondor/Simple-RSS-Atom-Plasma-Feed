@@ -67,8 +67,8 @@ jobs:
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
       - name: Dependencies
         run: sh tools/gradle.sh --console=plain checkDependencies
-      - name: Build (test version, release, bundle) and Android lint
-        run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleRelease :app:bundleRelease :app:lintDebug :app:lintRelease
+      - name: Unit tests, build (test version, release, bundle) and Android lint
+        run: sh tools/gradle.sh --console=plain :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:bundleRelease :app:lintDebug :app:lintRelease
       - name: Name, id and version in the APKs
         run: |
           sh tools/check-apk.sh debug app/build/outputs/apk/debug/app-debug.apk

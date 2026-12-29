@@ -8,6 +8,7 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
 import java.util.zip.GZIPInputStream
 import kotlin.time.Duration
@@ -35,6 +36,9 @@ internal class FeedRequest(
     fun run(address: String): Answer =
         try {
             follow(address)
+        } catch (_: SocketTimeoutException) {
+            // The connection's own limit can end a moment before the loader's.
+            Answer.Failed(LoadFailure.NoAnswer)
         } catch (_: IOException) {
             Answer.Failed(LoadFailure.NoConnection)
         } catch (_: RuntimeException) {
