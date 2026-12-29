@@ -25,11 +25,21 @@ When the two disagree about how a feed is read, sorted, hidden or searched, the 
 | Search is typed into the widget | A home screen widget takes no typed text; the search field opens the full list with the keyboard |
 | Refresh every 1 to 1440 minutes | 15 to 1440 minutes, and Android may delay it; there is a refresh button |
 | Failure reasons in a tooltip | Failure reasons in a small window after a tap |
+| All articles in one list, however long | The same up to Android 14. From Android 15 on, a very long list has pages with "Newer" and "Older" below it, see "Very long lists" |
 | Articles in memory only | The last good articles of each feed are stored, because Android ends apps in the background |
 
 ## Technology
 
-Kotlin; Jetpack Compose for the app, Glance for the home screen widget. All feed logic is in `core/`, plain Kotlin without Android classes, so it runs and is tested without the Android SDK. Minimum Android 9 (API 28).
+Kotlin; Jetpack Compose for the app, Android's own `RemoteViews` for the home screen widget: Glance builds and sends every article at once and so cannot show a very long list (see "Very long lists"). All feed logic is in `core/`, plain Kotlin without Android classes, so it runs and is tested without the Android SDK. Minimum Android 9 (API 28).
+
+## Very long lists
+
+The widget promises all articles, up to 2,000 (20 feeds with 100 each). What Android does, read in its source for Android 9, 14, 15 and 16 and in Glance 1.2.0:
+
+- **Glance's `LazyColumn`** builds every row first. From Android 12L on it puts all of them into one update; a transfer holds about 1 MB, shared with everything else the process receives at that moment. Up to Android 12 it keeps the rows in memory only.
+- **`RemoteViewsService`** gives the home screen one row at a time, up to Android 14. Android 15 and 16 contain a switch that turns it into one update as well, and then leaves out every row beyond 800,000 bytes without an error.
+
+So the widget uses `RemoteViewsService`, and from Android 15 on it splits a list that is too long into pages of about 400,000 bytes (`WidgetPages`). `LongListTest` reads lists of 10 to 2,000 articles to the end on a phone or emulator; the workflow keeps its times and pictures.
 
 ## Versions
 

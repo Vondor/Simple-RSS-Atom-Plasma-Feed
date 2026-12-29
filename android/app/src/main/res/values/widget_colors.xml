@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <color name="widget_background">#EFF0F1</color>
+    <color name="widget_text">#232629</color>
+    <color name="widget_text_quiet">#5C6166</color>
+    <color name="widget_button">#1A6E99</color>
+</resources>

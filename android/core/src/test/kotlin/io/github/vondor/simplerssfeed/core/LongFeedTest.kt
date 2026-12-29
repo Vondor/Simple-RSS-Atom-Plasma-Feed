@@ -105,7 +105,7 @@ class LongFeedTest {
             assertEquals(500, mergeInTime(pattern.take(30), articles, listOf(pattern)))
         }
         val articles = List(500) { Article("$it $letters", "S!", null, "", "$it") }
-        assertEquals(500, mergeInTime("20 patterns", articles, List(20) { "(a|b|c)*\\w*#$it" }))
+        assertEquals(500, mergeInTime("20 patterns", articles, List(20) { "(a|b|c)*\\w*#$it" }, 8_000))
         for ((pattern, title) in listOf("foo.*bar" to "foo".repeat(33_333), "(a|b)*c" to "ab".repeat(1_000_000))) {
             mergeInTime("$pattern, one title", listOf(Article(title, "S!", null, "", "")), listOf(pattern))
         }

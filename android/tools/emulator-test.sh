@@ -6,6 +6,8 @@
 #
 # Usage:  sh android/tools/emulator-test.sh <API level>     (28 = Android 9, 36 = Android 16)
 # Needs:  ANDROID_HOME, Java, /dev/kvm that this user may use.
+# Leaves: build/emulator-<API level>.log, and in build/widget-test-<API level>/ the
+#         pictures the widget tests took and times.txt with what they measured.
 
 set -eu
 api=$1
@@ -44,5 +46,24 @@ echo "Android $("${adb}" -s "${serial}" shell getprop ro.build.version.release |
 for animation in window_animation_scale transition_animation_scale animator_duration_scale; do
     "${adb}" -s "${serial}" shell settings put global "${animation}" 0
 done
+# Room for the whole run: the widget tests search the log for transfer errors.
+"${adb}" -s "${serial}" logcat -G 16M
 
-ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest
+result=0
+ANDROID_SERIAL="${serial}" sh tools/gradle.sh --console=plain :app:connectedDebugAndroidTest || result=$?
+
+# Also after a failure, because the pictures and times explain it.
+widget="build/widget-test-${api}"
+rm -rf "${widget}"
+"${adb}" -s "${serial}" pull /data/local/tmp/widget-test "${widget}" || echo "The widget tests left no pictures."
+mkdir -p "${widget}"
+"${adb}" -s "${serial}" logcat -d -v raw -s WidgetTrial:I > "${widget}/times.txt" || true
+echo "What the widget tests measured:"
+cat "${widget}/times.txt"
+if [ "${result}" -ne 0 ]; then
+    # Gradle names only a report file, which nobody can open from the log.
+    echo "Tests that failed:"
+    find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec \
+        grep -h -B 1 -A 12 '<failure' {} + | cut -c 1-300 || true
+fi
+exit "${result}"

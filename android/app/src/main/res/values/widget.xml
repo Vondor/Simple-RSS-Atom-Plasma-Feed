@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+    <string name="widget_no_articles">No articles yet</string>
+    <string name="widget_newer">Newer</string>
+    <string name="widget_older">Older</string>
+    <!-- Which articles of a very long list are shown, for example "1–640 of 2000". -->
+    <string name="widget_range">%1$d–%2$d of %3$d</string>
+    <string name="no_browser">There is no browser to open this article. Please install one.</string>
+
+    <!-- widget.xml under a second name; WidgetUpdater says why. -->
+    <item name="widget_other_page" type="layout">@layout/widget</item>
+</resources>

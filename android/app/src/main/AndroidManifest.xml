@@ -5,6 +5,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only for the feeds in the list. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Feeds and settings stay on the phone: no cloud backup, no copy to a new phone. -->
     <application
         android:allowBackup="false"
@@ -24,5 +27,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The home screen widget. Only Android itself talks to these three. -->
+        <receiver
+            android:name=".widget.RssWidget"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+        <service
+            android:name=".widget.ArticleListService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity
+            android:name=".widget.OpenArticleActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
     </application>
 </manifest>

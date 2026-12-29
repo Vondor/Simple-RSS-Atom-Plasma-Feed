@@ -11,14 +11,15 @@ Licence: GPL-3.0-or-later, with an additional permission for app stores: [`LICEN
 Needs Java 21 and the Android SDK (`ANDROID_HOME`) with `platforms;android-37.1` and `build-tools;36.0.0`. Run in this folder:
 
 ```
-sh tools/gradle.sh -p core test         # feed logic; needs no Android SDK
+sh tools/gradle.sh -p core test         # feed logic and loading; needs no Android SDK
 python3 tools/export-golden.py --check  # the test data still matches the widget (PySide6 6.12)
+sh tools/gradle.sh :app:testDebugUnitTest        # storage and refresh, without a phone
 sh tools/gradle.sh :app:assembleDebug            # test version, app/build/outputs/apk/debug/app-debug.apk
 sh tools/gradle.sh :app:lintDebug :app:lintRelease
 sh tools/gradle.sh checkDependencies             # only approved, free libraries (every build runs it too)
 sh tools/ktlint.sh                      # code style; --format fixes it
 sh tools/test-build-version.sh          # version number
-sh tools/emulator-test.sh 36            # starts the app on Android 16 (28: Android 9); needs /dev/kvm
+sh tools/emulator-test.sh 36            # tests app and widget on Android 16 (28: Android 9); needs /dev/kvm
 ```
 
 Name, application id and addresses are in `brand.properties`. The version number comes from git (`tools/build-version.sh`); `version.properties` is only for a source archive without git, and only a release changes it. GitHub runs the same checks (`.github/workflows/android.yml`) when something in this folder changes.

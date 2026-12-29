@@ -9,8 +9,9 @@ plugins {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     testImplementation("junit:junit:4.13.2")
-    // Reads the golden files only; the feed logic itself needs no library.
+    // Reads the golden files only.
     testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.12.0")
 }
 
@@ -19,6 +20,11 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
         allWarningsAsErrors.set(true)
     }
+}
+
+// Also compiled into the app's tests: the server for its own, phoneTest to run again on a phone.
+sourceSets.test {
+    kotlin.srcDirs("src/testServer/kotlin", "src/phoneTest/kotlin")
 }
 
 java {
