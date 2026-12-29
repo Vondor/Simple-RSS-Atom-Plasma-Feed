@@ -13,7 +13,37 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request makes the running checks of the old one useless.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+# The checks of the widget run only when something changed that it is made of or
+# tested with (D-034). This is decided per job and not with "paths" above: a
+# required check of a workflow that never starts blocks a pull request for good,
+# but a skipped job counts as passed. That also holds for a job skipped because
+# one before it failed, hence the "!cancelled()": if "changes" fails, everything
+# runs.
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      widget: ${{ steps.parts.outputs.widget }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Try the script that decides
+        run: sh ci/test-changed-parts.sh
+      # A pull request is checked out merged, so its first parent is main.
+      # The weekly run and a run by hand have no commit before: all checks.
+      - name: Parts that this change can affect
+        id: parts
+        env:
+          BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: sh ci/changed-parts.sh "${BEFORE}" | tee -a "${GITHUB_OUTPUT}"
+
   # From the team's product skeleton (AGENTS.md 7.7). The job names are the
   # required checks in the main ruleset; keep them stable.
   dco:
@@ -61,6 +91,8 @@ jobs:
   # test tool only, not a widget dependency.
   parser:
     name: Parser tests
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.widget != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -73,6 +105,8 @@ jobs:
 
   package:
     name: Package and translations
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.widget != 'false' }}
     runs-on: ubuntu-latest
     steps:
       # Full history: the build number counts the day's merges (D-025).
@@ -99,24 +133,16 @@ jobs:
           path: ${{ steps.build.outputs.file }}
           if-no-files-found: error
 
-  distro:
-    name: ${{ matrix.name }}
+  # One job for each distribution and no matrix: a skipped matrix job reports
+  # one check with the name "${{ matrix.name }}", and the required checks with
+  # the real names would be missing.
+  kubuntu:
+    name: Kubuntu 26.04 LTS
     needs: package
+    if: &package-is-built ${{ !cancelled() && needs.package.result == 'success' }}
     runs-on: ubuntu-latest
-    container: ${{ matrix.image }}
-    continue-on-error: ${{ matrix.experimental }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: "Kubuntu 26.04 LTS", image: "ubuntu:26.04", experimental: false }
-          - { name: "Debian 13 (trixie)", image: "debian:trixie", experimental: false }
-          - { name: "Fedora 43",          image: "fedora:43",     experimental: false }
-          - { name: "Fedora 44",          image: "fedora:44",     experimental: false }
-          # Early warning for the next releases; allowed to fail.
-          - { name: "Ubuntu devel (next)",   image: "ubuntu:devel",   experimental: true }
-          - { name: "Fedora Rawhide (next)", image: "fedora:rawhide", experimental: true }
-    steps:
+    container: ubuntu:26.04
+    steps: &distro-test
       # The base images have no git, so checkout falls back to a tarball
       # download. Only the test script is used from it; the widget under test
       # is the .plasmoid built above, exactly as users download it.
@@ -129,3 +155,46 @@ jobs:
 
       - name: Install stock Plasma and test the widget
         run: sh ci/test-on-distro.sh dist/*.plasmoid
+
+  debian:
+    name: Debian 13 (trixie)
+    needs: package
+    if: *package-is-built
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps: *distro-test
+
+  fedora43:
+    name: Fedora 43
+    needs: package
+    if: *package-is-built
+    runs-on: ubuntu-latest
+    container: fedora:43
+    steps: *distro-test
+
+  fedora44:
+    name: Fedora 44
+    needs: package
+    if: *package-is-built
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps: *distro-test
+
+  # Early warning for the next releases; allowed to fail.
+  ubuntu-next:
+    name: Ubuntu devel (next)
+    needs: package
+    if: *package-is-built
+    runs-on: ubuntu-latest
+    container: ubuntu:devel
+    continue-on-error: true
+    steps: *distro-test
+
+  fedora-next:
+    name: Fedora Rawhide (next)
+    needs: package
+    if: *package-is-built
+    runs-on: ubuntu-latest
+    container: fedora:rawhide
+    continue-on-error: true
+    steps: *distro-test

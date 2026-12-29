@@ -39,6 +39,7 @@ One row per decision. Numbers are handed out by the coordinator and never reused
 | D-031 | | Reserved: Glance or `RemoteViewsService` for long widget lists (step A7). | | `docs/ROADMAP.md` |
 | D-032 | | Reserved: spare, Android app. | | |
 | D-033 | | Reserved: spare, Android app. | | |
+| D-034 | 2026-12-29 | CI runs a check only when the change can affect it: the widget's package and distribution tests for changes of the widget, the app's build and test phones for changes of `android/`. `ci/changed-parts.sh` sorts the paths; an unknown path, a run by hand and the weekly run check everything of the workflow. Sign-off, licence headers and lint always run. Decided by the owner. | No waiting for checks that cannot find anything. | this PR |
 
 # Open questions
 
