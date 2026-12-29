@@ -44,6 +44,9 @@ internal class FeedRequest(
         } catch (_: RuntimeException) {
             // Android's own HTTP code throws these for some odd addresses and answers.
             Answer.Failed(LoadFailure.NoConnection)
+        } catch (_: Error) {
+            // Too little memory, for example for a server's endless headers; the other feeds go on.
+            Answer.Failed(LoadFailure.NoConnection)
         }
 
     /** Closes the connection; a [run] that is still going stops soon after. */

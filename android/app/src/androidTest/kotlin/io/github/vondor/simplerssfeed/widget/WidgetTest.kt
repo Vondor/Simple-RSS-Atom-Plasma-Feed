@@ -4,10 +4,12 @@ package io.github.vondor.simplerssfeed.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
 import android.view.Gravity
 import android.widget.RemoteViews
+import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.R
@@ -17,6 +19,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 @RunWith(AndroidJUnit4::class)
@@ -62,6 +65,60 @@ class WidgetTest {
         home.tap(home.onMain { widget.shownRows()[1] })
         home.waitFor("call of the browser", widget) { browser.opened.isNotEmpty() }
         assertEquals(listOf(articles[1].link), browser.opened)
+    }
+
+    @Test
+    fun aLinkWithASpaceOrBackslashOpensEncoded() {
+        val article = TestArticles.list(1)[0].copy(link = "https://news.example.org/a b\\c")
+        WidgetArticles.source = ArticleSource { _, _ -> WidgetContent("", listOf(article)) }
+        val home = homeScreen()
+        val widget = home.addWidget()
+        home.waitFor("the article", widget) { widget.shownRows().size == 1 }
+        home.tap(home.onMain { widget.shownRows()[0] })
+        home.waitFor("call of the browser", widget) { browser.opened.isNotEmpty() }
+        assertEquals(listOf("https://news.example.org/a%20b%5Cc"), browser.opened)
+    }
+
+    /** Calls the activity past the list, which already leaves out such links. */
+    @Test
+    fun theLastStepBeforeTheBrowserChecksTheLinkItself() {
+        val links = listOf("javascript:alert(1)", "file:///sdcard/a", "intent://example.org#Intent;end", null)
+        (links + "https://example.org/a b").forEach { link ->
+            context.startActivity(
+                Intent(context, OpenArticleActivity::class.java)
+                    .setData(link?.toUri())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        val end = SystemClock.uptimeMillis() + 30_000
+        while (browser.opened.isEmpty() && SystemClock.uptimeMillis() < end) SystemClock.sleep(50)
+        SystemClock.sleep(1_000)
+        assertEquals(listOf("https://example.org/a%20b"), browser.opened)
+    }
+
+    /** Each widget has its own list: loading one must not count for the other. */
+    @Test
+    fun aSecondWidgetNeverKeepsOldArticles() {
+        WidgetArticles.source = TestArticles.source(1)
+        val home = homeScreen()
+        val widgets = listOf(Gravity.TOP, Gravity.BOTTOM).map { home.addWidget(heightDp = 300, gravity = it) }
+        widgets.forEach { widget -> home.waitFor("the first article", widget) { widget.shownRows().size == 1 } }
+
+        // As many loads of the first widget as possible while the second one is updated.
+        val stop = AtomicBoolean()
+        val other = ArticleListService.intent(context, widgets[0].appWidgetId, 0)
+        val busy = thread { while (!stop.get()) ArticleListService().rowsOf(context, other).onDataSetChanged() }
+        try {
+            repeat(5) { round ->
+                val count = round + 2
+                WidgetArticles.source = TestArticles.source(count)
+                WidgetUpdater.update(context, widgets[1].appWidgetId)
+                home.waitFor("list of $count articles", widgets[1]) { widgets[1].rows == count }
+            }
+        } finally {
+            stop.set(true)
+            busy.join()
+        }
     }
 
     @Test

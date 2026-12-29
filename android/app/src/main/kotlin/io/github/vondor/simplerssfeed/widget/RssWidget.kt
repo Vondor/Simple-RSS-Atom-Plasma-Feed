@@ -8,6 +8,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
+import java.io.IOException
 import java.util.concurrent.Executors
 
 /** The home screen widget as Android sees it. */
@@ -37,6 +38,8 @@ class RssWidget : AppWidgetProvider() {
         worker.execute {
             try {
                 work()
+            } catch (_: IOException) {
+                // The storage does not work now, for example on a full phone: the widget stays as it is.
             } finally {
                 result.finish()
             }

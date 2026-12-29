@@ -4,7 +4,6 @@ package io.github.vondor.simplerssfeed.widget
 
 import io.github.vondor.simplerssfeed.core.model.Article
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -31,8 +30,14 @@ class WidgetRowsTest {
 
     @Test
     fun onlyWebAddressesMayOpen() {
-        listOf("https://example.org", "http://example.org/a?b=c#d", "HTTPS://EXAMPLE.ORG/", "https://example.org/ä")
-            .forEach { assertTrue(it, ArticleLinks.mayOpen(it)) }
+        listOf(
+            "https://example.org",
+            "http://example.org/a?b=c#d",
+            "HTTPS://EXAMPLE.ORG/",
+            "https://example.org/ä",
+            "https://example.org/a%20b%5Cc",
+            "https://example.org?a=[1]&b='2'",
+        ).forEach { assertEquals(it, ArticleLinks.toOpen(it)) }
         listOf(
             "",
             "example.org",
@@ -45,9 +50,26 @@ class WidgetRowsTest {
             "https://",
             "https:///path",
             " https://example.org",
-            "https://example.org/a\njavascript:b",
+            "https://exa mple.org/",
+            "https://example.org\\path",
+            "https://example.org\\@example.com/",
             "https://example.org/" + "a".repeat(8_000),
-        ).forEach { assertFalse(it.take(60), ArticleLinks.mayOpen(it)) }
+            "https://example.org/" + " ".repeat(4_000),
+        ).forEach { assertNull(it.take(60), ArticleLinks.toOpen(it)) }
+    }
+
+    @Test
+    fun whatMayNotStandInAnAddressIsEncoded() {
+        mapOf(
+            "https://example.org/a b?c d#e f" to "https://example.org/a%20b?c%20d#e%20f",
+            "https://example.org/a\\b" to "https://example.org/a%5Cb",
+            "https://example.org/a\njavascript:b\u0000" to "https://example.org/a%0Ajavascript:b%00",
+            "https://example.org/a\u00A0\"<b>" to "https://example.org/a%C2%A0%22%3Cb%3E",
+        ).forEach { (link, opened) ->
+            assertEquals(opened, ArticleLinks.toOpen(link))
+            // Checked a second time right before it is opened.
+            assertEquals(opened, ArticleLinks.toOpen(opened))
+        }
     }
 
     @Test

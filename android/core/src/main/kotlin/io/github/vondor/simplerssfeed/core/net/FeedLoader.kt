@@ -5,6 +5,7 @@ package io.github.vondor.simplerssfeed.core.net
 
 import io.github.vondor.simplerssfeed.core.feed.FeedParser
 import io.github.vondor.simplerssfeed.core.list.FeedResult
+import io.github.vondor.simplerssfeed.core.model.Article
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -17,7 +18,6 @@ import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -28,9 +28,15 @@ import kotlin.time.Duration.Companion.seconds
  * @param timeout for one feed as a whole: looking up the host, every redirect
  * and the last byte. A feed that arrived in time is still read after it.
  */
-class FeedLoader(
-    private val timeout: Duration = 15.seconds,
+class FeedLoader internal constructor(
+    private val timeout: Duration,
+    private val parse: (text: String, url: String, noTitle: String) -> List<Article>,
 ) {
+    constructor(timeout: Duration = 15.seconds) : this(
+        timeout,
+        { text, url, noTitle -> FeedParser.parse(text, url, noTitle) },
+    )
+
     /**
      * One result per address, when the last feed has answered or run out of
      * time. Cancelling ends all connections.
@@ -63,14 +69,20 @@ class FeedLoader(
         text: String,
         url: String,
         noTitle: String,
-    ): FeedResult<LoadFailure> {
-        val articles = FeedParser.parse(text, url, noTitle)
-        return if (articles.isNotEmpty() || FeedParser.isFeed(text)) {
-            FeedResult.Loaded(articles)
-        } else {
+    ): FeedResult<LoadFailure> =
+        try {
+            val articles = parse(text, url, noTitle)
+            if (articles.isNotEmpty() || FeedParser.isFeed(text)) {
+                FeedResult.Loaded(articles)
+            } else {
+                FeedResult.Failed(LoadFailure.NotAFeed)
+            }
+        } catch (_: Exception) {
+            FeedResult.Failed(LoadFailure.NotAFeed)
+        } catch (_: Error) {
+            // Too little memory or stack for this one; the other feeds go on.
             FeedResult.Failed(LoadFailure.NotAFeed)
         }
-    }
 
     /**
      * Waits for the answer without holding on to the thread that fetches it: a
@@ -81,11 +93,7 @@ class FeedLoader(
             val request = FeedRequest(timeout)
             waiting.invokeOnCancellation { threads.execute(request::end) }
             threads.execute {
-                try {
-                    waiting.resume(request.run(url))
-                } catch (e: Throwable) {
-                    waiting.resumeWithException(e)
-                }
+                waiting.resume(request.run(url))
             }
         }
 

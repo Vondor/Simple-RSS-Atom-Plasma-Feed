@@ -7,6 +7,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.R
 
 /**
@@ -16,10 +17,10 @@ import io.github.vondor.simplerssfeed.R
 class OpenArticleActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val link = intent.data
-        if (link != null && ArticleLinks.mayOpen(link.toString())) {
+        val link = intent.dataString?.let(ArticleLinks::toOpen)
+        if (link != null) {
             val view =
-                Intent(Intent.ACTION_VIEW, link.normalizeScheme())
+                Intent(Intent.ACTION_VIEW, link.toUri().normalizeScheme())
                     .addCategory(Intent.CATEGORY_BROWSABLE)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             try {

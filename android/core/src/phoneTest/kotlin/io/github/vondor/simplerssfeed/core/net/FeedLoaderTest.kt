@@ -212,6 +212,20 @@ class FeedLoaderTest {
     }
 
     @Test
+    fun endlessHeadersDoNotLoseTheOthers() {
+        val endless =
+            server.page("/endless") { out ->
+                out.write("HTTP/1.1 200 OK\r\n".toByteArray())
+                val line = "X-Filler: ${"x".repeat(1_000)}\r\n".toByteArray()
+                while (true) out.write(line)
+            }
+        val good = server.page("/good", TestServer.feed("News", "One"))
+        val results = runBlocking { FeedLoader(2.seconds).load(listOf(endless, good), "(none)") }
+        assertTrue(results[endless] is FeedResult.Failed)
+        assertEquals(listOf("One"), titlesOf(results.getValue(good)))
+    }
+
+    @Test
     fun allFeedsLoadAtTheSameTime() {
         val urls =
             (1..100).map { i ->

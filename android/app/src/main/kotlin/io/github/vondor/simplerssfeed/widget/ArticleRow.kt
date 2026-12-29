@@ -32,7 +32,7 @@ internal data class ArticleRow(
         ) = ArticleRow(
             title = shorten(article.title, MAX_TITLE),
             details = shorten(listOf(article.source, date).filter { it.isNotEmpty() }.joinToString(" - "), MAX_DETAILS),
-            link = article.link.takeIf(ArticleLinks::mayOpen),
+            link = ArticleLinks.toOpen(article.link),
         )
 
         private fun shorten(

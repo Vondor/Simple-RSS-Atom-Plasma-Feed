@@ -81,7 +81,10 @@ internal class TestHomeScreen : AutoCloseable {
             screen.addView(view, size)
             view.updateAppWidgetSize(Bundle(), widthDp, heightDp, widthDp, heightDp)
             view
-        }.also { waitFor("the widget's first content", it) { it.updates > 0 } }
+        }.also {
+            // Without its list connected, Android's part here would crash when the widget is removed soon after.
+            waitFor("the widget's first content", it) { it.updates > 0 && ArticleListService.loadsOf(id) > 0 }
+        }
     }
 
     fun <T> onMain(work: () -> T): T {

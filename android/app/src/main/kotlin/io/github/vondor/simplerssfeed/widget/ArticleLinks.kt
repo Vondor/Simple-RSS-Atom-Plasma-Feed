@@ -6,7 +6,27 @@ package io.github.vondor.simplerssfeed.widget
 internal object ArticleLinks {
     // Web servers rarely accept longer addresses, and a widget cannot send endless ones.
     private const val MAX_LENGTH = 8_000
-    private val web = Regex("https?://[^/?#\\s\\\\][^\\s\\\\]*", RegexOption.IGNORE_CASE)
+    private const val NOT_IN_ADDRESS = "\"<>\\^`{|}"
 
-    fun mayOpen(link: String): Boolean = link.length <= MAX_LENGTH && web.matches(link)
+    // The host has to be plain: apps disagree on where one with a backslash in it ends.
+    private val web = Regex("https?://([^/?#]+).*", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+
+    /**
+     * The address to open, or null when it is no web page. Characters that may
+     * not stand in an address, such as a space or a backslash, become %XX, as in
+     * the Plasma widget; what is encoded already stays.
+     */
+    fun toOpen(link: String): String? {
+        if (link.length > MAX_LENGTH) return null
+        val host = web.matchEntire(link)?.groupValues?.get(1) ?: return null
+        if (host.any(::mustBeEncoded)) return null
+        return link
+            .asIterable()
+            .joinToString("") { if (mustBeEncoded(it)) encoded(it) else it.toString() }
+            .takeIf { it.length <= MAX_LENGTH }
+    }
+
+    private fun mustBeEncoded(c: Char) = c.isWhitespace() || c.isISOControl() || c in NOT_IN_ADDRESS
+
+    private fun encoded(c: Char) = c.toString().toByteArray().joinToString("") { "%%%02X".format(it) }
 }

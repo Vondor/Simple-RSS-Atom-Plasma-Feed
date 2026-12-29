@@ -9,6 +9,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.core.net.TestServer
+import io.github.vondor.simplerssfeed.widget.TestHomeScreen
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,12 +71,18 @@ class WidgetStoreOnPhoneTest {
     @Test
     fun theAppsStoreIsOutsideEveryBackup() =
         runBlocking {
-            val id = 987_654
             val own = WidgetStore.of(context)
             assertTrue(own === WidgetStore.of(context))
-            own.settings(id)
-            assertTrue(File(context.noBackupFilesDir, "widgets/$id/settings.json").isFile)
+            val id =
+                TestHomeScreen().use { home ->
+                    val id = home.addWidget().appWidgetId
+                    own.settings(id)
+                    assertTrue(File(context.noBackupFilesDir, "widgets/$id/settings.json").isFile)
+                    id
+                }
+            // The home screen has removed the widget; whoever still asks for it does not bring it back.
             own.remove(id)
+            assertEquals(emptyList<String>(), own.settings(id).feeds)
             assertFalse(File(context.noBackupFilesDir, "widgets/$id").exists())
             assertEquals(0, context.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
         }

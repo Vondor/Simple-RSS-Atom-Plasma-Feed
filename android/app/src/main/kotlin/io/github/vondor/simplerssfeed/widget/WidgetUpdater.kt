@@ -24,11 +24,11 @@ object WidgetUpdater {
         val app = context.applicationContext
         val manager = AppWidgetManager.getInstance(app)
         val views = frame(app, appWidgetId, page)
-        val loadsBefore = ArticleListService.loads.get()
+        val loadsBefore = ArticleListService.loadsOf(appWidgetId)
         manager.updateAppWidget(appWidgetId, views)
-        // Newer Android versions load the rows during the update. Where none were
-        // loaded, the home screen still holds the old ones and must be told.
-        if (ArticleListService.loads.get() == loadsBefore) {
+        // Newer Android versions load the rows during the update. Where none of this
+        // widget were loaded, the home screen still holds the old ones and must be told.
+        if (ArticleListService.loadsOf(appWidgetId) == loadsBefore) {
             @Suppress("DEPRECATION")
             manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list)
         }

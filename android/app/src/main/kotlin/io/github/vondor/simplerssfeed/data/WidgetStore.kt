@@ -3,10 +3,12 @@
 
 package io.github.vondor.simplerssfeed.data
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import io.github.vondor.simplerssfeed.core.list.ArticleList
 import io.github.vondor.simplerssfeed.core.list.FeedResult
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.core.net.LoadFailure
@@ -36,21 +38,29 @@ import java.io.IOException
  */
 class WidgetStore internal constructor(
     private val folder: File,
+    /** Whether Android has this widget. Nothing is ever stored for one that was removed. */
+    private val isWidget: (Int) -> Boolean = { true },
 ) {
     // One for all widgets: only files are read and written under it, never the network.
     private val lock = Mutex()
     private val open = HashMap<Int, WidgetFiles>()
 
-    /** The widget's settings; a widget that is not known yet gets the defaults and its folder. */
-    suspend fun settings(widgetId: Int): WidgetSettings = locked { files(widgetId).settings() }
+    /**
+     * The widget's settings; a new widget gets the defaults and its folder. A
+     * widget that was removed has no feeds, so nothing is loaded for it.
+     */
+    suspend fun settings(widgetId: Int): WidgetSettings = locked { files(widgetId)?.settings() ?: REMOVED }
 
-    /** Changes the settings and returns them. The articles of a feed that is gone are deleted. */
+    /**
+     * Changes the settings and returns them. The articles of a feed that is gone
+     * are deleted. For a widget that was removed nothing is stored.
+     */
     suspend fun updateSettings(
         widgetId: Int,
         change: (WidgetSettings) -> WidgetSettings,
     ): WidgetSettings =
         locked {
-            val files = files(widgetId)
+            val files = files(widgetId) ?: return@locked change(REMOVED)
             files.settings()
             val settings = files.settings.updateData { StoredSettings(change(it.orDefaults())) }.orDefaults()
             files.updateState { it.only(settings.feedsToLoad) }
@@ -58,7 +68,10 @@ class WidgetStore internal constructor(
         }
 
     /** What the widget shows now. */
-    suspend fun content(widgetId: Int): WidgetContent = locked { files(widgetId).content() }
+    suspend fun content(widgetId: Int): WidgetContent =
+        locked {
+            files(widgetId)?.content() ?: WidgetContent.of(REMOVED, WidgetState())
+        }
 
     /**
      * Stores the [results] of loading [urls] and returns what the widget shows
@@ -74,8 +87,12 @@ class WidgetStore internal constructor(
     ): WidgetContent? =
         locked {
             if (!folderOf(widgetId).isDirectory) return@locked null
-            val files = files(widgetId)
-            if (files.settings().feedsToLoad == urls) files.updateState { it.after(urls, results, now) }
+            val files = files(widgetId) ?: return@locked null
+            val settings = files.settings()
+            if (settings.feedsToLoad == urls) {
+                val short = results.mapValues { (_, result) -> result.shortened(settings.hiddenPatterns) }
+                files.updateState { it.after(urls, short, now) }
+            }
             files.content()
         }
 
@@ -111,9 +128,13 @@ class WidgetStore internal constructor(
 
     private fun folderOf(widgetId: Int) = File(folder, widgetId.toString())
 
-    private fun files(widgetId: Int): WidgetFiles {
+    /** Null when the widget was removed. */
+    private fun files(widgetId: Int): WidgetFiles? {
         val widgetFolder = folderOf(widgetId)
-        if (!widgetFolder.isDirectory && !widgetFolder.mkdirs()) throw IOException("cannot make the widget's folder")
+        if (!widgetFolder.isDirectory) {
+            if (!isWidget(widgetId)) return null
+            if (!widgetFolder.mkdirs()) throw IOException("cannot make the widget's folder")
+        }
         return open.getOrPut(widgetId) { WidgetFiles(widgetFolder) }
     }
 
@@ -124,16 +145,30 @@ class WidgetStore internal constructor(
     }
 
     companion object {
+        private val REMOVED = WidgetSettings(feeds = emptyList())
+
         @Volatile
         private var instance: WidgetStore? = null
 
         /** The app's store. Its folder is one that Android never backs up or copies to a new phone. */
         fun of(context: Context): WidgetStore =
             instance ?: synchronized(this) {
-                instance ?: WidgetStore(File(context.noBackupFilesDir, "widgets")).also { instance = it }
+                instance ?: open(context.applicationContext).also { instance = it }
             }
+
+        private fun open(context: Context): WidgetStore {
+            val manager = AppWidgetManager.getInstance(context)
+            // Android forgets a widget before it tells the app, and never gives its number to another one.
+            return WidgetStore(File(context.noBackupFilesDir, "widgets")) { manager.getAppWidgetInfo(it) != null }
+        }
     }
 }
+
+private fun <E> FeedResult<E>.shortened(hiddenPatterns: List<String>): FeedResult<E> =
+    when (this) {
+        is FeedResult.Loaded -> FeedResult.Loaded(ArticleList.shortened(articles, hiddenPatterns))
+        is FeedResult.Failed -> this
+    }
 
 private fun StoredSettings?.orDefaults() = this?.toSettings() ?: WidgetSettings()
 

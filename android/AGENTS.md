@@ -39,7 +39,7 @@ The widget promises all articles, up to 2,000 (20 feeds with 100 each). What And
 - **Glance's `LazyColumn`** builds every row first. From Android 12L on it puts all of them into one update; a transfer holds about 1 MB, shared with everything else the process receives at that moment. Up to Android 12 it keeps the rows in memory only.
 - **`RemoteViewsService`** gives the home screen one row at a time, up to Android 14. Android 15 and 16 contain a switch that turns it into one update as well, and then leaves out every row beyond 800,000 bytes without an error.
 
-So the widget uses `RemoteViewsService`, and from Android 15 on it splits a list that is too long into pages of at most 250,000 bytes (`WidgetPages`). `LongListTest` reads lists of 10 to 2,000 articles to the end on a phone or emulator; the workflow keeps its times and pictures.
+So the widget uses `RemoteViewsService`, and from Android 15 on it splits a list that is too long into pages of about 400,000 bytes (`WidgetPages`). `LongListTest` reads lists of 10 to 2,000 articles to the end on a phone or emulator; the workflow keeps its times and pictures.
 
 ## Versions
 

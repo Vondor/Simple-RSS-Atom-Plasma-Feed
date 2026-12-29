@@ -66,9 +66,18 @@ class LongListTest(
                 home.tap(home.onMain { widget.findViewById(R.id.widget_older) })
                 waitForPage(widget, articles[page.first].title, page.count())
             }
-            home.onMain { widget.list!!.setSelection(page.count() - 1) }
+            var thereSince: Long? = null
             home.waitFor("article ${page.last + 1} at the end of page ${number + 1}", widget) {
-                lastTitle(widget) == articles[page.last].title
+                val atTheEnd = lastTitle(widget) == articles[page.last].title
+                // Rows grow when their text arrives, also a moment later, and push the
+                // last one out again: go there again until it stays.
+                if (atTheEnd) {
+                    thereSince = thereSince ?: SystemClock.uptimeMillis()
+                } else {
+                    thereSince = null
+                    widget.list!!.setSelection(page.count() - 1)
+                }
+                thereSince?.let { SystemClock.uptimeMillis() - it >= STAYS_MS } == true
             }
         }
 
@@ -92,8 +101,13 @@ class LongListTest(
         widget.rows == size && widget.list?.firstVisiblePosition == 0 && title(widget, first = true) == firstTitle
     }
 
-    private fun lastTitle(widget: HostView) =
-        title(widget, first = false).takeIf { widget.list?.lastVisiblePosition == widget.rows - 1 }
+    /** The title of the very last row, once that row is on the screen as a whole. */
+    private fun lastTitle(widget: HostView): String? {
+        val list = widget.list ?: return null
+        val last = list.getChildAt(list.childCount - 1) ?: return null
+        val shown = list.lastVisiblePosition == widget.rows - 1 && last.bottom <= list.height
+        return title(widget, first = false).takeIf { shown }
+    }
 
     private fun title(
         widget: HostView,
@@ -106,6 +120,7 @@ class LongListTest(
     companion object {
         private const val PICTURE_FROM = 500
         private const val TIMED = 500
+        private const val STAYS_MS = 1_000L
         private const val MAX_MS = 3_000L
 
         @JvmStatic

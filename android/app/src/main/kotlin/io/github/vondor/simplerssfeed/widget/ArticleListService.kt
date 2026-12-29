@@ -9,16 +9,22 @@ import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.R
-import java.util.concurrent.atomic.AtomicInteger
+import java.io.IOException
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Gives Android the rows of a widget's list. The rows come from storage, not from
  * memory, so the list still works after Android ended the app.
  */
 class ArticleListService : RemoteViewsService() {
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = rowsOf(applicationContext, intent)
+
+    internal fun rowsOf(
+        context: Context,
+        intent: Intent,
+    ): RemoteViewsFactory =
         ArticleRowsFactory(
-            applicationContext,
+            context,
             intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID),
             intent.getIntExtra(EXTRA_PAGE, 0),
         )
@@ -26,8 +32,14 @@ class ArticleListService : RemoteViewsService() {
     companion object {
         private const val EXTRA_PAGE = "page"
 
-        /** Counts how often rows were loaded; see [WidgetUpdater]. */
-        internal val loads = AtomicInteger()
+        private val loads = ConcurrentHashMap<Int, Int>()
+
+        /** How often loading the rows of this widget has begun; see [WidgetUpdater]. */
+        internal fun loadsOf(appWidgetId: Int): Int = loads[appWidgetId] ?: 0
+
+        internal fun countLoad(appWidgetId: Int) {
+            loads.merge(appWidgetId, 1, Int::plus)
+        }
 
         internal fun intent(
             context: Context,
@@ -66,9 +78,14 @@ private class ArticleRowsFactory(
 
     // Android calls this on a background thread before it asks for rows.
     override fun onDataSetChanged() {
-        val list = WidgetList.load(context, appWidgetId)
-        rows = list.rows.slice(list.pages[list.pageNumber(page)])
-        ArticleListService.loads.incrementAndGet()
+        // Counted before reading: a load that began before a change may still show the old articles.
+        ArticleListService.countLoad(appWidgetId)
+        try {
+            val list = WidgetList.load(context, appWidgetId)
+            rows = list.rows.slice(list.pages[list.pageNumber(page)])
+        } catch (_: IOException) {
+            // The storage cannot be read now; the rows from before stay.
+        }
     }
 
     override fun onDestroy() {

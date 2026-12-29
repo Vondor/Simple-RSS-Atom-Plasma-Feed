@@ -169,6 +169,54 @@ class WidgetStoreTest {
         }
 
     @Test
+    fun nothingComesBackAfterARemoval() =
+        runBlocking {
+            val widgets = mutableSetOf(1, 2)
+            close()
+            store = WidgetStore(folder) { it in widgets }
+            store.updateSettings(1) { it.copy(feeds = listOf(a)) }
+            store.settings(2)
+            widgets -= 1
+            store.remove(1)
+            assertEquals(emptyList<String>(), store.settings(1).feedsToLoad)
+            val content = store.content(1)
+            assertEquals(emptyList<Article>(), content.articles)
+            assertEquals(0, content.feedCount)
+            store.updateSettings(1) { it.copy(title = "Late") }
+            assertNull(refresh(1, a to FeedResult.Loaded(listOf(article))))
+            val loaded = mutableListOf<String>()
+            val late =
+                WidgetRefresher(store, load = { urls, _ ->
+                    loaded += urls
+                    emptyMap()
+                })
+            assertNull(late.refresh(1, "-"))
+            assertEquals(emptyList<String>(), loaded)
+            assertEquals(listOf("2"), folder.list()!!.toList())
+        }
+
+    @Test
+    fun anEndlessTitleIsCutButHiddenWordsSeeAllOfIt() =
+        runBlocking {
+            val long = "a".repeat(5_000)
+            val articles =
+                listOf(
+                    article.copy(title = "$long Secret"),
+                    article.copy(title = long, source = long, link = "https://example.org/2"),
+                    article.copy(link = "https://example.org/3"),
+                )
+            store.updateSettings(1) { it.copy(feeds = listOf(a), hiddenPatterns = listOf("secret")) }
+            val shown = refresh(1, a to FeedResult.Loaded(articles))!!.articles
+            assertEquals(listOf("https://example.org/2", "https://example.org/3"), shown.map { it.link })
+            assertEquals("a".repeat(999) + "…", shown[0].title)
+            assertEquals(1_000, shown[0].source.length)
+            assertEquals(articles[2], shown[1])
+            assertTrue(File(folder, "1/articles.json").length() < 5_000)
+            store.updateSettings(1) { it.copy(hiddenPatterns = emptyList()) }
+            assertEquals(3, refresh(1, a to FeedResult.Loaded(articles))!!.articles.size)
+        }
+
+    @Test
     fun foldersWithoutAWidgetAreDeleted() =
         runBlocking {
             for (id in 1..4) store.settings(id)

@@ -12,11 +12,12 @@ import android.os.Build
  * RemoteViewsFactory.getRemoteCollectionItems in its source) all rows travel in
  * one piece: Android drops, without a word, the rows beyond 800,000 bytes, and
  * all transfers of a process at one time share about 1 MB (documentation of
- * TransactionTooLargeException). A page takes at most a quarter of that, so that
- * several widgets can change at the same time.
+ * TransactionTooLargeException). Measured on Android 16: 506,000 bytes arrive in
+ * one piece, 1,012,456 do not. A page is well below that, so that two widgets
+ * can change at the same time.
  */
 internal object WidgetPages {
-    const val MAX_BYTES = 250_000
+    const val MAX_BYTES = 400_000
 
     private val sendsAllRowsAtOnce = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
 
