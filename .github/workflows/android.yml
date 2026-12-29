@@ -1,14 +1,15 @@
 name: Android
 
 # Checks of the Android app (android/AGENTS.md). Runs only when the app, the
-# widget's feed reading it copies, or this file changes, so none of these jobs may become a required check in the main
-# ruleset: a pull request for the widget would then wait for them forever.
+# widget's feed reading or translations it copies, or this file changes, so none
+# of these jobs may become a required check in the main ruleset: a pull request
+# for the widget would then wait for them forever.
 on:
   push:
     branches: [main]
-    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", ".github/workflows/android.yml"]
+    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,9 @@ jobs:
       - name: Feed logic
         if: hashFiles('android/core/build.gradle.kts') != ''
         run: sh tools/gradle.sh --console=plain -p core test
+      # Fails when a text is missing in a language, or translate/*.po changed and the app's copy did not.
+      - name: Texts in all languages
+        run: python3 tools/po-to-strings.py --check
       # The app must read feeds like the widget. This fails when feedparser.js
       # changed and the app's test data did not; the pin is the one in ci.yml.
       - name: Same answers as the widget

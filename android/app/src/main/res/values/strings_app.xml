@@ -3,7 +3,7 @@
 SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
-<!-- The texts of the app's screens. -->
+<!-- The texts of the app's screens. After a change here run tools/po-to-strings.py; AGENTS.md, "Languages", says how. -->
 <resources>
     <!-- From the Plasma widget, word for word, so that its translations fit (translate/*.po). -->
     <string name="app_never">Never</string>
@@ -83,6 +83,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </plurals>
     <!-- For a screen reader; %1$s is the widget's name. -->
     <string name="app_settings_of">Settings: %1$s</string>
+    <string name="app_language">Language</string>
+    <!-- The choice to follow the phone's language. -->
+    <string name="app_language_phone">Same as phone</string>
     <string name="app_about_row">About, licence and privacy</string>
 
     <string name="app_about">About</string>

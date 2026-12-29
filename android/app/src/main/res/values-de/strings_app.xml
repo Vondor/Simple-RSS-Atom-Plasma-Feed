@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- German, by hand: what the Plasma widget does not have. The rest is in strings_generated.xml. -->
+<resources>
+    <string name="app_back">Zurück</string>
+    <string name="app_close">Schließen</string>
+    <string name="app_refresh">Aktualisieren</string>
+    <string name="app_refreshing">Wird aktualisiert</string>
+    <string name="app_settings">Einstellungen</string>
+    <string name="app_no_browser">Es gibt keinen Browser, der diese Seite öffnen kann. Bitte installiere einen.</string>
+    <string name="app_storage_problem">Das Handy konnte die Daten der App nicht lesen oder speichern. Schaffe Platz darauf und versuche es noch einmal.</string>
+    <plurals name="app_minutes">
+        <item quantity="one">Minute</item>
+        <item quantity="other">Minuten</item>
+    </plurals>
+    <plurals name="app_interval_hint">
+        <item quantity="one">%1$d bis %2$d Minute. Das Handy kann die Aktualisierung verzögern, um Akku zu sparen.</item>
+        <item quantity="other">%1$d bis %2$d Minuten. Das Handy kann die Aktualisierung verzögern, um Akku zu sparen.</item>
+    </plurals>
+    <string name="app_show_search">Suchfeld anzeigen</string>
+    <string name="app_show_search_hint">Im Widget auf dem Startbildschirm. Die ganze Liste in der App hat immer eins.</string>
+    <string name="app_interval_less">Kürzeres Intervall</string>
+    <string name="app_interval_more">Längeres Intervall</string>
+    <string name="app_start_heading">Hol deine Nachrichten auf den Startbildschirm</string>
+    <string name="app_start_text">Füge das Widget hinzu und wähle dann deine Feeds. Es beginnt mit den Ankündigungen von KDE, damit du gleich etwas siehst.</string>
+    <string name="app_add_widget">Widget hinzufügen</string>
+    <string name="app_add_another">Weiteres Widget hinzufügen</string>
+    <string name="app_add_if_nothing">Falls nichts passiert: Halte eine freie Stelle auf dem Startbildschirm gedrückt, wähle „Widgets“ und dann %1$s.</string>
+    <string name="app_add_by_hand">Um ein Widget hinzuzufügen, halte eine freie Stelle auf dem Startbildschirm gedrückt, wähle „Widgets“ und dann %1$s.</string>
+    <plurals name="app_feeds_updated">
+        <item quantity="one">%1$d Feed, aktualisiert %2$s</item>
+        <item quantity="other">%1$d Feeds, aktualisiert %2$s</item>
+    </plurals>
+    <plurals name="app_feeds_not_updated">
+        <item quantity="one">%1$d Feed, noch nicht aktualisiert</item>
+        <item quantity="other">%1$d Feeds, noch nicht aktualisiert</item>
+    </plurals>
+    <string name="app_settings_of">Einstellungen: %1$s</string>
+    <string name="app_language">Sprache</string>
+    <string name="app_language_phone">Wie auf dem Handy</string>
+    <string name="app_about_row">Über die App, Lizenz und Datenschutz</string>
+    <string name="app_about">Über die App</string>
+    <string name="app_licence">Lizenz</string>
+    <string name="app_licence_short">GPL-3.0-or-later, frei und quelloffen</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nDiese App ist freie Software. Du darfst sie unter der GNU General Public License, Version 3 oder jeder späteren Version, benutzen, weitergeben und verändern. Es gibt keinerlei Garantie. Darunter stehen auf Englisch eine zusätzliche Erlaubnis für App-Stores und die vollständige Lizenz.</string>
+    <string name="app_privacy">Datenschutz</string>
+    <string name="app_privacy_short">Keine Anmeldung, keine Werbung, kein Tracking</string>
+    <string name="app_source_code">Quellcode</string>
+    <string name="app_source_code_short">Auf GitHub</string>
+    <string name="app_problem">Problem melden</string>
+    <string name="app_problem_short">Öffnet die Seite für Fehlerberichte auf GitHub</string>
+    <string name="app_libraries">Teile von anderen</string>
+    <string name="app_libraries_short">Lizenzen der verwendeten Bibliotheken</string>
+    <string name="app_libraries_text">Diese App enthält die folgenden freien Bibliotheken. Die vollständigen Lizenztexte stehen auf Englisch am Ende dieser Seite.</string>
+    <string name="app_privacy_none_title">Keine Anmeldung, keine Werbung, kein Tracking</string>
+    <string name="app_privacy_none">Die App hat kein Benutzerkonto, keine Werbung und keine Nutzungsanalyse, und sie verschickt keine Berichte. Wer sie entwickelt, betreibt keinen Server dafür und erfährt nichts über dich oder deine Feeds.</string>
+    <string name="app_privacy_net_title">Womit sich die App verbindet</string>
+    <string name="app_privacy_net">Sie verbindet sich nur mit den Feed-Adressen in den Einstellungen deiner Widgets und dorthin, wohin diese Adressen weiterleiten. Ein neues Widget beginnt mit einem Feed, den Ankündigungen von KDE (kde.org), und lädt ihn, bis du das änderst. Die App lädt die Feeds in dem Intervall, das du einstellst, und wenn du aktualisierst oder die Einstellungen änderst.</string>
+    <string name="app_privacy_server_title">Was die Server der Feeds sehen</string>
+    <string name="app_privacy_server">Wie jede Website sehen sie die Internetadresse deines Handys und die Uhrzeit. Die App nennt ihnen ihren eigenen Namen, aber nichts über dich oder dein Handy, und sie speichert keine Cookies. Ein Feed, dessen Adresse mit http:// beginnt, wird unverschlüsselt geladen, sodass andere auf dem Weg mitlesen können.</string>
+    <string name="app_privacy_phone_title">Was auf dem Handy bleibt</string>
+    <string name="app_privacy_phone">Titel, Feed-Adressen, ausgeblendete Wörter und die letzten Artikel sind nur in der App auf diesem Handy gespeichert. In der Sicherung von Android und in der Kopie auf ein neues Handy fehlen sie. Wenn du ein Widget entfernst, wird gelöscht, was dazugehört, und wenn du die App entfernst, wird alles gelöscht.</string>
+    <string name="app_privacy_links">Artikel, der Quellcode und die Seite für Fehlerberichte öffnen sich in deinem Browser. Ab dort gelten die Regeln des Browsers und der jeweiligen Website.</string>
+    <string name="refreshing">Die Feeds werden geladen</string>
+    <string name="widget_newer">Neuere</string>
+    <string name="widget_older">Ältere</string>
+    <string name="widget_range">%1$d–%2$d von %3$d</string>
+    <string name="widget_description">Deine RSS- und Atom-Feeds in einer Liste, die neuesten zuerst</string>
+    <string name="widget_preview_title">Nachrichten am Morgen</string>
+    <string name="widget_preview_updated">Zuletzt aktualisiert: 04:45</string>
+    <string name="widget_preview_title_1">Stadtbibliothek ab Januar auch sonntags geöffnet</string>
+    <string name="widget_preview_details_1">Beispiel-Tageblatt - 29.12.26 04:10</string>
+    <string name="widget_preview_title_2">So wachsen Tomaten auf dem Nordbalkon</string>
+    <string name="widget_preview_details_2">Gartennotizen - 29.12.26 02:30</string>
+    <string name="widget_preview_title_3">Neuer Nachtzug zwischen zwei Hauptstädten angekündigt</string>
+    <string name="widget_preview_details_3">Beispiel-Tageblatt - 28.12.26 21:12</string>
+    <string name="widget_preview_title_4">Zehn schnelle Suppen für kalte Abende</string>
+    <string name="widget_preview_details_4">Küchenbrief - 28.12.26 17:20</string>
+    <string name="no_browser">Es gibt keinen Browser, der diesen Artikel öffnen kann. Bitte installiere einen.</string>
+</resources>

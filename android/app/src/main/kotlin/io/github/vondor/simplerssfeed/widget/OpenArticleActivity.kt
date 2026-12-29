@@ -4,11 +4,13 @@ package io.github.vondor.simplerssfeed.widget
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.language.Languages.showIn
 
 /**
  * Opens a tapped article in the browser and shows nothing itself. The address
@@ -18,6 +20,11 @@ import io.github.vondor.simplerssfeed.R
  * start it anew when the phone is turned at that moment, and open the article twice.
  */
 class OpenArticleActivity : Activity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        showIn(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val link = intent.dataString?.let(ArticleLinks::toOpen)

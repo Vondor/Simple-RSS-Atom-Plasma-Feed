@@ -78,6 +78,12 @@ android {
         includeInBundle = false
     }
 
+    // Of the libraries' texts, only those in the app's languages: Android would otherwise
+    // count French as one the app has, and prefer it to the user's second language.
+    androidResources {
+        localeFilters += listOf("en", "de", "b+tlh", "b+qya")
+    }
+
     // All languages stay in the app, so its own language choice always works.
     bundle {
         language {

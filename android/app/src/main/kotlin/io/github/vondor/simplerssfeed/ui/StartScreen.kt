@@ -51,6 +51,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.language.Languages
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -68,6 +69,8 @@ internal fun StartScreen(
     onOpen: (Page) -> Unit,
 ) {
     val cards = widgetCards(parts) ?: return PageFrame(stringResource(R.string.app_name), onBack = null) {}
+    val context = LocalContext.current
+    val language = remember(context, resumeCount()) { Languages.chosen(context) }
     // Pressing the button may do nothing on some home screens, so then the other way is shown as well.
     var tried by rememberSaveable { mutableStateOf(false) }
     val add = {
@@ -92,6 +95,10 @@ internal fun StartScreen(
             Spacer(Modifier.size(24.dp))
         }
         Column(modifier = Modifier.padding(horizontal = SIDE).padding(bottom = 16.dp)) {
+            Line()
+            LinkRow(stringResource(R.string.app_language), value = languageName(language)) {
+                onOpen(Page(Screen.LANGUAGE))
+            }
             Line()
             LinkRow(stringResource(R.string.app_about_row)) { onOpen(Page(Screen.ABOUT)) }
         }
@@ -239,11 +246,17 @@ private fun WidgetRow(
     }
 }
 
-/** A row that leads to another page. */
+/**
+ * A row that leads to another page.
+ *
+ * @param details below the text
+ * @param value what is chosen on that page now
+ */
 @Composable
 internal fun LinkRow(
     text: String,
     details: String? = null,
+    value: String? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -258,6 +271,15 @@ internal fun LinkRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(text, style = Styles.normal)
             if (details != null) SmallText(details)
+        }
+        if (value != null) {
+            Text(
+                value,
+                style = Styles.normal,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.weight(1f).padding(start = 8.dp),
+            )
         }
         Icon(Icons.Forward, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(22.dp))
     }

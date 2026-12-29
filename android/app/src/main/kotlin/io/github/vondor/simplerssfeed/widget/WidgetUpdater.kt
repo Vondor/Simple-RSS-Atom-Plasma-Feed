@@ -3,9 +3,12 @@
 package io.github.vondor.simplerssfeed.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import androidx.annotation.WorkerThread
 import io.github.vondor.simplerssfeed.R
+import io.github.vondor.simplerssfeed.language.Languages
+import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
 /** Shows the current articles in home screen widgets. */
@@ -30,8 +33,21 @@ object WidgetUpdater {
     ) = synchronized(this) {
         // One after the other: an older picture never replaces a newer one, and
         // the large transfers of several widgets do not add up.
-        val app = context.applicationContext
-        show(app, appWidgetId, page, onlyNewForms = false)
+        show(Languages.texts(context), appWidgetId, page, onlyNewForms = false)
+    }
+
+    /** For another language: every widget again, on the page it shows. */
+    @WorkerThread
+    fun updateAll(context: Context) {
+        // Null on the rare devices without home screen widgets.
+        val manager: AppWidgetManager? = AppWidgetManager.getInstance(context)
+        manager?.getAppWidgetIds(ComponentName(context, RssWidget::class.java))?.forEach { id ->
+            try {
+                update(context, id, shown[id]?.page ?: 0)
+            } catch (_: IOException) {
+                // The storage does not work now: this widget stays as it is.
+            }
+        }
     }
 
     /** For a new size of the widget. Most of them change nothing, as Android fits the views itself. */
@@ -40,8 +56,7 @@ object WidgetUpdater {
         context: Context,
         appWidgetId: Int,
     ) = synchronized(this) {
-        val app = context.applicationContext
-        show(app, appWidgetId, shown[appWidgetId]?.page ?: 0, onlyNewForms = true)
+        show(Languages.texts(context), appWidgetId, shown[appWidgetId]?.page ?: 0, onlyNewForms = true)
     }
 
     /** From the next [update] on the widget shows that a refresh runs, until [refresh] has ended. */

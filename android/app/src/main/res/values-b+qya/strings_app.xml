@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Quenya, by hand. A draft, NOT checked by a speaker, in the words of translate/qya.po. The rest is in strings_generated.xml. -->
+<resources>
+    <string name="app_clear_search">Á hehta cestalya</string>
+    <string name="app_back">Á nanwenë</string>
+    <string name="app_close">Á pahta</string>
+    <string name="app_refresh">Á envinyata</string>
+    <string name="app_refreshing">Envinyatëa</string>
+    <string name="app_settings">Panyaler</string>
+    <plurals name="app_minutes">
+        <item quantity="other">lúminci</item>
+    </plurals>
+    <string name="app_show_search">Á tana i cestalë</string>
+    <string name="app_interval_less">Lúmë ambë sinta</string>
+    <string name="app_interval_more">Lúmë ambë anda</string>
+    <string name="app_add_widget">Á napanë i carmo</string>
+    <string name="app_add_another">Á napanë exa carmo</string>
+    <plurals name="app_feeds_updated">
+        <item quantity="other">Ehteli: %1$d, envinyatainë: %2$s</item>
+    </plurals>
+    <plurals name="app_feeds_not_updated">
+        <item quantity="other">Ehteli: %1$d, lá envinyatainë</item>
+    </plurals>
+    <string name="app_settings_of">Panyaler: %1$s</string>
+    <string name="app_language">Lambë</string>
+    <string name="app_language_phone">Ve i palantír</string>
+    <string name="app_about_row">Pá i carmo, lavië ar muilë</string>
+    <string name="app_about">Pá i carmo</string>
+    <string name="app_version">Nótë %1$s</string>
+    <string name="app_licence">Lavië</string>
+    <string name="app_privacy">Muilë</string>
+    <string name="app_source_code">Carmo tengwi</string>
+    <string name="app_problem">Á nyarë loima</string>
+    <string name="app_libraries">Rantar exion</string>
+    <string name="refreshing">Cólëa ehteli</string>
+    <string name="widget_newer">Ambë vinyë</string>
+    <string name="widget_older">Ambë yárë</string>
+    <string name="widget_range">%1$d–%2$d / %3$d</string>
+</resources>

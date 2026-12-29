@@ -28,6 +28,7 @@ import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import io.github.vondor.simplerssfeed.PhoneLanguage
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.data.WidgetStore
@@ -53,6 +54,7 @@ internal class TestHomeScreen : AutoCloseable {
     private val screen: FrameLayout
 
     init {
+        PhoneLanguage.reset()
         report("$MARK $started")
         shell("input keyevent KEYCODE_WAKEUP")
         shell("wm dismiss-keyguard")

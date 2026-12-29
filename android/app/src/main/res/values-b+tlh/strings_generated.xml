@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Written by tools/po-to-strings.py. Do not edit: change translate/tlh.po or tools/stays-english.txt. -->
+<resources>
+    <!-- From the Plasma widget. -->
+    <string name="app_never">not</string>
+    <string name="app_search">ghItlhmey yInej…</string>
+    <string name="app_clear_search">nej Qaw\'</string>
+    <string name="app_last_updated">chu\'moHlu\'pu\': %1$s</string>
+    <string name="app_no_sources">mung tu\'lu\'be\'</string>
+    <string name="app_all_failed">mung lI\'laHbe\'lu\'.</string>
+    <string name="app_all_failed_showing">mung lI\'laHbe\'lu\'. %1$s ghItlhmey vIcha\'.</string>
+    <plurals name="app_failed">
+        <item quantity="other">%2$d mungmey: %1$d lI\'laHbe\'lu\'.</item>
+    </plurals>
+    <string name="app_check_address">SeHlaw Daq yInuD, pagh chu\'moHghach veb yIloS.</string>
+    <string name="app_no_answer">%1$s: 15 lup jangbe\'</string>
+    <string name="app_no_connection">%1$s: rarlaHbe\'</string>
+    <string name="app_not_a_feed">%1$s: RSS mung Atom mung ghap ghaHbe\' Daqvam</string>
+    <string name="app_http_status">%1$s: Qagh %2$d jang De\'wI\'</string>
+    <string name="app_nothing_found">ghItlh DanejtaH tu\'lu\'be\'.</string>
+    <string name="app_no_articles">ghItlh tu\'lu\'be\'. mungmey joq rarwI\' yInuD.</string>
+    <string name="app_widget_title">Doch pong</string>
+    <string name="app_interval">chu\'moHmeH poH</string>
+    <string name="app_feeds">RSS jabbI\'ID mungmey</string>
+    <string name="app_hidden">ghItlhmey So\'meH mu\'mey</string>
+    <string name="app_widget_title_empty">pong DaneHbe\'chugh, yImoHaq</string>
+    <string name="app_remove_feed">mung yIteq</string>
+    <string name="app_no_feeds">jabbI\'ID tu\'lu\'be\'.</string>
+    <string name="app_new_feed">jabbI\'ID Daq yIlan…</string>
+    <string name="app_add">yIchel</string>
+    <string name="app_feed_known">tetlhDaq mungvam tu\'lu\'pu\'.</string>
+    <string name="app_feed_wrong">De\'wI\' Daq ghaHbe\'. jabbI\'ID Daq rur https://example.org/feed.</string>
+    <string name="app_remove_pattern">mu\' pat yIteq</string>
+    <string name="app_nothing_hidden">ghItlh So\'lu\'be\'.</string>
+    <string name="app_new_pattern">mu\' yIchel…</string>
+    <string name="app_hidden_hint">ghItlh pong mung ghap mu\'vammey ngaSchugh, ghItlh So\'lu\'. mu\' pat lo\'laH je.</string>
+    <string name="no_title">pong Hutlh</string>
+
+    <!-- Stays English. -->
+    <string name="app_no_browser">There is no browser to open this page. Please install one.</string>
+    <string name="app_storage_problem">The phone could not read or save the app\'s data. Make some room on it and try again.</string>
+    <plurals name="app_interval_hint">
+        <item quantity="other">%1$d to %2$d minutes. The phone may delay it to save battery.</item>
+    </plurals>
+    <string name="app_show_search_hint">In the widget on the home screen. The full list in the app always has one.</string>
+    <string name="app_start_heading">Put your news on the home screen</string>
+    <string name="app_start_text">Add the widget, then choose your feeds. It starts with KDE\'s announcements, so you see something right away.</string>
+    <string name="app_add_if_nothing">If nothing happens: hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <string name="app_add_by_hand">To add a widget, hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
+    <string name="app_licence_short">GPL-3.0-or-later, free and open source</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
+    <string name="app_privacy_short">No login, no ads, no tracking</string>
+    <string name="app_source_code_short">On GitHub</string>
+    <string name="app_problem_short">Opens the issue page on GitHub</string>
+    <string name="app_libraries_short">Licences of the libraries used</string>
+    <string name="app_libraries_text">This app contains these free libraries. The full texts of their licences are at the end of this page.</string>
+    <string name="app_privacy_none_title">No login, no ads, no tracking</string>
+    <string name="app_privacy_none">The app has no account, no advertising and no analytics, and it sends no reports. Its makers run no server for it and learn nothing about you or your feeds.</string>
+    <string name="app_privacy_net_title">Where the app connects</string>
+    <string name="app_privacy_net">It connects only to the feed addresses in your widgets\' settings, and to where those addresses redirect. A new widget starts with one feed, the announcements of KDE (kde.org), and loads it until you change it. The app loads the feeds at the interval you set, and when you refresh or change the settings.</string>
+    <string name="app_privacy_server_title">What the feeds\' servers see</string>
+    <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it.</string>
+    <string name="app_privacy_phone_title">What stays on the phone</string>
+    <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
+    <string name="app_privacy_links_title">Links</string>
+    <string name="app_privacy_links">An article, the source code and the issue page open in your browser. From there on, the rules of the browser and of that website apply.</string>
+    <string name="widget_description">Your RSS and Atom feeds in one list, newest first</string>
+    <string name="widget_preview_title">Morning news</string>
+    <string name="widget_preview_updated">Last Updated: 4:45 AM</string>
+    <string name="widget_preview_title_1">City library opens on Sundays from January</string>
+    <string name="widget_preview_details_1">Example Daily - 12/29/26 4:10 AM</string>
+    <string name="widget_preview_title_2">How to grow tomatoes on a north-facing balcony</string>
+    <string name="widget_preview_details_2">Garden Notes - 12/29/26 2:30 AM</string>
+    <string name="widget_preview_title_3">New night train between two capitals announced</string>
+    <string name="widget_preview_details_3">Example Daily - 12/28/26 9:12 PM</string>
+    <string name="widget_preview_title_4">Ten quick soups for cold evenings</string>
+    <string name="widget_preview_details_4">Kitchen Letter - 12/28/26 5:20 PM</string>
+    <string name="no_browser">There is no browser to open this article. Please install one.</string>
+</resources>

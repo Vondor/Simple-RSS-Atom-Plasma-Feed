@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Klingon, by hand. A draft, NOT checked by a speaker, in the words of translate/tlh.po. The rest is in strings_generated.xml. -->
+<resources>
+    <string name="app_back">yIchegh</string>
+    <string name="app_close">yISoQmoH</string>
+    <string name="app_refresh">yIchu\'moH</string>
+    <string name="app_refreshing">chu\'moHlu\'lI\'</string>
+    <string name="app_settings">SeHlaw</string>
+    <plurals name="app_minutes">
+        <item quantity="other">tup</item>
+    </plurals>
+    <string name="app_show_search">nejmeH \'ay\' yI\'ang</string>
+    <string name="app_interval_less">poH yIngajmoH</string>
+    <string name="app_interval_more">poH yInI\'moH</string>
+    <string name="app_add_widget">Doch yIchel</string>
+    <string name="app_add_another">latlh Doch yIchel</string>
+    <plurals name="app_feeds_updated">
+        <item quantity="other">mungmey: %1$d, chu\'moHlu\'pu\': %2$s</item>
+    </plurals>
+    <plurals name="app_feeds_not_updated">
+        <item quantity="other">mungmey: %1$d, wej chu\'moHlu\'</item>
+    </plurals>
+    <string name="app_settings_of">SeHlaw: %1$s</string>
+    <string name="app_language">Hol</string>
+    <string name="app_language_phone">ghogh HablI\' Hol</string>
+    <string name="app_about_row">De\', chaw\', pegh je</string>
+    <string name="app_about">De\'</string>
+    <string name="app_version">mI\' %1$s</string>
+    <string name="app_licence">chaw\'</string>
+    <string name="app_privacy">pegh</string>
+    <string name="app_source_code">Hal ngoq</string>
+    <string name="app_problem">Qagh yIja\'</string>
+    <string name="app_libraries">latlhpu\' \'ay\'mey</string>
+    <string name="refreshing">jabbI\'ID lI\'lu\'lI\'</string>
+    <string name="widget_newer">chu\'</string>
+    <string name="widget_older">ngo\'</string>
+    <string name="widget_range">%1$d–%2$d / %3$d</string>
+</resources>

@@ -16,8 +16,10 @@ import io.github.vondor.simplerssfeed.ui.updatedLine
 
 /**
  * Builds what the home screen shows of one widget, apart from the articles:
- * those come from [ArticleListService].
+ * those come from [ArticleListService]. Every text is set here, also those that never
+ * change: the home screen would read them in the phone's language, not in the app's.
  *
+ * @param context has the texts in the app's language
  * @param refreshing whether the user waits for a refresh
  */
 internal class WidgetFrame(
@@ -72,6 +74,9 @@ internal class WidgetFrame(
         views.setViewPadding(android.R.id.background, 0, context.resources.getDimensionPixelSize(top), 0, 0)
         views.setViewVisibility(R.id.widget_refresh, visibleIf(!refreshing))
         views.setViewVisibility(R.id.widget_refreshing, visibleIf(refreshing))
+        views.setContentDescription(R.id.widget_refresh, context.getString(R.string.app_refresh))
+        views.setContentDescription(R.id.widget_refreshing, context.getString(R.string.app_refreshing))
+        views.setContentDescription(R.id.widget_settings, context.getString(R.string.app_settings))
         views.setOnClickPendingIntent(R.id.widget_refresh, RssWidget.refresh(context, appWidgetId))
         views.setOnClickPendingIntent(R.id.widget_settings, open(AppIntents.settings(context, appWidgetId)))
 
@@ -97,6 +102,7 @@ internal class WidgetFrame(
 
     private fun search(): RemoteViews =
         part(R.layout.widget_search).apply {
+            setTextViewText(R.id.widget_search, context.getString(R.string.app_search))
             setOnClickPendingIntent(R.id.widget_search, open(AppIntents.list(context, appWidgetId, search = true)))
         }
 
@@ -136,6 +142,8 @@ internal class WidgetFrame(
             R.id.widget_range,
             context.getString(R.string.widget_range, shown.first + 1, shown.last + 1, list.rows.size),
         )
+        views.setTextViewText(R.id.widget_newer, context.getString(R.string.widget_newer))
+        views.setTextViewText(R.id.widget_older, context.getString(R.string.widget_older))
         showPageButton(views, R.id.widget_newer, (page - 1).takeIf { it >= 0 })
         showPageButton(views, R.id.widget_older, (page + 1).takeIf { it < list.pages.size })
     }

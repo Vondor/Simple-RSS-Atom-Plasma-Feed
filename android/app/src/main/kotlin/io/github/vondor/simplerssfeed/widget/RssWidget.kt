@@ -11,6 +11,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.data.WidgetStore
+import io.github.vondor.simplerssfeed.language.Languages
 import io.github.vondor.simplerssfeed.work.RefreshScheduler
 import io.github.vondor.simplerssfeed.work.await
 import kotlinx.coroutines.runBlocking
@@ -25,6 +26,7 @@ class RssWidget : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) = inBackground {
         // Also comes after a restart of the phone and an update of the app.
+        Languages.moveToAndroid(context)
         val store = WidgetStore.of(context)
         val scheduler = RefreshScheduler(context)
         appWidgetIds.forEach { id ->
@@ -83,6 +85,11 @@ class RssWidget : AppWidgetProvider() {
                 inBackground { RefreshScheduler(context).enqueueNow(id).await() }
             }
 
+            // Another language of the phone, or of this app in the phone's settings.
+            Intent.ACTION_LOCALE_CHANGED -> {
+                inBackground { showAllNow(context) }
+            }
+
             else -> {
                 super.onReceive(context, intent)
             }
@@ -110,6 +117,17 @@ class RssWidget : AppWidgetProvider() {
 
         // One thread, so updates of a widget never overtake each other.
         private val worker = Executors.newSingleThreadExecutor()
+
+        /** Shows every widget again, in the language chosen now. Returns at once. */
+        fun showAll(context: Context) {
+            val app = context.applicationContext
+            worker.execute { showAllNow(app) }
+        }
+
+        private fun showAllNow(context: Context) {
+            WidgetUpdater.updateAll(context)
+            WidgetPreview.handOver(context)
+        }
 
         fun refresh(
             context: Context,

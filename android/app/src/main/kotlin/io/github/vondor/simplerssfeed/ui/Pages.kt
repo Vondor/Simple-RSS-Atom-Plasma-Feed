@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-internal enum class Screen { START, LIST, SETTINGS, ABOUT, LICENCE, PRIVACY, LIBRARIES }
+internal enum class Screen { START, LIST, SETTINGS, LANGUAGE, ABOUT, LICENCE, PRIVACY, LIBRARIES }
 
 /** @property search opens the list with the keyboard */
 internal data class Page(

@@ -42,6 +42,19 @@ Android shows the first, empty layout in all widgets for a moment when the app s
 
 The phone's list of widgets shows `widget_preview_image.xml` up to Android 11 and `widget_preview.xml` from Android 12 on; from Android 15 on `WidgetPreview` also hands the latter over, as home screens prefer that.
 
+## Languages
+
+English, German, Klingon (`tlh`) and Quenya (`qya`); `language/AppLanguage.kt` lists them, `language/Languages.kt` keeps the choice and gives out the texts. A phone in any other language shows English. From Android 13 on Android stores the choice (`LocaleManager`), before that the app does.
+
+- **Texts outside a window** (widget, notification, toast) come from `Languages.texts(context)`, never from the application context. A new window calls `showIn` in `attachBaseContext`.
+- **A home screen reads `@string` in a widget's layout in the phone's language**, not in the app's. So `WidgetFrame` and `WidgetPreview` set every text and every name for a screen reader themselves; the layout's own ones only show until the first update.
+- **Dates and times** go through `ShownTimes`, which follows the phone's region.
+- Another language of the phone, or another choice in its settings, reaches `RssWidget` as `LOCALE_CHANGED`.
+
+**To add or change a text:** write the English one into `res/values/`, then run `python3 android/tools/po-to-strings.py`. It takes the translation from `translate/*.po` when the Plasma widget has the same text (a colon at its end does not matter) and says which languages still miss one. Write those into `values-de/`, `values-b+tlh/` and `values-b+qya/strings_app.xml`, or list the text in `tools/stays-english.txt`. German is always translated, with "du" and the widget's words. Never edit a `strings_generated.xml`. CI runs the script with `--check`, also when a `.po` file changes.
+
+Klingon and Quenya are drafts that no speaker has checked. Android has no plural rules for them and always takes `other`, so a singular cannot be told apart there.
+
 ## Refreshing
 
 `RefreshScheduler` gives every widget two works in WorkManager, named after its number: one at once (new widget, refresh button, changed settings) and one that repeats in the widget's interval; each refresh at once starts the interval anew. None asks for a network, so a refresh without one ends with "no connection".
