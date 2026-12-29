@@ -84,9 +84,10 @@ class WidgetTest {
             there
         }
         home.waitFor("their titles", widget) { widget.shownRows().size > 3 }
-        val rows = home.onMain { widget.shownRows() }
-        rows.drop(1).dropLast(1).forEach {
-            home.tap(it)
+        // The first and the last row may be cut off. Looked up for each tap, as the list may build its rows anew.
+        for (row in 1 until home.onMain { widget.shownRows().size } - 1) {
+            home.waitFor("row $row", widget) { widget.shownRows().size > row }
+            home.tap(home.onMain { widget.shownRows()[row] })
             SystemClock.sleep(1_000)
         }
         assertEquals(emptyList<String>(), browser.opened)
