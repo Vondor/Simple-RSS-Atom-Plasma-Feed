@@ -133,6 +133,12 @@ internal class TestHomeScreen : AutoCloseable {
 
     /** Touches the middle of [target] like a finger. */
     fun tap(target: View) {
+        // Android refuses touches while a window of another app, such as a starting one, is in front.
+        val end = SystemClock.uptimeMillis() + OPEN_MS
+        while (!onMain { target.hasWindowFocus() }) {
+            check(SystemClock.uptimeMillis() < end) { "the home screen did not come to the front within $OPEN_MS ms" }
+            SystemClock.sleep(POLL_MS)
+        }
         val (x, y) =
             onMain {
                 val at = IntArray(2).also(target::getLocationOnScreen)
@@ -230,6 +236,7 @@ internal class TestHomeScreen : AutoCloseable {
         private const val PICTURES = "/data/local/tmp/widget-test"
         private const val HOST_ID = 4711
         private const val POLL_MS = 20L
+        private const val OPEN_MS = 30_000L
         private const val TAP_MS = 60L
         private const val SETTLE_MS = 500L
         private const val TITLE_START = 30
