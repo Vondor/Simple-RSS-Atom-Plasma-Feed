@@ -1,11 +1,5 @@
 # Privacy policy for Simple RSS Feed
 
-> **Draft, not published.** Remove this note when these points are closed:
->
-> - **Contact** (marked OPEN below): name, address and email of the person responsible; what happens with emails sent there; the reader's rights; the right to complain to a data protection authority.
-> - **Data protection check**, including the legal basis for the preset feed: a new widget contacts kde.org before the user has chosen a feed.
-> - **Where it is shown:** Google wants it at a public web address and, clearly labelled as a privacy policy, inside the app.
-
 [Deutsch](#datenschutzerklärung-für-simple-rss-feed)
 
 This text is about the Android app "Simple RSS Feed" (`de.serpentsoftware.simplerssfeed`).
@@ -27,7 +21,7 @@ Android's backup and the copy to a new phone are switched off for the app's data
 
 ## Where the app connects
 
-The app loads the feeds in your widgets' settings, and follows them if they redirect to another address. A new widget starts with one feed, the announcements of the KDE project (kde.org), and loads it until you remove it. We preset this feed so that a new widget shows something right away. Feeds are loaded at the interval you set, and when you add a widget, refresh or change the settings.
+The app loads the feeds in your widgets' settings, and follows them if they redirect to another address. A new widget starts with one feed, the announcements of the KDE project (kde.org), and loads it until you remove it. We preset this feed so that a new widget shows something straight away. The legal basis is our legitimate interest in this (Art. 6(1)(f) GDPR). You can remove the feed at any time. Feeds are loaded at the interval you set, and when you add a widget, refresh or change the settings.
 
 The server of a feed sees:
 
@@ -35,7 +29,7 @@ The server of a feed sees:
 - which feed is asked for. If the address contains a personal key, the server gets that too,
 - the name of the app. The app sends nothing about you, your phone's model or your language, and keeps no cookies.
 
-What a server does with this is up to whoever runs it; their privacy policy applies. A feed whose address starts with `http://` is loaded without encryption, so others on the way can read it. Even with `https://`, your internet provider can see which server is contacted, but not what is loaded.
+What a server does with this is up to whoever runs it; their privacy policy applies. A feed whose address starts with `http://` is loaded without encryption, so others on the way can read it. The same happens if an `https://` feed redirects to an `http://` address. Even with `https://`, your internet provider can see which server is contacted, but not what is loaded.
 
 ## Links
 
@@ -49,19 +43,28 @@ The store you install the app from has its own rules. A store may show the maker
 
 ## Contact
 
-**OPEN: who is responsible, and how to reach them.** To be filled in by the owner after the data protection check.
+Responsible for this app and for this text (the "controller" in data protection law):
 
-Date of this text: OPEN, set when it is published.
+Fabian Drywa (SerpentSoftware), Germany\
+Email: dev@serpentsoftware.de
+
+**If you write to us:** we receive your email address, your message and anything you attach. We use them only to answer you and to fix problems in the app. The legal basis is our legitimate interest in doing so (Art. 6(1)(f) GDPR). Our email provider stores the emails for us; we pass them on to nobody else. We delete them when they are no longer needed for this, unless the law requires us to keep them longer. You do not have to write to us, but without an email address we cannot reply. Please leave out private feed addresses.
+
+**If you test the app before its release:** we enter the email address you gave us for the test in Google Play, so that Google can give you access. The legal basis is our legitimate interest in running the test (Art. 6(1)(f) GDPR). We remove it when you leave the test or the test ends. Google's own privacy policy applies to your Google account.
+
+**Your rights:** you can ask us what we have stored about you and get a copy. You can have it corrected or deleted, or have its use restricted.
+
+**You can object at any time, for reasons arising from your situation, to our using your data on the basis of our legitimate interest.** An email is enough.
+
+We cannot see or delete what is stored in the app on your phone; you can delete it yourself, as described above. For what a feed's server has stored, please ask whoever runs it.
+
+**Complaints:** you can complain to a data protection authority, for example where you live. In Germany this is the authority of your federal state.
+
+Date of this text: 30 December 2026
 
 ---
 
 # Datenschutzerklärung für Simple RSS Feed
-
-> **Entwurf, nicht veröffentlicht.** Dieser Hinweis kommt weg, wenn diese Punkte erledigt sind:
->
-> - **Kontakt** (unten mit OFFEN markiert): Name, Anschrift und E-Mail-Adresse der verantwortlichen Person; was mit E-Mails dorthin geschieht; die Rechte der Leser; das Recht, sich bei einer Datenschutzbehörde zu beschweren.
-> - **Datenschutzprüfung**, auch zur Rechtsgrundlage für den voreingestellten Feed: Ein neues Widget ruft kde.org ab, bevor jemand einen Feed gewählt hat.
-> - **Wo der Text steht:** Google will ihn unter einer öffentlichen Webadresse und, klar als Datenschutzerklärung bezeichnet, in der App.
 
 Dieser Text gilt für die Android-App „Simple RSS Feed“ (`de.serpentsoftware.simplerssfeed`).
 
@@ -82,7 +85,7 @@ Die Sicherung von Android und die Kopie auf ein neues Handy sind für die Daten 
 
 ## Womit sich die App verbindet
 
-Die App lädt die Feeds aus den Einstellungen deiner Widgets und folgt ihnen, wenn sie an eine andere Adresse weiterleiten. Ein neues Widget beginnt mit einem Feed, den Ankündigungen des KDE-Projekts (kde.org), und lädt ihn, bis du ihn entfernst. Wir haben diesen Feed voreingestellt, damit ein neues Widget gleich etwas zeigt. Geladen wird in dem Intervall, das du einstellst, und wenn du ein Widget hinzufügst, aktualisierst oder die Einstellungen änderst.
+Die App lädt die Feeds aus den Einstellungen deiner Widgets und folgt ihnen, wenn sie an eine andere Adresse weiterleiten. Ein neues Widget beginnt mit einem Feed, den Ankündigungen des KDE-Projekts (kde.org), und lädt ihn, bis du ihn entfernst. Wir haben diesen Feed voreingestellt, damit ein neues Widget gleich etwas zeigt. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 Buchst. f DSGVO). Du kannst den Feed jederzeit entfernen. Geladen wird in dem Intervall, das du einstellst, und wenn du ein Widget hinzufügst, aktualisierst oder die Einstellungen änderst.
 
 Der Server eines Feeds sieht:
 
@@ -90,7 +93,7 @@ Der Server eines Feeds sieht:
 - welcher Feed abgerufen wird. Steht in der Adresse ein persönlicher Schlüssel, bekommt der Server auch den,
 - den Namen der App. Über dich, das Modell deines Handys oder deine Sprache schickt die App nichts, und sie speichert keine Cookies.
 
-Was ein Server damit macht, entscheidet, wer ihn betreibt; dafür gilt dessen Datenschutzerklärung. Ein Feed, dessen Adresse mit `http://` beginnt, wird unverschlüsselt geladen, sodass andere auf dem Weg mitlesen können. Auch bei `https://` kann dein Internetanbieter sehen, welcher Server angefragt wird, aber nicht, was geladen wird.
+Was ein Server damit macht, entscheidet, wer ihn betreibt; dafür gilt dessen Datenschutzerklärung. Ein Feed, dessen Adresse mit `http://` beginnt, wird unverschlüsselt geladen, sodass andere auf dem Weg mitlesen können. Das gilt auch, wenn ein Feed mit `https://` an eine `http://`-Adresse weiterleitet. Auch bei `https://` kann dein Internetanbieter sehen, welcher Server angefragt wird, aber nicht, was geladen wird.
 
 ## Links
 
@@ -104,6 +107,21 @@ Der Store, aus dem du die App installierst, hat eigene Regeln. Ein Store kann de
 
 ## Kontakt
 
-**OFFEN: wer verantwortlich ist und wie man ihn erreicht.** Trägt der Eigentümer nach der Datenschutzprüfung ein.
+Verantwortlich für diese App und diesen Text (der „Verantwortliche“ im Sinne des Datenschutzrechts):
 
-Stand dieses Textes: OFFEN, wird bei der Veröffentlichung eingetragen.
+Fabian Drywa (SerpentSoftware), Deutschland\
+E-Mail: dev@serpentsoftware.de
+
+**Wenn du uns schreibst:** Wir bekommen deine E-Mail-Adresse, deine Nachricht und alles, was du anhängst. Wir nutzen das nur, um dir zu antworten und Fehler in der App zu beheben. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 Buchst. f DSGVO). Unser E-Mail-Anbieter speichert die E-Mails für uns; sonst geben wir sie an niemanden weiter. Wir löschen sie, wenn sie dafür nicht mehr gebraucht werden, außer das Gesetz verlangt eine längere Aufbewahrung. Du musst uns nicht schreiben, aber ohne E-Mail-Adresse können wir nicht antworten. Bitte lass private Feed-Adressen weg.
+
+**Wenn du die App vor der Veröffentlichung testest:** Wir tragen die E-Mail-Adresse, die du uns für den Test gegeben hast, bei Google Play ein, damit Google dir Zugang gibt. Rechtsgrundlage ist unser berechtigtes Interesse, den Test durchzuführen (Art. 6 Abs. 1 Buchst. f DSGVO). Wir entfernen sie, wenn du den Test verlässt oder er endet. Für dein Google-Konto gilt die Datenschutzerklärung von Google.
+
+**Deine Rechte:** Du kannst uns fragen, was wir über dich gespeichert haben, und eine Kopie bekommen. Du kannst es berichtigen, löschen oder die Nutzung einschränken lassen.
+
+**Du kannst jederzeit aus Gründen, die sich aus deiner Situation ergeben, widersprechen, dass wir deine Daten wegen unseres berechtigten Interesses nutzen.** Eine E-Mail genügt.
+
+Was in der App auf deinem Handy gespeichert ist, können wir weder sehen noch löschen; das kannst du selbst, wie oben beschrieben. Was der Server eines Feeds gespeichert hat, erfragst du bitte bei dem, der ihn betreibt.
+
+**Beschwerde:** Du kannst dich bei einer Datenschutzbehörde beschweren, zum Beispiel dort, wo du wohnst. In Deutschland ist das die Behörde deines Bundeslandes.
+
+Stand dieses Textes: 30. Dezember 2026
