@@ -44,7 +44,7 @@ internal class RefreshWorker(
         )
 
     override suspend fun doWork(): Result {
-        note { started(listOf(phone.battery(), phone.limits(), phone.network())) }
+        note { started(phone.lines()) }
         var end = "stopped before its end"
         try {
             return refresh { end = it }
@@ -55,7 +55,7 @@ internal class RefreshWorker(
             return Result.failure()
         } finally {
             if (isStopped && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) end += ", reason $stopReason"
-            note { finished(end, listOf(phone.battery(), phone.limits(), phone.network())) }
+            note { finished(end, phone.lines()) }
             // Also when it failed or Android stopped it: the widget must not say for ever that it is refreshing.
             if (WidgetUpdater.refreshEnded(widgetId, id) && WidgetStore.of(applicationContext).isWidget(widgetId)) {
                 showAtTheEnd()
@@ -92,15 +92,10 @@ internal class RefreshWorker(
         return Result.success()
     }
 
-    /** The log is only an extra, so nothing that goes wrong with it may end the refresh. */
+    /** Also for a refresh that Android stopped. */
     private suspend fun note(what: LogEntry.() -> Unit) =
-        withContext(NonCancellable + Dispatchers.IO) {
-            try {
-                entry.what()
-            } catch (_: RuntimeException) {
-                // Some phones refuse to say how they are.
-            }
-        }
+        // Two steps: a change of the thread would throw at its end when the work is cancelled.
+        withContext(NonCancellable) { withContext(Dispatchers.IO) { entry.what() } }
 
     private suspend fun show() = withContext(Dispatchers.IO) { WidgetUpdater.update(applicationContext, widgetId) }
 

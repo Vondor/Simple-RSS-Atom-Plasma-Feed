@@ -56,14 +56,15 @@ internal class RefreshLog(
                 size += it.text.length
                 size <= MAX_CHARS
             }
+        // A file that is written only in part must not take the place of the whole one.
+        val new = File(file.path + ".new")
         try {
-            // A file that is written only in part must not take the place of the whole one.
-            val new = File(file.path + ".new")
             new.writeText(Json.encodeToString(kept))
-            if (!new.renameTo(file)) new.delete()
+            new.renameTo(file)
         } catch (_: IOException) {
             // Nothing is noted then.
         }
+        new.delete()
         changeCount.update { it + 1 }
     }
 

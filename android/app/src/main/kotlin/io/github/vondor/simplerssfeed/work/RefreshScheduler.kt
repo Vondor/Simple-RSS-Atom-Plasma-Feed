@@ -4,6 +4,7 @@ package io.github.vondor.simplerssfeed.work
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
 import androidx.work.Constraints
@@ -73,10 +74,7 @@ class RefreshScheduler(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || isSaving()) {
             request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
         }
-        // Null when there is no network, or none for this app now.
-        if (app.getSystemService(ConnectivityManager::class.java).activeNetwork != null) {
-            request.setConstraints(NEEDS_NETWORK)
-        }
+        if (hasNetwork()) request.setConstraints(NEEDS_NETWORK)
         return work.enqueueUniqueWork(nowName(widgetId), ExistingWorkPolicy.REPLACE, request.build())
     }
 
@@ -116,6 +114,18 @@ class RefreshScheduler(
                 .build()
         return work.enqueueUniquePeriodicWork(repeatName(widgetId), policy, request)
     }
+
+    /** Whether there is now what [NEEDS_NETWORK] asks for, which includes that Android found it to work. */
+    private fun hasNetwork(): Boolean =
+        try {
+            val connectivity = app.getSystemService(ConnectivityManager::class.java)
+            val network = connectivity.activeNetwork?.let(connectivity::getNetworkCapabilities)
+            network?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } catch (_: SecurityException) {
+            // Some phones throw it here for no reason.
+            false
+        }
 
     private fun isSaving(): Boolean =
         app.getSystemService(PowerManager::class.java).isPowerSaveMode ||

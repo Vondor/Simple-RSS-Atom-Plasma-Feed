@@ -21,7 +21,17 @@ internal class PhoneState(
     private val connectivity = app.getSystemService(ConnectivityManager::class.java)
     private val activity = app.getSystemService(ActivityManager::class.java)
 
-    fun battery(): String {
+    /** One line for each part; some phones refuse to say how they are, which costs only that line. */
+    fun lines(): List<String> =
+        listOf("battery" to ::battery, "limits" to ::limits, "network" to ::network).map { (name, line) ->
+            try {
+                line()
+            } catch (error: RuntimeException) {
+                "$name unknown (${error.javaClass.simpleName})"
+            }
+        }
+
+    private fun battery(): String {
         val battery = app.getSystemService(BatteryManager::class.java)
         val doze =
             when {
@@ -39,7 +49,7 @@ internal class PhoneState(
     }
 
     /** What Android allows the app. */
-    fun limits(): String {
+    private fun limits(): String {
         val process = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
         val data =
             when (connectivity.restrictBackgroundStatus) {
@@ -56,7 +66,7 @@ internal class PhoneState(
     }
 
     /** The network this app may use now, which can be none although the phone has one. */
-    fun network(): String {
+    private fun network(): String {
         val mine = connectivity.activeNetwork?.let(connectivity::getNetworkCapabilities)
         if (mine != null) return "network ${describe(mine)}"
         @Suppress("DEPRECATION") // The new way only tells about later changes.

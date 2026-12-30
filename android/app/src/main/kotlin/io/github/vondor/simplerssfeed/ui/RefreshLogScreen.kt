@@ -65,7 +65,11 @@ internal fun RefreshLogScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            if (entries.isEmpty()) item { Text(stringResource(R.string.app_log_empty), style = Styles.normal) }
+            item {
+                Announced {
+                    if (entries.isEmpty()) Text(stringResource(R.string.app_log_empty), style = Styles.normal)
+                }
+            }
             items(entries) {
                 Text(it, style = Styles.small, modifier = Modifier.padding(vertical = 9.dp))
                 Line()
