@@ -113,7 +113,10 @@ internal class TestHomeScreen : AutoCloseable {
             // Without its list connected, Android's part here would crash when the widget is removed soon after.
             waitFor("the widget's first content", it) {
                 it.updates > 0 &&
-                    (WidgetPages.sendsAllRowsAtOnce || ArticleListService.loadsOf(id) > 0 || it.findViewById<View>(R.id.widget_small) != null)
+                    (
+                        WidgetPages.sendsAllRowsAtOnce || ArticleListService.loadsOf(id) > 0 ||
+                            it.findViewById<View>(R.id.widget_small) != null
+                    )
             }
         }
     }
