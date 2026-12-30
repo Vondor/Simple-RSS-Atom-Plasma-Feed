@@ -33,7 +33,7 @@ PRODUCTS = {
         "prefix": "v",
         "checks": ("ci.yml", "Package and translations"),
         "version": ["sh", "ci/build-version.sh"],
-        "parts": ["contents", "translate/*.po", "metadata.json", "ci/build-plasmoid.sh"],
+        "parts": ["contents", "translate/*.po", "metadata.json", "LICENSE", "ci/build-plasmoid.sh", "ci/build-release.sh"],
         "about": "The widget for KDE Plasma 6. The file ending in .plasmoid installs it, "
         "the one ending in .tar.gz is its source. It is also in the "
         "[KDE Store](https://store.kde.org/p/2363221), which gets stable versions only.",
@@ -52,7 +52,11 @@ PRODUCTS = {
             "android/brand.properties",
             "android/gradle",
             "android/gradle.properties",
+            "android/build.gradle.kts",
+            "android/settings.gradle.kts",
             "android/tools/build-version.sh",
+            "android/tools/sign-release.sh",
+            "LICENSE",
         ],
         "about": "The app for Android 9 and newer. Open the file ending in .apk on the phone to install or "
         "update it; the one ending in .tar.gz is its source. Looking for the widget for KDE Plasma? "
@@ -105,7 +109,7 @@ def number(tag):
 
 
 def betas(releases):
-    return [one for one in releases if one["prerelease"] and (one["name"] or "").endswith(BETA)]
+    return [one for one in releases if one["prerelease"]]
 
 
 def last_stable(releases, commit):
@@ -179,18 +183,20 @@ def checks_passed(product, commit):
     """Looks for the newest run on main that checked this product. It counts if the product has not changed since."""
     workflow, job = PRODUCTS[product]["checks"]
     actions = f"repos/{os.environ['GH_REPO']}/actions"
-    path = f"{actions}/workflows/{workflow}/runs?branch=main&event=push&per_page=100"
+    path = f"{actions}/workflows/{workflow}/runs?branch=main&per_page=100"
     again = "Wait until they are green, then start this workflow again."
     for one in json.loads(run("gh", "api", path))["workflow_runs"]:
         tried = one["head_sha"]
-        if not is_ancestor(tried, commit):
+        # Runs of a push and those started by hand, which check everything.
+        if one["event"] not in ("push", "workflow_dispatch") or not is_ancestor(tried, commit):
             continue
         if changes(product, tried, commit):
             break
         if one["status"] != "completed":
             raise Stop(f"The checks of main are still running: {one['html_url']}. {again}")
         if one["conclusion"] != "success":
-            raise Stop(f"The checks of main are not green: {one['html_url']}. Repair that first.")
+            raise Stop(f"The checks of main are not green: {one['html_url']}. Repair that first. "
+                       f"If it is repaired already, start the workflow {workflow} on main by hand and wait until it is green.")
         # A run is green, too, if it left this product out (D-034). Then the one before says how things are.
         jobs = json.loads(run("gh", "api", f"{actions}/runs/{one['id']}/jobs?per_page=100"))["jobs"]
         if any(each["name"] == job and each["conclusion"] == "success" for each in jobs):
@@ -228,7 +234,7 @@ def stable(product):
     chosen = betas(releases)[0]
     tag = chosen["tag_name"]
     text = (chosen["body"] or "").replace("\r\n", "\n").replace(BETA_NOTE, "").strip()
-    title = chosen["name"].removesuffix(BETA) + STABLE
+    title = (chosen["name"] or tag).removesuffix(BETA) + STABLE
     latest = "true" if product == "widget" else "false"
     run(
         *["gh", "release", "edit", tag, "--title", title, "--notes", text],

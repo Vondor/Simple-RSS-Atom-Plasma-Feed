@@ -31,13 +31,14 @@ def latest(tag):
 if args[0] == "api" and "/actions/workflows/" in args[1]:
     print(json.dumps({"workflow_runs": state["runs"][args[1].split("/")[5]]}))
 elif args[0] == "api" and args[1].endswith("/jobs?per_page=100"):
-    skipped = args[1].split("/")[5] in state["left_out"]
-    print(json.dumps({"jobs": [{"name": one, "conclusion": "skipped" if skipped else "success"}
-                               for one in ("Package and translations", "Android: app, lint and dependencies")]}))
+    file, commit = args[1].split("/")[5].split(":")
+    job = {"ci.yml": "Package and translations", "android.yml": "Android: app, lint and dependencies"}[file]
+    print(json.dumps({"jobs": [{"name": job, "conclusion": "skipped" if commit in state["left_out"] else "success"}]}))
 elif args[0] == "api" and args[1].endswith("/releases/latest"):
     print(next(one["tag_name"] for one in releases if one.get("latest")))
 elif args[0] == "api":
-    print(json.dumps([releases[:1], releases[1:]]))
+    pages = [releases[:1], releases[1:]]
+    print(json.dumps(pages if "--slurp" in args and "--paginate" in args else releases[:1]))
 elif args[1] == "create":
     if any(one["tag_name"] == args[2] for one in releases): sys.exit("already exists")
     files = [one for one in args[3:args.index("--target")]]
@@ -135,11 +136,13 @@ class ReleaseTest(unittest.TestCase):
         self.checked(commit)
         return commit
 
-    def checked(self, commit, status="completed", conclusion="success"):
+    def checked(self, commit, status="completed", conclusion="success", event="push", files=("ci.yml", "android.yml")):
         state = self.read()
-        for runs in state["runs"].values():
+        for file in files:
+            runs = state["runs"][file]
             runs[:] = [one for one in runs if one["head_sha"] != commit]
-            runs.insert(0, {"id": commit, "head_sha": commit, "status": status, "conclusion": conclusion, "html_url": "the run"})
+            runs.insert(0, {"id": f"{file}:{commit}", "head_sha": commit, "event": event, "status": status,
+                            "conclusion": conclusion, "html_url": "the run"})
         self.write(state)
 
     def call(self, *command, **more):
@@ -286,6 +289,56 @@ class ReleaseTest(unittest.TestCase):
         self.checked(broken)
         self.checked(head)
         self.works("check", "widget", head)
+
+    def test_a_repair_outside_the_product_counts_after_a_run_by_hand(self):
+        self.checked(self.merge("contents/a", "feat(widget): one"), conclusion="failure")
+        head = self.merge("ci/a", "fix(ci): a repair")
+        state = self.read()
+        state["left_out"] = [head]
+        self.write(state)
+        self.stops("start the workflow ci.yml on main by hand", "check", "widget", head)
+        state["left_out"] = []
+        self.write(state)
+        self.checked(head, event="workflow_dispatch")
+        self.works("check", "widget", head)
+
+    def test_only_the_own_checks_and_only_those_of_main_count(self):
+        head = self.git("rev-parse", "HEAD")
+        self.checked(head, conclusion="failure", files=["android.yml"])
+        self.works("check", "widget", head)
+        self.stops("not green", "check", "app", head)
+        head = self.merge("contents/a", "feat(widget): one")
+        self.checked(head, event="schedule")
+        self.stops("have not started", "check", "widget", head)
+
+    def test_commits_that_main_does_not_hold_do_not_count(self):
+        head = self.merge("contents/a", "feat(widget): one")
+        self.git("switch", "-q", "-c", "aside", "HEAD^1")
+        self.git("commit", "-q", "--allow-empty", "-m", "aside")
+        aside = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "main")
+        self.checked(aside, conclusion="failure")
+        self.works("check", "widget", head)
+        self.git("tag", "v1.260101.0", aside)
+        state = self.read()
+        state["releases"] = [{"tag_name": "v1.260101.0", "name": "aside", "body": "", "draft": False, "prerelease": False}]
+        self.write(state)
+        self.beta("widget")
+        self.assertIn("The first version.", self.releases()["v1.270118.2"]["body"])
+
+    def test_a_title_changed_by_hand_is_no_dead_end(self):
+        self.beta("widget")
+        state = self.read()
+        state["releases"][0]["name"] = "For trying out"
+        self.write(state)
+        self.works("stable", "widget")
+        self.assertEqual(["For trying out (stable)"], self.names())
+
+    def test_the_job_names_are_the_real_ones(self):
+        for file, job in (("ci.yml", "Package and translations"), ("android.yml", "Android: app, lint and dependencies")):
+            text = (HERE / ".github/workflows" / file).read_text(encoding="utf-8")
+            self.assertRegex(text, rf'(?m)^    name: "?{job}"?$')
+            self.assertIn("  workflow_dispatch:", text)
 
     def test_an_older_commit_never_replaces_a_newer_release(self):
         older = self.git("rev-parse", "HEAD")

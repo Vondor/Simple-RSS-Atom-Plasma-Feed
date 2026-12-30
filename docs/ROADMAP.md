@@ -47,7 +47,7 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 | A16 | One release workflow for widget and app (D-033), F-Droid readiness | in progress |
 | A17 | Store texts and handover | open |
 
-Later, in this order. The owner decided on GitHub and Google Play first, F-Droid after them; nothing here is started.
+Later, in this order. The owner decided on GitHub and Google Play first, F-Droid after them.
 
 - **Google Play by hand.** Needs the owner's developer account and testers. The first upload has to be made by hand.
 - **Automatic upload to Google Play** as a further job of the release workflow: a beta goes to a testing track, "stable" promotes the same version to production. Needs the first upload by hand; a service account that may only release this app, made by the owner and stored in a protected environment like the release key; the bundle (`.aab`) signed in the job that has the key and never uploaded to the run, whose files are public. A new action or library for it needs the usual licence and safety check.
