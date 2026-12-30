@@ -83,6 +83,72 @@ class SettingsDraftTest {
         assertEquals(listOf("advert", "C\\+\\+"), left.hiddenPatterns)
     }
 
+    private val three =
+        SettingsDraft(stored.copy(feeds = listOf("a", "b", "c").map { "https://$it.example.org/rss" }))
+
+    private fun SettingsDraft.typing(text: String) = copy(feedEdit = feedEdit?.copy(text = text))
+
+    @Test
+    fun aChangedFeedKeepsItsPlace() {
+        val edited = three.withFeedEditAt(1).typing(" new.example.org/atom ").withFeedEditDone()
+        assertEquals(listOf(three.feeds[0], "https://new.example.org/atom", three.feeds[2]), edited.feeds)
+        assertEquals(null, edited.feedEdit)
+    }
+
+    @Test
+    fun aFeedCannotBecomeWrongEmptyOrTheSameAsAnother() {
+        listOf("kde", "", "c.example.org/rss").forEach {
+            val typed = three.withFeedEditAt(1).typing(it)
+            assertEquals(it, typed, typed.withFeedEditDone())
+            assertEquals(it, three.feeds, typed.toSettings().feeds)
+        }
+        assertTrue(three.withFeedEditAt(1).typing("c.example.org/rss").editedFeedIsKnown)
+        assertTrue(three.withFeedEditAt(1).typing("kde").editedFeedIsWrong)
+        assertFalse(three.withFeedEditAt(1).editedFeedIsKnown)
+        assertFalse(three.editedFeedIsWrong)
+    }
+
+    @Test
+    fun aChangeStillOpenCountsWhenThePageIsLeftOrAnotherBegins() {
+        val typed = three.withFeedEditAt(0).typing("new.example.org/atom")
+        assertEquals("https://new.example.org/atom", typed.toSettings().feeds[0])
+        val next = typed.withFeedEditAt(2)
+        assertEquals("https://new.example.org/atom", next.feeds[0])
+        assertEquals(EntryEdit(2, "https://c.example.org/rss"), next.feedEdit)
+        assertEquals(
+            three.feeds,
+            three
+                .withFeedEditAt(0)
+                .typing("kde")
+                .withFeedEditAt(2)
+                .feeds,
+        )
+    }
+
+    @Test
+    fun removingAnotherFeedKeepsTheOpenChangeAtItsEntry() {
+        val typed = three.withFeedEditAt(1).typing("new.example.org/atom")
+        val expected = "https://new.example.org/atom"
+        assertEquals(listOf(expected, three.feeds[2]), typed.withoutFeed(0).toSettings().feeds)
+        assertEquals(listOf(three.feeds[0], expected), typed.withoutFeed(2).toSettings().feeds)
+    }
+
+    @Test
+    fun hiddenWordsCanBeChanged() {
+        val two = draft.copy(hiddenPatterns = listOf("advert", "C\\+\\+"))
+
+        fun changed(to: String) =
+            two
+                .withPatternEditAt(0)
+                .copy(patternEdit = EntryEdit(0, to))
+                .toSettings()
+                .hiddenPatterns
+        assertEquals(listOf("F\\+\\+", "C\\+\\+"), changed("F++"))
+        assertEquals(two.hiddenPatterns, changed("  "))
+        assertEquals(two.hiddenPatterns, changed("C++"))
+        assertEquals(two.hiddenPatterns, two.withPatternEditAt(1).toSettings().hiddenPatterns)
+    }
+
     @Test
     fun hiddenWordsAreAddedOnceAndNeverEmpty() {
         assertEquals(draft, draft.copy(newPattern = "advert").withNewPatternAdded())

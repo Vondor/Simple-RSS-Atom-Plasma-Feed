@@ -36,6 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -256,6 +258,7 @@ private fun Feeds(
 ) {
     // Not while the address is still being typed.
     var checked by rememberSaveable { mutableStateOf(false) }
+    var editChecked by rememberSaveable { mutableStateOf(false) }
     val add = {
         checked = true
         change { it.withNewFeedAdded() }
@@ -265,7 +268,34 @@ private fun Feeds(
         draft.feeds,
         empty = stringResource(R.string.app_no_feeds),
         remove = stringResource(R.string.app_remove_feed),
-    ) { index -> change { it.copy(feeds = it.feeds.without(index)) } }
+        onRemove = { index -> change { it.withoutFeed(index) } },
+        edit = draft.feedEdit,
+        onEdit = { index ->
+            editChecked = false
+            change { it.withFeedEditAt(index) }
+        },
+    ) { edit ->
+        EditRow(
+            value = edit.text,
+            onValueChange = { typed ->
+                editChecked = false
+                change { it.copy(feedEdit = it.feedEdit?.copy(text = typed)) }
+            },
+            keyboardType = KeyboardType.Uri,
+            onDone = {
+                editChecked = true
+                change { it.withFeedEditDone() }
+            },
+            onCancel = { change { it.copy(feedEdit = null) } },
+            onLeft = { editChecked = true },
+            problem =
+                when {
+                    draft.editedFeedIsKnown -> stringResource(R.string.app_feed_known)
+                    editChecked && draft.editedFeedIsWrong -> stringResource(R.string.app_feed_wrong)
+                    else -> null
+                },
+        )
+    }
     AddRow(
         value = draft.newFeed,
         onValueChange = { typed ->
@@ -295,7 +325,19 @@ private fun HiddenWords(
         draft.hiddenPatterns,
         empty = stringResource(R.string.app_nothing_hidden),
         remove = stringResource(R.string.app_remove_pattern),
-    ) { index -> change { it.copy(hiddenPatterns = it.hiddenPatterns.without(index)) } }
+        onRemove = { index -> change { it.withoutPattern(index) } },
+        edit = draft.patternEdit,
+        onEdit = { index -> change { it.withPatternEditAt(index) } },
+    ) { edit ->
+        EditRow(
+            value = edit.text,
+            onValueChange = { typed -> change { it.copy(patternEdit = it.patternEdit?.copy(text = typed)) } },
+            keyboardType = KeyboardType.Text,
+            onDone = { change { it.withPatternEditDone() } },
+            onCancel = { change { it.copy(patternEdit = null) } },
+            problem = if (draft.editedPatternIsKnown) stringResource(R.string.app_pattern_known) else null,
+        )
+    }
     AddRow(
         value = draft.newPattern,
         onValueChange = { typed -> change { it.copy(newPattern = typed) } },
@@ -309,23 +351,33 @@ private fun HiddenWords(
     )
 }
 
-private fun List<String>.without(index: Int) = filterIndexed { at, _ -> at != index }
-
 @Composable
 private fun ListLabel(text: String) =
     Text(text, style = Styles.label, modifier = Modifier.padding(top = 12.dp).semantics { heading() })
 
-/** @param remove the button's name; a screen reader also says what it removes */
+/**
+ * @param remove the button's name; a screen reader also says what it removes
+ * @param edit the entry that is being changed, if any
+ * @param editor takes the place of that entry
+ */
 @Composable
 private fun Entries(
     entries: List<String>,
     empty: String,
     remove: String,
     onRemove: (index: Int) -> Unit,
+    edit: EntryEdit?,
+    onEdit: (index: Int) -> Unit,
+    editor: @Composable (EntryEdit) -> Unit,
 ) {
+    val change = stringResource(R.string.app_edit)
     Framed(modifier = Modifier.fillMaxWidth(), strong = true) {
         Column(modifier = Modifier.fillMaxWidth()) {
             entries.forEachIndexed { index, entry ->
+                if (index == edit?.index) {
+                    editor(edit)
+                    return@forEachIndexed
+                }
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.heightIn(min = TOUCH).padding(start = 12.dp),
@@ -335,6 +387,7 @@ private fun Entries(
                         style = Styles.small,
                         modifier = Modifier.weight(1f).padding(vertical = 6.dp),
                     )
+                    IconAction(Icons.Edit, "$change: $entry", { onEdit(index) }, quiet = true)
                     IconAction(Icons.Remove, "$remove: $entry", { onRemove(index) }, quiet = true)
                 }
             }
@@ -347,6 +400,89 @@ private fun Entries(
                 )
             }
         }
+    }
+}
+
+/** The entry as a field, with its buttons below: beside it, an address would have too little room. */
+@Composable
+private fun EditRow(
+    value: String,
+    onValueChange: (String) -> Unit,
+    keyboardType: KeyboardType,
+    onDone: () -> Unit,
+    onCancel: () -> Unit,
+    onLeft: () -> Unit = {},
+    problem: String?,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.End,
+        modifier = Modifier.padding(8.dp),
+    ) {
+        EntryField(
+            value,
+            onValueChange,
+            stringResource(R.string.app_edit),
+            keyboardType,
+            onDone,
+            onLeft,
+            Modifier.fillMaxWidth().focusRequester(focus),
+        )
+        Problem(problem, Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WordButton(stringResource(R.string.app_cancel), enabled = true, onCancel)
+            WordButton(stringResource(R.string.app_ok), enabled = value.isNotBlank(), onDone)
+        }
+    }
+}
+
+/**
+ * For an address or a pattern.
+ *
+ * @param onLeft the user went on to something else
+ */
+@Composable
+private fun EntryField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    keyboardType: KeyboardType,
+    onDone: () -> Unit,
+    onLeft: () -> Unit,
+    modifier: Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Field(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = placeholder,
+        keyboardOptions =
+            KeyboardOptions(
+                // A keyboard must not "correct" an address or a pattern.
+                capitalization = KeyboardCapitalization.None,
+                autoCorrectEnabled = false,
+                keyboardType = keyboardType,
+                imeAction = ImeAction.Done,
+            ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier =
+            modifier.onFocusChanged { state ->
+                if (focused && !state.isFocused) onLeft()
+                focused = state.isFocused
+            },
+    )
+}
+
+/** @param text why the typed text cannot be taken, or null */
+@Composable
+private fun Problem(
+    text: String?,
+    modifier: Modifier = Modifier,
+) = Announced {
+    if (text != null) {
+        Text(text, style = Styles.small, color = MaterialTheme.colorScheme.error, modifier = modifier)
     }
 }
 
@@ -364,60 +500,33 @@ private fun AddRow(
     onLeft: () -> Unit = {},
     problem: String? = null,
 ) {
-    var focused by remember { mutableStateOf(false) }
     Column {
         FieldAndButtons(
             field = { modifier ->
-                Field(
-                    value = value,
-                    onValueChange = onValueChange,
-                    placeholder = placeholder,
-                    keyboardOptions =
-                        KeyboardOptions(
-                            // A keyboard must not "correct" an address or a pattern.
-                            capitalization = KeyboardCapitalization.None,
-                            autoCorrectEnabled = false,
-                            keyboardType = keyboardType,
-                            imeAction = ImeAction.Done,
-                        ),
-                    keyboardActions = KeyboardActions(onDone = { onAdd() }),
-                    modifier =
-                        modifier.onFocusChanged { state ->
-                            if (focused && !state.isFocused) onLeft()
-                            focused = state.isFocused
-                        },
-                )
+                EntryField(value, onValueChange, placeholder, keyboardType, onAdd, onLeft, modifier)
             },
-        ) { AddButton(enabled = value.isNotBlank(), onAdd) }
-        Announced {
-            if (problem != null) {
-                Text(
-                    problem,
-                    style = Styles.small,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(top = 5.dp),
-                )
-            }
-        }
+        ) { WordButton(stringResource(R.string.app_add), enabled = value.isNotBlank(), onAdd) }
+        Problem(problem, Modifier.padding(top = 5.dp))
     }
 }
 
 @Composable
-private fun AddButton(
+private fun WordButton(
+    word: String,
     enabled: Boolean,
-    onAdd: () -> Unit,
+    onClick: () -> Unit,
 ) = Framed {
     Box(
         contentAlignment = Alignment.Center,
         modifier =
             Modifier
-                .clickable(null, ripple(focusRingShape = CORNER), enabled, role = Role.Button, onClick = onAdd)
+                .clickable(null, ripple(focusRingShape = CORNER), enabled, role = Role.Button, onClick = onClick)
                 .heightIn(min = TOUCH)
                 .widthIn(min = TOUCH)
                 .padding(horizontal = 16.dp),
     ) {
         Text(
-            stringResource(R.string.app_add),
+            word,
             style = Styles.label,
             color = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.5f),
         )

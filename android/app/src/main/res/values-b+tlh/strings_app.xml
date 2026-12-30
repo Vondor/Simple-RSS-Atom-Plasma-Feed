@@ -7,6 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <resources>
     <string name="app_back">yIchegh</string>
     <string name="app_close">yISoQmoH</string>
+    <string name="app_edit">yIchoH</string>
+    <string name="app_cancel">yIqIl</string>
     <string name="app_refresh">yIchu\'moH</string>
     <string name="app_refreshing">chu\'moHlu\'lI\'</string>
     <string name="app_settings">SeHlaw</string>

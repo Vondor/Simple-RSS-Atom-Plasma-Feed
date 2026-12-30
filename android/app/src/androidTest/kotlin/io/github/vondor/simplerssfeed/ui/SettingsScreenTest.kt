@@ -238,6 +238,44 @@ class SettingsScreenTest {
         app.waitUntil { compose.onAllNodesWithText("City library", substring = true).fetchSemanticsNodes().isEmpty() }
     }
 
+    private fun edit(entry: String) =
+        compose
+            .onNodeWithContentDescription("${app.text(R.string.app_edit)}: $entry")
+            .performScrollTo()
+            .performClick()
+
+    @Test
+    fun entriesCanBeChanged() {
+        val feeds = app.settings(1).feeds
+        openSettings()
+        type(R.string.app_new_pattern, "advert")
+        add(feed = false)
+
+        edit(feeds[0])
+        app.checkControls()
+        type(R.string.app_edit, "kde")
+        compose.onNode(app.button(R.string.app_ok)).performScrollTo().performClick()
+        compose.onNodeWithText(app.text(R.string.app_feed_wrong)).assertExists()
+        // Turning the phone keeps the open change.
+        app.recreate()
+        app.waitFor(field(R.string.app_edit))
+        type(R.string.app_edit, "news.example.org/rss")
+        compose.onNode(field(R.string.app_edit)).performImeAction()
+        compose.onNodeWithText("https://news.example.org/rss").assertExists()
+
+        edit(feeds[1])
+        type(R.string.app_edit, "other.example.org/rss")
+        compose.onNode(app.button(R.string.app_cancel)).performScrollTo().performClick()
+        compose.onNodeWithText(feeds[1]).assertExists()
+
+        // Not confirmed, but valid: it counts when the page is left.
+        edit("advert")
+        type(R.string.app_edit, "sponsored")
+        goBack()
+        app.waitUntil { app.settings(1).hiddenPatterns == listOf("sponsored") }
+        assertEquals(listOf("https://news.example.org/rss") + feeds.drop(1), app.settings(1).feeds)
+    }
+
     @Test
     fun aLongAddressIsReadInFull() {
         val address = "https://news.example.org/" + "a-very-long-part/".repeat(30) + "feed.xml"

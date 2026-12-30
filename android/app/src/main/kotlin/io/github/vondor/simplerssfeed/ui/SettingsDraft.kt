@@ -8,6 +8,12 @@ import io.github.vondor.simplerssfeed.core.input.hiddenPattern
 import io.github.vondor.simplerssfeed.core.input.normalizeFeedUrl
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 
+/** An entry of a list while it is changed: its place in the list and the text so far. */
+internal data class EntryEdit(
+    val index: Int,
+    val text: String,
+)
+
 /**
  * The settings page as it stands, with the rules of the Plasma widget's page
  * (contents/ui/configGeneral.qml).
@@ -16,6 +22,8 @@ import io.github.vondor.simplerssfeed.core.model.WidgetSettings
  * @property minutes the interval before, for a field that is left empty
  * @property newFeed typed below the feeds and not added yet
  * @property newPattern typed below the hidden words and not added yet
+ * @property feedEdit the feed that is being changed, if any
+ * @property patternEdit the hidden word that is being changed, if any
  */
 internal data class SettingsDraft(
     val title: String,
@@ -26,6 +34,8 @@ internal data class SettingsDraft(
     val showSearch: Boolean = true,
     val newFeed: String = "",
     val newPattern: String = "",
+    val feedEdit: EntryEdit? = null,
+    val patternEdit: EntryEdit? = null,
 ) {
     constructor(settings: WidgetSettings) : this(
         settings.title,
@@ -41,6 +51,43 @@ internal data class SettingsDraft(
 
     val newFeedIsKnown: Boolean get() = newFeedUrl in feeds
     val newFeedIsWrong: Boolean get() = newFeed.isNotBlank() && newFeedUrl == null
+
+    /** Whether the changed address is the one of another entry. */
+    val editedFeedIsKnown: Boolean
+        get() = feedEdit?.let { normalizeFeedUrl(it.text) in feeds.without(it.index) } ?: false
+    val editedFeedIsWrong: Boolean get() = feedEdit != null && normalizeFeedUrl(feedEdit.text) == null
+    val editedPatternIsKnown: Boolean
+        get() = patternEdit?.let { hiddenPattern(it.text) in hiddenPatterns.without(it.index) } ?: false
+
+    /** Opens a feed for changing. A change still open elsewhere is kept if it can be. */
+    fun withFeedEditAt(index: Int): SettingsDraft =
+        withFeedEditDone().let { it.copy(feedEdit = EntryEdit(index, it.feeds[index])) }
+
+    fun withPatternEditAt(index: Int): SettingsDraft =
+        withPatternEditDone().let { it.copy(patternEdit = EntryEdit(index, it.hiddenPatterns[index])) }
+
+    /** Puts the changed address in its place. Stays open when it is wrong or already in the list. */
+    fun withFeedEditDone(): SettingsDraft {
+        val edit = feedEdit ?: return this
+        if (edit.text == feeds[edit.index]) return copy(feedEdit = null)
+        val url = normalizeFeedUrl(edit.text)
+        if (url == null || editedFeedIsKnown) return this
+        return copy(feeds = feeds.with(edit.index, url), feedEdit = null)
+    }
+
+    /** As [withFeedEditDone]; only an empty or a known word stays open. */
+    fun withPatternEditDone(): SettingsDraft {
+        val edit = patternEdit ?: return this
+        if (edit.text == hiddenPatterns[edit.index]) return copy(patternEdit = null)
+        if (edit.text.isBlank() || editedPatternIsKnown) return this
+        return copy(hiddenPatterns = hiddenPatterns.with(edit.index, hiddenPattern(edit.text)), patternEdit = null)
+    }
+
+    fun withoutFeed(index: Int): SettingsDraft =
+        copy(feeds = feeds.without(index), feedEdit = feedEdit.afterRemoving(index))
+
+    fun withoutPattern(index: Int): SettingsDraft =
+        copy(hiddenPatterns = hiddenPatterns.without(index), patternEdit = patternEdit.afterRemoving(index))
 
     fun withMinutes(typed: String): SettingsDraft {
         val digits = typed.filter { it.isDigit() }.take(MAX_DIGITS)
@@ -70,15 +117,29 @@ internal data class SettingsDraft(
         return copy(hiddenPatterns = patterns, newPattern = "")
     }
 
-    /** What to store when the page is left: what was typed and is valid counts as added. */
+    /**
+     * What to store when the page is left: what was typed and is valid counts as
+     * added or changed. An entry changed into something invalid stays as it was.
+     */
     fun toSettings(): WidgetSettings =
-        withMinutesInRange().withNewFeedAdded().withNewPatternAdded().let {
-            WidgetSettings(it.title, it.minutes, it.feeds, it.hiddenPatterns, it.showSearch)
-        }
+        withMinutesInRange()
+            .withFeedEditDone()
+            .withPatternEditDone()
+            .withNewFeedAdded()
+            .withNewPatternAdded()
+            .let {
+                WidgetSettings(it.title, it.minutes, it.feeds, it.hiddenPatterns, it.showSearch)
+            }
 
     companion object {
         // One more than needed, so that 9999 is seen to become 1440.
         private const val MAX_DIGITS = 5
+        private const val NO_EDIT = -1
+
+        private fun editFrom(
+            index: Any,
+            text: Any,
+        ) = if (index == NO_EDIT) null else EntryEdit(index as Int, text as String)
 
         /** Keeps the page through a turn of the phone and through Android ending the app. */
         val Saver =
@@ -94,6 +155,10 @@ internal data class SettingsDraft(
                             showSearch,
                             newFeed,
                             newPattern,
+                            feedEdit?.index ?: NO_EDIT,
+                            feedEdit?.text.orEmpty(),
+                            patternEdit?.index ?: NO_EDIT,
+                            patternEdit?.text.orEmpty(),
                         )
                     }
                 },
@@ -107,8 +172,24 @@ internal data class SettingsDraft(
                         showSearch = saved[5] as Boolean,
                         newFeed = saved[6] as String,
                         newPattern = saved[7] as String,
+                        feedEdit = editFrom(saved[8], saved[9]),
+                        patternEdit = editFrom(saved[10], saved[11]),
                     )
                 },
             )
     }
 }
+
+private fun List<String>.without(index: Int) = filterIndexed { at, _ -> at != index }
+
+private fun List<String>.with(
+    index: Int,
+    entry: String,
+) = mapIndexed { at, old -> if (at == index) entry else old }
+
+private fun EntryEdit?.afterRemoving(index: Int): EntryEdit? =
+    when {
+        this == null || this.index == index -> null
+        this.index > index -> copy(index = this.index - 1)
+        else -> this
+    }

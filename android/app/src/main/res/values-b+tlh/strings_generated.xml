@@ -42,6 +42,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_title">pong Hutlh</string>
 
     <!-- Stays English. -->
+    <string name="app_ok">OK</string>
+    <string name="app_pattern_known">This entry is already in the list.</string>
     <string name="app_no_browser">There is no browser to open this page. Please install one.</string>
     <string name="app_storage_problem">The phone could not read or save the app\'s data. Make some room on it and try again.</string>
     <plurals name="app_interval_hint">

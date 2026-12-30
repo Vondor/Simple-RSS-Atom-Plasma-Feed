@@ -45,6 +45,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <!-- New in the app. -->
     <string name="app_back">Back</string>
     <string name="app_close">Close</string>
+    <string name="app_edit">Edit</string>
+    <string name="app_cancel">Cancel</string>
+    <string name="app_ok">OK</string>
+    <string name="app_pattern_known">This entry is already in the list.</string>
     <string name="app_refresh">Refresh</string>
     <string name="app_refreshing">Refreshing</string>
     <string name="app_settings">Settings</string>

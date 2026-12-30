@@ -9,12 +9,14 @@
 
 # The same word in German.
 app_version: de
+app_ok: de tlh qya
 app_privacy_links_title: de tlh qya
 
 # Klingon and Quenya are easter eggs, drafted without a speaker. What a user
 # must understand correctly, and whole sentences, stay English there.
 app_no_browser: tlh qya
 app_storage_problem: tlh qya
+app_pattern_known: tlh qya
 app_interval_hint: tlh qya
 app_show_search_hint: tlh qya
 app_start_heading: tlh qya
