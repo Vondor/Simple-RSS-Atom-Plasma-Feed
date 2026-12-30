@@ -56,6 +56,9 @@ PRODUCTS = {
             "android/settings.gradle.kts",
             "android/tools/build-version.sh",
             "android/tools/sign-release.sh",
+            "android/tools/source-archive.sh",
+            "android/release-key.sha256",
+            "android/LICENSE-APP-STORE.md",
             "LICENSE",
         ],
         "about": "The app for Android 9 and newer. Open the file ending in .apk on the phone to install or "
@@ -189,8 +192,10 @@ def checks_passed(product, commit):
     again = "Wait until they are green, then start this workflow again."
     for one in json.loads(run("gh", "api", path))["workflow_runs"]:
         tried = one["head_sha"]
-        # Runs of a push and those started by hand, which check everything.
-        if one["event"] not in ("push", "workflow_dispatch") or not is_ancestor(tried, commit):
+        # Runs of a push and those started by hand, which check everything. The weekly
+        # run looks for faults that come from outside: it counts only when it found one.
+        weekly_red = one["event"] == "schedule" and one["conclusion"] in ("failure", "timed_out")
+        if not (one["event"] in ("push", "workflow_dispatch") or weekly_red) or not is_ancestor(tried, commit):
             continue
         if changes(product, tried, commit):
             break

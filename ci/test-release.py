@@ -29,6 +29,7 @@ find = lambda tag: next(one for one in releases if one["tag_name"] == tag)
 def latest(tag):
     for one in releases: one["latest"] = one["tag_name"] == tag
 if args[0] == "api" and "/actions/workflows/" in args[1]:
+    assert args[1].endswith("per_page=100"), "GitHub gives only 30 runs otherwise"
     print(json.dumps({"workflow_runs": state["runs"][args[1].split("/")[5]]}))
 elif args[0] == "api" and args[1].endswith("/jobs?per_page=100"):
     file, commit = args[1].split("/")[5].split(":")
@@ -310,6 +311,43 @@ class ReleaseTest(unittest.TestCase):
         head = self.merge("contents/a", "feat(widget): one")
         self.checked(head, event="schedule")
         self.stops("have not started", "check", "widget", head)
+
+    def test_a_red_weekly_run_counts_until_a_newer_one_is_green(self):
+        head = self.git("rev-parse", "HEAD")
+        state = self.read()
+        state["runs"]["android.yml"].insert(0, {
+            "id": f"android.yml:{head}", "head_sha": head, "event": "schedule", "status": "completed",
+            "conclusion": "failure", "html_url": "the run"})
+        self.write(state)
+        self.stops("not green", "check", "app", head)
+        self.works("check", "widget", head)
+        self.checked(head, event="workflow_dispatch")
+        self.works("check", "app", head)
+
+    def test_files_that_go_out_with_the_app_count_as_a_change(self):
+        for path in ("android/LICENSE-APP-STORE.md", "android/release-key.sha256", "android/tools/source-archive.sh"):
+            self.assertTrue((HERE / path).is_file(), path)
+            self.beta("app")
+            head = self.merge("docs/a", "docs: a word")
+            self.stops("Nothing has changed", "check", "app", head)
+            self.merge(path, "fix(android): a word")
+        self.beta("app")
+
+    def test_all_parts_exist(self):
+        source = (HERE / "ci/release.py").read_text(encoding="utf-8")
+        scope = {"__name__": "release"}
+        exec(compile(source, "ci/release.py", "exec"), scope)
+        for product in scope["PRODUCTS"].values():
+            for part in product["parts"]:
+                self.assertTrue(list(HERE.glob(part)), part)
+
+    def test_a_release_without_a_title_is_no_dead_end(self):
+        self.beta("widget")
+        state = self.read()
+        state["releases"][0]["name"] = None
+        self.write(state)
+        self.works("stable", "widget")
+        self.assertEqual(["v1.270118.1 (stable)"], self.names())
 
     def test_commits_that_main_does_not_hold_do_not_count(self):
         head = self.merge("contents/a", "feat(widget): one")

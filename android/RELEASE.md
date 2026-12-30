@@ -108,6 +108,6 @@ A bad beta: delete it on the release page and make a new one after the repair. A
 
 ## F-Droid
 
-Nothing has been handed in. `fdroid/io.github.vondor.simplerssfeed.yml` is a draft of the description F-Droid would need. F-Droid builds the app itself from the tag and signs with a key of its own, so its version and the one from GitHub cannot update each other either. New versions are named there by hand, so that no beta gets in.
+Nothing has been handed in. `fdroid/de.serpentsoftware.simplerssfeed.yml` is a draft of the description F-Droid would need. F-Droid builds the app itself from the tag and signs with a key of its own, so its version and the one from GitHub cannot update each other either. New versions are named there by hand, so that no beta gets in.
 
-To check the draft after a change, in a copy of F-Droid's `fdroiddata`: `fdroid lint` and `fdroid build -l io.github.vondor.simplerssfeed`.
+To check the draft after a change, in a copy of F-Droid's `fdroiddata`: `fdroid lint` and `fdroid build -l de.serpentsoftware.simplerssfeed`.
