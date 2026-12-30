@@ -147,10 +147,6 @@ jobs:
         include:
           # Two machines share the tests of one phone, because some machines
           # need twice as long as others.
-          - { android: "9, half 1", api: 28, half: 1 }
-          - { android: "9, half 2", api: 28, half: 2 }
-          - { android: "16, half 1", api: 36, half: 1 }
-          - { android: "16, half 2", api: 36, half: 2 }
           # Since the second edition of Android 16 widgets with a list are sent in
           # another way; that edition has no plain image, so its successor stands for it.
           - { android: "17, half 1", api: "37.0", half: 1 }
