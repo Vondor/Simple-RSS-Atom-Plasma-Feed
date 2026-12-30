@@ -65,6 +65,18 @@ Item {
     // text that is not a web address, so the hint does not flash while typing.
     property bool showFeedProblem: false
 
+    // The entry of each list that is being changed: its row (-1 for none) and
+    // the text so far. A change follows the same rules as a new entry.
+    property int feedEditRow: -1
+    property string feedEditText: ""
+    property int regexEditRow: -1
+    property string regexEditText: ""
+    readonly property string editedFeedUrl: FeedParser.normalizeFeedUrl(feedEditText)
+    readonly property bool editedFeedDuplicate: feedEditRow >= 0 && editedFeedUrl !== "" && hasFeed(editedFeedUrl, feedEditRow)
+    // As showFeedProblem, for the address that is being changed.
+    property bool showFeedEditProblem: false
+    readonly property bool editedRegexDuplicate: regexEditRow >= 0 && hasRegex(FeedParser.blacklistPattern(regexEditText), regexEditRow)
+
     ListModel {
         id: feedsModel
     }
@@ -118,18 +130,47 @@ Item {
     // added (issue #35): pressing OK or Apply without "Add" keeps it, and
     // typing it marks the page as changed. The field keeps the text until
     // "Add" is pressed.
-    function hasFeed(url) {
+    //
+    // The same goes for an entry that is being changed: a valid change counts
+    // without its button, and an invalid one leaves the entry as it was.
+    //
+    // Both functions leave out the row exceptRow, if given.
+    function hasFeed(url, exceptRow) {
         for (var i = 0; i < feedsModel.count; i++) {
-            if (feedsModel.get(i).url === url)
+            if (i !== exceptRow && feedsModel.get(i).url === url)
                 return true;
         }
         return false;
     }
 
+    function hasRegex(pattern, exceptRow) {
+        for (var i = 0; i < regexModel.count; i++) {
+            if (i !== exceptRow && regexModel.get(i).pattern === pattern)
+                return true;
+        }
+        return false;
+    }
+
+    // What the changed entry would become, or "" when the change is invalid.
+    // Unchanged text is always fine, also when an older version stored it.
+    function changedFeed() {
+        if (feedEditText === feedsModel.get(feedEditRow).url)
+            return feedEditText;
+        var url = FeedParser.normalizeFeedUrl(feedEditText);
+        return hasFeed(url, feedEditRow) ? "" : url;
+    }
+
+    function changedRegex() {
+        if (regexEditText === regexModel.get(regexEditRow).pattern)
+            return regexEditText;
+        var pattern = FeedParser.blacklistPattern(regexEditText);
+        return hasRegex(pattern, regexEditRow) ? "" : pattern;
+    }
+
     function updateFeedsConfig() {
         var urls = [];
         for (var i = 0; i < feedsModel.count; i++)
-            urls.push(feedsModel.get(i).url);
+            urls.push(i === feedEditRow && changedFeed() || feedsModel.get(i).url);
         // Computed from the field here rather than read from pendingFeedUrl,
         // which may not be updated yet when onTextChanged calls this.
         var pending = FeedParser.normalizeFeedUrl(newFeedInput.text);
@@ -142,7 +183,7 @@ Item {
     function updateRegexConfig() {
         var rules = [];
         for (var i = 0; i < regexModel.count; i++)
-            rules.push(regexModel.get(i).pattern);
+            rules.push(i === regexEditRow && changedRegex() || regexModel.get(i).pattern);
         var pending = FeedParser.blacklistPattern(newRegexInput.text);
         if (pending !== "" && rules.indexOf(pending) === -1)
             rules.push(pending);
@@ -166,17 +207,189 @@ Item {
     function addRegex() {
         if (pendingRegex === "")
             return;
-        var known = false;
-        for (var i = 0; i < regexModel.count; i++) {
-            if (regexModel.get(i).pattern === pendingRegex)
-                known = true;
-        }
-        if (!known)
+        if (!hasRegex(pendingRegex))
             regexModel.append({
                 "pattern": pendingRegex
             });
         newRegexInput.text = "";
         updateRegexConfig();
+    }
+
+    // Opens a row for changing. A change still open in another row is kept if
+    // it is valid.
+    function startFeedEdit(row) {
+        finishFeedEdit();
+        showFeedEditProblem = false;
+        feedEditText = feedsModel.get(row).url;
+        feedEditRow = row;
+    }
+
+    function startRegexEdit(row) {
+        finishRegexEdit();
+        regexEditText = regexModel.get(row).pattern;
+        regexEditRow = row;
+    }
+
+    // Takes the change over; an invalid one stays open and says why.
+    function finishFeedEdit() {
+        if (feedEditRow < 0)
+            return;
+        var url = changedFeed();
+        if (url === "") {
+            showFeedEditProblem = true;
+            return;
+        }
+        feedsModel.setProperty(feedEditRow, "url", url);
+        feedEditRow = -1;
+        updateFeedsConfig();
+    }
+
+    function finishRegexEdit() {
+        if (regexEditRow < 0)
+            return;
+        var pattern = changedRegex();
+        if (pattern === "")
+            return;
+        regexModel.setProperty(regexEditRow, "pattern", pattern);
+        regexEditRow = -1;
+        updateRegexConfig();
+    }
+
+    function cancelFeedEdit() {
+        feedEditRow = -1;
+        updateFeedsConfig();
+    }
+
+    function cancelRegexEdit() {
+        regexEditRow = -1;
+        updateRegexConfig();
+    }
+
+    function removeFeed(row) {
+        feedsModel.remove(row);
+        if (feedEditRow > row)
+            feedEditRow--;
+        updateFeedsConfig();
+    }
+
+    function removeRegex(row) {
+        regexModel.remove(row);
+        if (regexEditRow > row)
+            regexEditRow--;
+        updateRegexConfig();
+    }
+
+    // A list entry: its text with an edit and a remove button, or, while it is
+    // being changed, a field with a button to apply and one to discard the change.
+    component EntryDelegate: QQC2.ItemDelegate {
+        id: entry
+
+        property string entryText
+        property string editName
+        property string removeName
+        property bool editing
+        // The changed text so far.
+        property string draftText
+        property bool changeValid
+        signal editRequested
+        signal removeRequested
+        signal changeTyped(string text)
+        signal changeDone
+        signal changeDropped
+        // The user went on to something else.
+        signal changeLeft
+
+        hoverEnabled: true
+        // The list makes a row anew when it scrolls back into view, so the text
+        // comes from the page and the focus only from the edit button.
+        onEditingChanged: showDraft()
+        Component.onCompleted: showDraft()
+
+        function showDraft() {
+            if (editing)
+                editField.text = draftText;
+        }
+
+        // Back to the edit button once the field is gone; while it is still
+        // there, something is wrong with its text.
+        function moveFocus() {
+            (editing ? editField : editButton).forceActiveFocus();
+        }
+
+        function done() {
+            changeDone();
+            moveFocus();
+        }
+
+        function dropped() {
+            changeDropped();
+            moveFocus();
+        }
+
+        contentItem: RowLayout {
+            spacing: Kirigami.Units.mediumSpacing
+
+            QQC2.Label {
+                visible: !entry.editing
+                text: entry.entryText
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                verticalAlignment: Text.AlignVCenter
+            }
+            EntryButton {
+                id: editButton
+                visible: !entry.editing
+                icon.name: "document-edit"
+                text: entry.editName
+                onClicked: {
+                    entry.editRequested();
+                    entry.moveFocus();
+                }
+            }
+            EntryButton {
+                visible: !entry.editing
+                icon.name: "edit-delete"
+                text: entry.removeName
+                onClicked: entry.removeRequested()
+            }
+            QQC2.TextField {
+                id: editField
+                visible: entry.editing
+                Layout.fillWidth: true
+                Accessible.name: entry.editName
+                onTextEdited: entry.changeTyped(text)
+                onActiveFocusChanged: {
+                    if (!activeFocus && entry.editing)
+                        entry.changeLeft();
+                }
+                // Handled here, or the settings window would take them and close.
+                Keys.onReturnPressed: entry.done()
+                Keys.onEnterPressed: entry.done()
+                Keys.onEscapePressed: entry.dropped()
+            }
+            EntryButton {
+                visible: entry.editing
+                enabled: entry.changeValid
+                icon.name: "dialog-ok-apply"
+                text: i18n("Apply Change")
+                onClicked: entry.done()
+            }
+            EntryButton {
+                visible: entry.editing
+                icon.name: "dialog-cancel"
+                text: i18n("Discard Change")
+                onClicked: entry.dropped()
+            }
+        }
+    }
+
+    component EntryButton: QQC2.ToolButton {
+        display: QQC2.AbstractButton.IconOnly
+        Accessible.name: text
+        QQC2.ToolTip.visible: hovered || visualFocus
+        QQC2.ToolTip.text: text
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
+        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5
     }
 
     // Fixed 5px inset on all four sides. The ColumnLayout — unlike the
@@ -288,35 +501,24 @@ Item {
                             model: feedsModel
                             boundsBehavior: Flickable.StopAtBounds
 
-                            delegate: QQC2.ItemDelegate {
-                                id: feedDelegate
-                                width: feedsListView.width
-                                hoverEnabled: true
-
-                                contentItem: RowLayout {
-                                    spacing: Kirigami.Units.mediumSpacing
-
-                                    QQC2.Label {
-                                        text: model.url
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    QQC2.ToolButton {
-                                        icon.name: "edit-delete"
-                                        text: i18n("Remove Source")
-                                        display: QQC2.AbstractButton.IconOnly
-                                        Accessible.name: text
-                                        QQC2.ToolTip.visible: parent.parent.hovered || hovered || visualFocus
-                                        QQC2.ToolTip.text: text
-                                        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-                                        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5
-                                        onClicked: {
-                                            feedsModel.remove(index);
-                                            page.updateFeedsConfig();
-                                        }
-                                    }
+                            delegate: EntryDelegate {
+                                width: ListView.view.width
+                                entryText: model.url
+                                editName: i18n("Edit Source")
+                                removeName: i18n("Remove Source")
+                                editing: index === page.feedEditRow
+                                draftText: page.feedEditText
+                                changeValid: page.feedEditText.trim() !== ""
+                                onEditRequested: page.startFeedEdit(index)
+                                onRemoveRequested: page.removeFeed(index)
+                                onChangeTyped: text => {
+                                    page.feedEditText = text;
+                                    page.showFeedEditProblem = false;
+                                    page.updateFeedsConfig();
                                 }
+                                onChangeDone: page.finishFeedEdit()
+                                onChangeLeft: page.showFeedEditProblem = true
+                                onChangeDropped: page.cancelFeedEdit()
                             }
 
                             QQC2.Label {
@@ -355,11 +557,13 @@ Item {
                 }
 
                 QQC2.Label {
+                    readonly property bool feedKnown: page.pendingFeedDuplicate || page.editedFeedDuplicate
+
                     Layout.fillWidth: true
                     wrapMode: Text.Wrap
                     color: Kirigami.Theme.negativeTextColor
-                    visible: page.pendingFeedDuplicate || (page.showFeedProblem && page.pendingFeedUrl === "")
-                    text: page.pendingFeedDuplicate ? i18n("This feed is already in the list.") : i18n("This is not a web address. A feed address looks like https://example.org/feed.")
+                    visible: feedKnown || (page.showFeedProblem && page.pendingFeedUrl === "") || (page.showFeedEditProblem && page.feedEditRow >= 0 && page.editedFeedUrl === "")
+                    text: feedKnown ? i18n("This feed is already in the list.") : i18n("This is not a web address. A feed address looks like https://example.org/feed.")
                 }
             }
         }
@@ -407,35 +611,22 @@ Item {
                             model: regexModel
                             boundsBehavior: Flickable.StopAtBounds
 
-                            delegate: QQC2.ItemDelegate {
-                                id: regexDelegate
-                                width: regexListView.width
-                                hoverEnabled: true
-
-                                contentItem: RowLayout {
-                                    spacing: Kirigami.Units.mediumSpacing
-
-                                    QQC2.Label {
-                                        text: model.pattern
-                                        Layout.fillWidth: true
-                                        elide: Text.ElideRight
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    QQC2.ToolButton {
-                                        icon.name: "edit-delete"
-                                        text: i18n("Remove Pattern")
-                                        display: QQC2.AbstractButton.IconOnly
-                                        Accessible.name: text
-                                        QQC2.ToolTip.visible: parent.parent.hovered || hovered || visualFocus
-                                        QQC2.ToolTip.text: text
-                                        Layout.preferredWidth: Kirigami.Units.gridUnit * 1.5
-                                        Layout.preferredHeight: Kirigami.Units.gridUnit * 1.5
-                                        onClicked: {
-                                            regexModel.remove(index);
-                                            page.updateRegexConfig();
-                                        }
-                                    }
+                            delegate: EntryDelegate {
+                                width: ListView.view.width
+                                entryText: model.pattern
+                                editName: i18n("Edit Pattern")
+                                removeName: i18n("Remove Pattern")
+                                editing: index === page.regexEditRow
+                                draftText: page.regexEditText
+                                changeValid: page.regexEditText.trim() !== ""
+                                onEditRequested: page.startRegexEdit(index)
+                                onRemoveRequested: page.removeRegex(index)
+                                onChangeTyped: text => {
+                                    page.regexEditText = text;
+                                    page.updateRegexConfig();
                                 }
+                                onChangeDone: page.finishRegexEdit()
+                                onChangeDropped: page.cancelRegexEdit()
                             }
 
                             QQC2.Label {
@@ -467,6 +658,14 @@ Item {
                         enabled: newRegexInput.text.trim() !== ""
                         onClicked: page.addRegex()
                     }
+                }
+
+                QQC2.Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    color: Kirigami.Theme.negativeTextColor
+                    visible: page.editedRegexDuplicate
+                    text: i18n("This word is already in the list.")
                 }
 
                 QQC2.Label {

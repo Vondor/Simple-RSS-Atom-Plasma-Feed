@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rssreader\n"
 "Report-Msgid-Bugs-To: dev@serpentsoftware.de\n"
-"POT-Creation-Date: 2026-12-29 17:29+0000\n"
+"POT-Creation-Date: 2026-12-30 13:24+0000\n"
 "PO-Revision-Date: 2026-07-23 13:29+0000\n"
 "Last-Translator: Fabian Drywa <dev@serpentsoftware.de>\n"
 "Language-Team: English\n"
@@ -20,6 +20,14 @@ msgstr ""
 #: contents/config/config.qml
 msgid "General"
 msgstr "General"
+
+#: contents/ui/configGeneral.qml
+msgid "Apply Change"
+msgstr "Apply Change"
+
+#: contents/ui/configGeneral.qml
+msgid "Discard Change"
+msgstr "Discard Change"
 
 #: contents/ui/configGeneral.qml
 msgid "Widget Title:"
@@ -40,6 +48,10 @@ msgstr "Show the search field"
 #: contents/ui/configGeneral.qml
 msgid "RSS Feed Sources:"
 msgstr "RSS Feed Sources:"
+
+#: contents/ui/configGeneral.qml
+msgid "Edit Source"
+msgstr "Edit Source"
 
 #: contents/ui/configGeneral.qml
 msgid "Remove Source"
@@ -70,6 +82,10 @@ msgid "Hide Articles Matching:"
 msgstr "Hide Articles Matching:"
 
 #: contents/ui/configGeneral.qml
+msgid "Edit Pattern"
+msgstr "Edit Pattern"
+
+#: contents/ui/configGeneral.qml
 msgid "Remove Pattern"
 msgstr "Remove Pattern"
 
@@ -80,6 +96,10 @@ msgstr "No articles are hidden."
 #: contents/ui/configGeneral.qml
 msgid "Add a word…"
 msgstr "Add a word…"
+
+#: contents/ui/configGeneral.qml
+msgid "This word is already in the list."
+msgstr "This word is already in the list."
 
 #: contents/ui/configGeneral.qml
 msgid "Articles whose title or source contains one of these words are hidden. Upper and lower case do not matter. Regular expressions work too."
