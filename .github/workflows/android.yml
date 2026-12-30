@@ -151,6 +151,10 @@ jobs:
           - { android: "9, half 2", api: 28, half: 2 }
           - { android: "16, half 1", api: 36, half: 1 }
           - { android: "16, half 2", api: 36, half: 2 }
+          # Since the second edition of Android 16 widgets with a list are sent in
+          # another way; that edition has no plain image, so its successor stands for it.
+          - { android: "17, half 1", api: "37.0", half: 1 }
+          - { android: "17, half 2", api: "37.0", half: 2 }
     steps:
       - uses: actions/checkout@v5
         with:
