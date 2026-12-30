@@ -8,7 +8,7 @@
 
 [Deutsch](#datenschutzerklärung-für-simple-rss-feed)
 
-This text is about the Android app "Simple RSS Feed" (`io.github.vondor.simplerssfeed`).
+This text is about the Android app "Simple RSS Feed" (`de.serpentsoftware.simplerssfeed`).
 
 **In short:** no login, no ads, no tracking. The app sends nothing to its maker. It connects only to the feeds in your list.
 
@@ -63,7 +63,7 @@ Date of this text: OPEN, set when it is published.
 > - **Datenschutzprüfung**, auch zur Rechtsgrundlage für den voreingestellten Feed: Ein neues Widget ruft kde.org ab, bevor jemand einen Feed gewählt hat.
 > - **Wo der Text steht:** Google will ihn unter einer öffentlichen Webadresse und, klar als Datenschutzerklärung bezeichnet, in der App.
 
-Dieser Text gilt für die Android-App „Simple RSS Feed“ (`io.github.vondor.simplerssfeed`).
+Dieser Text gilt für die Android-App „Simple RSS Feed“ (`de.serpentsoftware.simplerssfeed`).
 
 **Kurz gesagt:** keine Anmeldung, keine Werbung, kein Tracking. Die App schickt nichts an ihren Entwickler. Sie verbindet sich nur mit den Feeds in deiner Liste.
 
