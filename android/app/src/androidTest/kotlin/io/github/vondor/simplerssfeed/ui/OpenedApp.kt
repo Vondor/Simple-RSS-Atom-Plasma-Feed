@@ -15,9 +15,13 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.vondor.simplerssfeed.MainActivity
@@ -32,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import java.io.File
 import java.util.Calendar
 
@@ -129,6 +134,25 @@ internal class OpenedApp(
         vararg values: Any,
     ) = waitFor(hasText(text(id, *values)))
 
+    /**
+     * Waits until the list on the screen has the text, then goes back to its top.
+     * A list builds only what fits on the screen, so [waitFor] misses what is further down.
+     */
+    fun waitInList(matcher: SemanticsMatcher) {
+        val list = rule.onNode(hasScrollToNodeAction())
+        rule.waitUntil("a list with a node that ${matcher.description}", WAIT_MS) {
+            try {
+                list.performScrollToNode(matcher)
+                true
+            } catch (_: AssertionError) {
+                false
+            } catch (_: IllegalStateException) {
+                false
+            }
+        }
+        list.performScrollToIndex(0)
+    }
+
     /** Waits for something that is not on the screen, such as a file. */
     fun waitUntil(ready: () -> Boolean) = rule.waitUntil(WAIT_MS, ready)
 
@@ -150,7 +174,8 @@ internal class OpenedApp(
                 ).fetchSemanticsNodes()
                 .last()
                 .boundsInRoot
-        val least = with(rule.density) { TOUCH.toPx() } - 1
+        // Not the rule's: it is from before a test changed the phone.
+        val least = with(controls.first().layoutInfo.density) { TOUCH.toPx() } - 1
         val small =
             controls
                 // A row cut off by the edge of the screen has its full size once it is scrolled there.
@@ -162,6 +187,36 @@ internal class OpenedApp(
                 }.filter { it.touchBoundsInRoot.run { width < least || height < least } }
         assertEquals("controls that are too small", emptyList<String>(), small.map { name(it) + it.touchBoundsInRoot })
     }
+
+    /** Fails when a text on the page ends too early. What is typed can be scrolled inside its field. */
+    fun checkNothingIsCutOff() {
+        val texts =
+            rule
+                .onAllNodes(
+                    SemanticsMatcher.keyIsDefined(SemanticsActions.GetTextLayoutResult) and !hasSetTextAction(),
+                    useUnmergedTree = true,
+                ).fetchSemanticsNodes()
+        assertTrue("no text on the page", texts.isNotEmpty())
+        val cut =
+            rule.runOnIdle {
+                texts.filter { node ->
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+                    layouts.any(::isCutOff)
+                }
+            }
+        assertEquals("cut off", emptyList<String>(), cut.map { name(it) })
+    }
+
+    /**
+     * Not hasVisualOverflow: it compares the text's place with the width that the
+     * text might have used, and so holds for every text that is shorter than its line.
+     */
+    private fun isCutOff(text: TextLayoutResult): Boolean =
+        text.didOverflowHeight ||
+            (0 until text.lineCount).any {
+                text.isLineEllipsized(it) || text.getLineRight(it) - text.getLineLeft(it) > text.size.width + 1
+            }
 
     private fun name(node: SemanticsNode): String {
         val config = node.config

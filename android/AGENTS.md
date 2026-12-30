@@ -42,6 +42,13 @@ Android shows the first, empty layout in all widgets for a moment when the app s
 
 The phone's list of widgets shows `widget_preview_image.xml` up to Android 11 and `widget_preview.xml` from Android 12 on; from Android 15 on `WidgetPreview` also hands the latter over, as home screens prefer that.
 
+## Accessibility
+
+- **Colours** are the fixed ones of `ui/Theme.kt`, never Android's dynamic colours from the wallpaper: only so `ColorsTest` and `WidgetColorsTest` can vouch for the contrast, 4.5:1 for text and 3:1 for the frames of fields and the focus.
+- **Large text** (`LARGE_TEXT`, above 1.3 times the normal size): no line limit on a page, and the buttons beside a field go below it. In the widget, titles of articles get all their lines and its own title up to six; a widget too low for that shows one line above the list. The full list in the app always has the whole title.
+- **Screen readers:** a message that appears later goes into `Announced`, which has to be on the page before the message. Android has no reliable way to announce anything from a home screen widget; its refresh sign only has a name.
+- **Keyboard:** what can be pressed gets its focus ring from the theme (`ripple()`), and in the widget from `drawable/widget_touch.xml`. Text without a button near it needs `reachable` or `scrolledByKeys`, or nobody can scroll to it without touching the screen.
+
 ## Languages
 
 English, German, Klingon (`tlh`) and Quenya (`qya`); `language/AppLanguage.kt` lists them, `language/Languages.kt` keeps the choice and gives out the texts. A phone in any other language shows English. From Android 13 on Android stores the choice (`LocaleManager`), before that the app does.

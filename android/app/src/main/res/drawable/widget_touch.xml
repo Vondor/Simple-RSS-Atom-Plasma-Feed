@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<!-- Behind what can be touched: a shade under the finger, a frame around what a keyboard has reached. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?android:attr/colorControlHighlight">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <selector>
+            <item android:state_focused="true">
+                <shape>
+                    <stroke
+                        android:width="2dp"
+                        android:color="@color/widget_button" />
+                    <corners android:radius="8dp" />
+                </shape>
+            </item>
+            <item android:drawable="@android:color/transparent" />
+        </selector>
+    </item>
+</ripple>

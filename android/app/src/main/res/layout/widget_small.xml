@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     android:id="@+id/widget_small"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/selectableItemBackgroundBorderless"
+    android:background="@drawable/widget_touch_small"
     android:gravity="center"
     android:orientation="vertical">
 

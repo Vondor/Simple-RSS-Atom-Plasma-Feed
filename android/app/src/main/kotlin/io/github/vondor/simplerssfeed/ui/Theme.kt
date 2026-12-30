@@ -5,10 +5,13 @@ package io.github.vondor.simplerssfeed.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalRippleThemeConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleDefaults
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 
 // The approved screens' colours, which are the ones of Plasma's Breeze theme.
@@ -41,7 +44,10 @@ internal val DarkColors: ColorScheme =
         line = Color(0x1FFFFFFF),
     )
 
-/** @param line of fields and between rows */
+/**
+ * @param blue also marks what a keyboard has reached: a ring in it, with one of [onBlue] inside
+ * @param line between rows and around buttons, which their text shows as well
+ */
 private fun colors(
     base: ColorScheme,
     page: Color,
@@ -55,6 +61,8 @@ private fun colors(
 ) = base.copy(
     primary = blue,
     onPrimary = onBlue,
+    secondary = blue,
+    onSecondary = onBlue,
     background = page,
     onBackground = text,
     surface = page,
@@ -67,7 +75,20 @@ private fun colors(
     outlineVariant = line,
 )
 
-/** Light or dark like the phone. */
+/** Around a line to type in. Nothing else shows where it is, so it needs 3:1; the pictures' line had 1.3:1. */
+internal val ColorScheme.fieldFrame: Color
+    get() = if (background == LightColors.background) Color(0xFF85898D) else Color(0xFF70757A)
+
+/**
+ * Light or dark like the phone. The colours are always these, never the ones
+ * Android 12 and newer take from the wallpaper: only so their contrast is certain.
+ */
 @Composable
 internal fun AppTheme(content: @Composable () -> Unit) =
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)
+    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors) {
+        // The usual sign of the focus, a tenth of a shade, is too weak to be seen.
+        CompositionLocalProvider(
+            LocalRippleThemeConfiguration provides RippleDefaults.InsetFocusRingThemeConfiguration,
+            content = content,
+        )
+    }

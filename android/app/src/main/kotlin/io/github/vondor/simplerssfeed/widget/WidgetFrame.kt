@@ -38,7 +38,7 @@ internal class WidgetFrame(
             RemoteViews(views(forms.landscape), views(forms.portrait))
         }
 
-    private fun views(form: WidgetForm): RemoteViews = if (form.isIcon) icon(form) else list(form)
+    private fun views(shape: WidgetShape): RemoteViews = if (shape.form.isIcon) icon(shape.form) else list(shape)
 
     private fun icon(form: WidgetForm): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_small)
@@ -54,7 +54,8 @@ internal class WidgetFrame(
         return views
     }
 
-    private fun list(form: WidgetForm): RemoteViews {
+    private fun list(shape: WidgetShape): RemoteViews {
+        val form = shape.form
         // The same layout under two names: with the other name Android builds the
         // list anew, so the next page starts at its top and not where the last one ended.
         val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
@@ -64,7 +65,7 @@ internal class WidgetFrame(
         views.removeAllViews(R.id.widget_beside)
         views.removeAllViews(R.id.widget_below)
         val isShort = form.hasOneLine
-        val parts = listOfNotNull(title(form), search().takeIf { hasSearch }, updated(isShort))
+        val parts = listOfNotNull(title(shape), search().takeIf { hasSearch }, updated(isShort))
         val shown = if (isShort) listOf(failure(short = true) ?: parts[0]) else parts
         shown.forEachIndexed { index, part ->
             views.addView(if (index == 0) R.id.widget_beside else R.id.widget_below, part)
@@ -92,11 +93,11 @@ internal class WidgetFrame(
         return views
     }
 
-    private fun title(form: WidgetForm): RemoteViews? =
+    private fun title(shape: WidgetShape): RemoteViews? =
         content.title.takeIf { it.isNotEmpty() }?.let { title ->
             part(R.layout.widget_title).apply {
                 setTextViewText(R.id.widget_title, title)
-                if (form.hasOneLine) setInt(R.id.widget_title, "setMaxLines", 1)
+                setInt(R.id.widget_title, "setMaxLines", if (shape.form.hasOneLine) 1 else shape.titleLines)
             }
         }
 
