@@ -1,16 +1,16 @@
 name: Android
 
-# Checks of the Android app (android/AGENTS.md). Runs only when the app, the
-# widget's feed reading or translations it copies, a script it needs, the licence text it shows, or this file changes. Of those,
-# a change of the widget runs only the quick job that compares the copies. So none
-# of these jobs may become a required check in the main ruleset: a pull request
-# for the widget would then wait for them forever.
+# Checks of the Android app (android/AGENTS.md). They run only when the app or
+# something it needs changes (ci/changed-parts.sh, D-034); a change of the widget's
+# feed reading or translations runs only the quick job that compares the copies.
+# On a pull request this is decided per job and not with "paths": the check
+# "Android: all checks" can be required only if it always has a result. No other
+# job of this file may be required.
 on:
   push:
     branches: [main]
     paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", "ci/build-version.sh", "ci/changed-parts.sh", "LICENSE", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", "contents/ui/feedparser.js", "ci/test-parser.py", "translate/*.po", "ci/build-version.sh", "ci/changed-parts.sh", "LICENSE", ".github/workflows/android.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       app: ${{ steps.parts.outputs.app }}
+      copies: ${{ steps.parts.outputs.copies }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,8 +46,31 @@ jobs:
           BEFORE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: sh ../ci/changed-parts.sh "${BEFORE}" | tee -a "${GITHUB_OUTPUT}"
 
+  all-checks:
+    # The one check of this file that the ruleset requires. It always runs,
+    # because a job that is left out has no result under the names of its
+    # matrix. A new job belongs into this list.
+    name: "Android: all checks"
+    needs: [changes, core, app, emulator]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Nothing is checked out here, so there is no folder android/.
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - name: No check failed or was stopped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          case " $RESULTS " in *" failure "* | *" cancelled "*) exit 1 ;; esac
+
   core:
     name: "Android: core tests"
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.outputs.app != 'false' || needs.changes.outputs.copies != 'false') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -114,15 +138,20 @@ jobs:
   emulator:
     name: "Android: starts on Android ${{ matrix.android }}"
     needs: changes
-    if: ${{ !cancelled() && needs.changes.outputs.app != 'false' }}
+    # Not again after the merge: the pull request was tested merged with main.
+    if: ${{ !cancelled() && github.event_name != 'push' && needs.changes.outputs.app != 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { android: 9, api: 28 }
-          - { android: 16, api: 36 }
+          # Two machines share the tests of one phone, because some machines
+          # need twice as long as others.
+          - { android: "9, half 1", api: 28, half: 1 }
+          - { android: "9, half 2", api: 28, half: 2 }
+          - { android: "16, half 1", api: 36, half: 1 }
+          - { android: "16, half 2", api: 36, half: 2 }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -139,18 +168,18 @@ jobs:
       - name: Build
         run: sh tools/gradle.sh --console=plain :app:assembleDebug :app:assembleDebugAndroidTest
       - name: Start test
-        run: sh tools/emulator-test.sh ${{ matrix.api }}
+        run: sh tools/emulator-test.sh ${{ matrix.api }} ${{ matrix.half }}
       # Also when all is well: how the widget looks, and how long its updates took.
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: android-widget-${{ matrix.android }}
+          name: android-widget-${{ matrix.api }}-${{ matrix.half }}
           path: android/build/widget-test-*/
           if-no-files-found: warn
       - uses: actions/upload-artifact@v6
         if: failure()
         with:
-          name: android-start-test-${{ matrix.android }}
+          name: android-start-test-${{ matrix.api }}-${{ matrix.half }}
           path: |
             android/build/emulator-*.log
             android/app/build/reports/androidTests/

@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     android:id="@+id/article"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/selectableItemBackground"
+    android:background="@drawable/widget_touch"
     android:minHeight="48dp"
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
@@ -26,7 +26,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
         style="@style/WidgetSmall"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
         android:paddingTop="2dp" />
 </LinearLayout>

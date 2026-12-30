@@ -96,10 +96,16 @@ internal data class WidgetSizes(
     }
 }
 
-/** The forms for both sizes; Android picks the one it needs. */
+/** @property titleLines how many lines the title may have in a form with more than one line above the list */
+internal data class WidgetShape(
+    val form: WidgetForm,
+    val titleLines: Int = 2,
+)
+
+/** The shapes for both sizes; Android picks the one it needs. */
 internal data class WidgetForms(
-    val portrait: WidgetForm,
-    val landscape: WidgetForm,
+    val portrait: WidgetShape,
+    val landscape: WidgetShape,
 ) {
     companion object {
         /** The forms by size alone, then made smaller by [room] where the texts take too much of it. */

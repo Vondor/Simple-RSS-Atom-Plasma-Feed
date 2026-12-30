@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.vondor.simplerssfeed.BuildConfig
 import io.github.vondor.simplerssfeed.R
@@ -47,6 +49,7 @@ internal fun AboutScreen(
                 Text(
                     stringResource(R.string.app_name),
                     style = Styles.heading,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
                 )
                 SmallText(stringResource(R.string.app_version, BuildConfig.VERSION_NAME))
@@ -75,12 +78,13 @@ private fun AboutRow(
 @Composable
 internal fun PrivacyScreen(onBack: () -> Unit) =
     PageFrame(stringResource(R.string.app_privacy), onBack) {
+        val scroll = rememberScrollState()
         Column(
             modifier =
                 Modifier
-                    .verticalScroll(
-                        rememberScrollState(),
-                    ).padding(horizontal = SIDE)
+                    .scrolledByKeys(scroll)
+                    .verticalScroll(scroll)
+                    .padding(horizontal = SIDE)
                     .padding(bottom = 24.dp),
         ) {
             listOf(
@@ -104,7 +108,11 @@ internal fun LicenceScreen(onBack: () -> Unit) {
     }
     val (permission, licence) = texts
     PageFrame(stringResource(R.string.app_licence), onBack) {
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = SIDE)) {
+        val list = rememberLazyListState()
+        LazyColumn(
+            state = list,
+            modifier = Modifier.fillMaxSize().scrolledByKeys(list).padding(horizontal = SIDE),
+        ) {
             item {
                 Text(
                     stringResource(R.string.app_licence_text),
@@ -130,7 +138,11 @@ internal fun LibrariesScreen(onBack: () -> Unit) {
         value = withContext(Dispatchers.IO) { listOf(LicenceText.APACHE, LicenceText.BSD).map { context.read(it) } }
     }
     PageFrame(stringResource(R.string.app_libraries), onBack) {
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(horizontal = SIDE)) {
+        val list = rememberLazyListState()
+        LazyColumn(
+            state = list,
+            modifier = Modifier.fillMaxSize().scrolledByKeys(list).padding(horizontal = SIDE),
+        ) {
             item {
                 Text(
                     stringResource(R.string.app_libraries_text),
