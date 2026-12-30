@@ -33,6 +33,10 @@ class Stop(Exception):
     """The upload cannot go on; the text says why and what to do."""
 
 
+class NoApp(Exception):
+    """Google Play does not know the app yet."""
+
+
 class Refused(Exception):
     """Google's answer to a request it did not accept."""
 
@@ -47,15 +51,19 @@ def ask(method, url, token=None, body=None, kind="application/json"):
         request.add_header("Authorization", f"Bearer {token}")
     try:
         with urllib.request.urlopen(request, timeout=300) as answer:
-            return json.loads(answer.read() or b"{}")
+            try:
+                return json.loads(answer.read() or b"{}")
+            except ValueError:
+                raise Stop("Google gave an answer that is not understood. Try again later.") from None
     except urllib.error.HTTPError as error:
         text = error.read().decode(errors="replace")
         try:
-            found = json.loads(text)["error"]
-            text = found["message"] if isinstance(found, dict) else found
-        except (ValueError, KeyError, TypeError):
+            found = json.loads(text)
+            # The sign-in and the app interface word their errors differently.
+            text = found.get("error_description") or found["error"]["message"]
+        except (ValueError, KeyError, TypeError, AttributeError):
             pass
-        raise Refused(error.code, text) from None
+        raise Refused(error.code, " ".join(text.split())) from None
     except OSError as error:
         raise Stop(f"Google did not answer: {error}. Try again later.") from None
 
@@ -95,7 +103,18 @@ def sign_in():
 def release(package, token, bundle, version, code, status):
     """One edit: everything in it counts only once it is committed."""
     edits = f"androidpublisher/v3/applications/{package}/edits"
-    edit = ask("POST", f"{API}/{edits}", token, b"{}")["id"]
+    try:
+        edit = ask("POST", f"{API}/{edits}", token, b"{}")["id"]
+    except Refused as error:
+        # Only here: later a 404 means something else, such as an edit that has expired.
+        if error.status == 404:
+            raise NoApp from None
+        raise
+    # A stopped run can be started again when a newer version is out already.
+    for track in ask("GET", f"{API}/{edits}/{edit}/tracks", token).get("tracks", []):
+        codes = [int(one) for each in track.get("releases", []) for one in each.get("versionCodes", [])]
+        if track["track"] == TRACK and max(codes, default=0) > code:
+            raise Stop(f"Google Play already has a newer version than {version}. Nothing was changed. Start a new beta instead.")
     known = ask("GET", f"{API}/{edits}/{edit}/bundles", token).get("bundles", [])
     if not any(one["versionCode"] == code for one in known):
         path = f"{API}/upload/{edits}/{edit}/bundles?uploadType=media"
@@ -104,7 +123,8 @@ def release(package, token, bundle, version, code, status):
             raise Stop(f"The bundle has the version code {given}, not {code}. Nothing was released.")
     track = {"track": TRACK, "releases": [{"name": version, "versionCodes": [str(code)], "status": status}]}
     ask("PUT", f"{API}/{edits}/{edit}/tracks/{TRACK}", token, json.dumps(track).encode())
-    ask("POST", f"{API}/{edits}/{edit}:commit", token, b"")
+    # Without the last part Google would cancel a review that is under way for the app.
+    ask("POST", f"{API}/{edits}/{edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW", token, b"")
 
 
 def upload(package, bundle, version, code):
@@ -120,14 +140,13 @@ def upload(package, bundle, version, code):
             say(f"::warning::{version} is in Google Play's internal test as a draft, because the app's set-up in the "
                 "Play Console is not finished. Open Internal testing there and release it with one click.")
             return
+    except NoApp:
+        say(f"::warning::Google Play has no app {package} yet, so nothing was uploaded. The first version goes in "
+            f"by hand. {HELP}")
+        return
     except Refused as error:
-        if error.status == 404:
-            say(f"::warning::Google Play has no app {package} yet, so nothing was uploaded. The first version goes in "
-                f"by hand. {HELP}")
-            return
-        if error.status in (401, 403):
-            raise Stop(f"The service account may not release this app: {error.text} {HELP}") from None
-        raise Stop(f"Google Play refused {version}: {error}") from None
+        hint = f" Perhaps the service account may not release this app. {HELP}" if error.status in (401, 403) else ""
+        raise Stop(f"Google Play refused {version} ({error}).{hint}") from None
     say(f"{version} is in Google Play's internal test. Phones get it as an update, sometimes only after a while.")
 
 

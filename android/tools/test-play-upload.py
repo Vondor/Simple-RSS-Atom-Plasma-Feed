@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 import urllib.parse
 
@@ -52,12 +53,16 @@ class Google(http.server.BaseHTTPRequestHandler):
             return self.refuse(401, "Who are you?")
         if play.get("no_app"):
             return self.refuse(404, "Package not found: de.serpentsoftware.simplerssfeed.")
+        if path in play.get("lost", ()):
+            return self.refuse(404, "Edit not found\nor expired.")
         if play.get("no_right"):
             return self.refuse(403, "The caller does not have permission")
         what = (self.command, path)
         if what == ("POST", EDITS):
             play["edit"] = {"bundles": list(play["bundles"])}
             return self.answer(200, {"id": "7"})
+        if what == ("GET", f"{EDITS}/7/tracks"):
+            return self.answer(200, {"tracks": [play["track"], {"track": "production"}]} if "track" in play else {})
         if what == ("GET", f"{EDITS}/7/bundles"):
             known = play["edit"]["bundles"]
             return self.answer(200, {"bundles": [{"versionCode": one} for one in known]} if known else {})
@@ -70,7 +75,7 @@ class Google(http.server.BaseHTTPRequestHandler):
         if what == ("PUT", f"{EDITS}/7/tracks/internal"):
             play["edit"]["track"] = json.loads(body)
             return self.answer(200, {})
-        if what == ("POST", f"{EDITS}/7:commit"):
+        if what == ("POST", f"{EDITS}/7:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"):
             one = play["edit"]["track"]["releases"][0]
             if play.get("draft_app") and one["status"] != "draft":
                 return self.refuse(400, "Only releases with status draft may be created on draft app.")
@@ -138,7 +143,11 @@ class PlayUploadTest(unittest.TestCase):
         plain = lambda text: base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
         self.assertEqual("RS256", json.loads(plain(head))["alg"])
         self.assertEqual("robot@example.org", json.loads(plain(claims))["iss"])
-        self.assertEqual("https://www.googleapis.com/auth/androidpublisher", json.loads(plain(claims))["scope"])
+        said = json.loads(plain(claims))
+        self.assertEqual("https://www.googleapis.com/auth/androidpublisher", said["scope"])
+        self.assertEqual(f"{self.url}/token", said["aud"])
+        self.assertTrue(0 <= time.time() - said["iat"] < 60 and 0 < said["exp"] - said["iat"] <= 3600)
+        self.assertEqual(["urn:ietf:params:oauth:grant-type:jwt-bearer"], self.play["asked"]["grant_type"])
         public, file = pathlib.Path(self.folder.name, "public.pem"), pathlib.Path(self.folder.name, "signature")
         subprocess.run(["openssl", "pkey", "-in", self.key, "-pubout", "-out", public], check=True)
         file.write_bytes(plain(signature))
@@ -158,7 +167,7 @@ class PlayUploadTest(unittest.TestCase):
 
     def test_an_app_that_is_not_set_up_gets_a_draft(self):
         self.play["draft_app"] = True
-        self.assertIn("as a draft", self.works())
+        self.assertRegex(self.works(), "^::warning::.*as a draft")
         self.assertEqual("draft", self.released()[0]["status"])
 
     def test_before_the_first_upload_by_hand_it_says_so_and_goes_on(self):
@@ -169,12 +178,25 @@ class PlayUploadTest(unittest.TestCase):
         self.play["no_right"] = True
         self.stops("may not release this app")
 
+    def test_only_an_unknown_app_counts_as_the_first_time(self):
+        for path in ("/tracks", "/bundles", ":commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW"):
+            self.play["lost"] = [f"{EDITS}/7{path}"]
+            self.stops("404: Edit not found or expired.")
+
+    def test_a_newer_version_stays(self):
+        newer = {"track": "internal", "releases": [{"versionCodes": ["26123101"], "status": "completed"}]}
+        self.play.update(bundles=[26123005, 26123101], track=newer)
+        done = self.call()
+        self.assertEqual(1, done.returncode)
+        self.assertIn("already has a newer version", done.stderr)
+        self.assertEqual(newer, self.play["track"])
+
     def test_a_wrong_key_stops_it(self):
         self.stops("not the key file", account="{}")
         self.stops("not the key file", account="hello")
         self.stops("is damaged", account=json.dumps({**self.account, "private_key": "x"}))
         self.play["bad_key"] = True
-        self.stops("does not accept the service account's key")
+        self.stops("Invalid JWT Signature.")
 
     def test_another_version_code_is_not_released(self):
         self.stops("not 26123006", code="26123006")

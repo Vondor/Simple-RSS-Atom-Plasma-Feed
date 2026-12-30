@@ -49,7 +49,7 @@ if ! keytool -exportcert -keystore "${SIGNING_KEYSTORE}" -storepass:env SIGNING_
 fi
 got=$(sha256sum < "${work}/key.cer" | cut -c 1-64)
 [ "${got}" = "${want}" ] ||
-    fail "Nothing was signed: this is another key. Its fingerprint is ${got}, but android/release-key.sha256 says ${want}. Use the one that signs your other apps, see 'Once: the key' in android/RELEASE.md."
+    fail "Nothing was signed: this is another key. Its fingerprint is ${got}, but android/release-key.sha256 says ${want}. Use the one made for this app, see 'Once: the key' in android/RELEASE.md."
 
 if [ "${kind}" = apk ]; then
     tools="${ANDROID_HOME:-}/build-tools/36.0.0"

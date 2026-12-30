@@ -4,7 +4,7 @@ You start the workflow "Release" by hand. GitHub builds the app and, after you a
 
 ## Once: the key
 
-The app is signed with the SerpentSoftware key, the one that already signs the owner's other apps (`upload.jks`). No new key is needed. Android installs an update from GitHub only if it has the same signature as the version on the phone, so this key has to be kept for as long as the apps exist. **If it is lost, everyone who installed the app from GitHub must remove it, with all widgets and feeds, to get the next version.** Whoever has key and passwords can make false updates.
+The app has a key of its own, which signs no other app, so a stolen key harms one app at most. Android installs an update from GitHub only if it has the same signature as the version on the phone, so the key has to be kept for as long as the app exists. **If it is lost, everyone who installed the app from GitHub must remove it, with all widgets and feeds, to get the next version.** Whoever has key and passwords can make false updates.
 
 An ordinary secret can be read by a workflow on any branch. A secret in the environment `android-release` is given out only to a run on `main`, and only after you have approved it. Needs `gh`. Put the path of your key file into the first line:
 
@@ -12,7 +12,7 @@ An ordinary secret can be read by a workflow on any branch. A secret in the envi
 KEY=~/path/to/upload.jks
 R=Vondor/Simple-RSS-Atom-Plasma-Feed
 E=android-release
-gh auth status && [ -s "$KEY" ] &&
+gh auth status && { [ -s "$KEY" ] || { echo "There is no key file $KEY."; false; }; } &&
 gh api -X PUT repos/$R/environments/$E --silent --input - <<END &&
 {"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}], "prevent_self_review": false,
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
@@ -24,7 +24,7 @@ base64 -w0 "$KEY" | gh secret set SIGNING_KEYSTORE_B64 --env $E -R $R &&
 gh secret set SIGNING_KEY_ALIAS --env $E -R $R --body upload &&
 gh secret set SIGNING_STORE_PASSWORD --env $E -R $R &&
 gh secret set SIGNING_KEY_PASSWORD --env $E -R $R &&
-gh secret list --env $E -R $R
+gh secret list --env $E -R $R || echo "Stopped: not everything was stored."
 ```
 
 It asks for the two passwords one after the other, and shows nothing while you type or paste them. If you gave the key no password of its own, enter the same one twice. **It worked** if the list at the end shows four names that start with `SIGNING_`. It stores nothing while the place has no protection. You can repeat it at any time.
@@ -60,9 +60,11 @@ Each beta goes to the **internal test**: up to 100 people whom you name, no wait
 
 **After that it works by itself**, once GitHub may upload:
 
-1. Use the service account of your other apps, or make one: Google Cloud Console, a project, enable "Google Play Android Developer API", create a service account and a JSON key for it.
-2. Play Console → **Users and permissions**: invite the service account's address, or open it if it is there, and give it this app with the right to release to testing tracks, and nothing more.
+1. Make a service account for this app alone: Google Cloud Console, a project (one for all your apps is fine), enable "Google Play Android Developer API", create the service account and a JSON key for it.
+2. Play Console → **Users and permissions**: invite the service account's address and give it this app with the right to release to testing tracks, and nothing more.
 3. `gh secret set PLAY_SERVICE_ACCOUNT_JSON --env android-release -R Vondor/Simple-RSS-Atom-Plasma-Feed < <the JSON file>`, then delete the file.
+
+An upload also sends other changes of this app that wait in the Play Console, so leave nothing half-finished there. If Google is just reviewing something, the run stops and changes nothing.
 
 While the app's set-up in the Play Console is unfinished, Google takes a new version only as a draft. The run says so, and you release it with one click under **Internal testing**. The answers for the set-up are in `store/FORMS.md`.
 
