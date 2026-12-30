@@ -127,11 +127,13 @@ def is_ancestor(before, after):
 
 def changes(product, since, commit):
     """One line for each merge that changed what the product is made of, newest first."""
-    log = run(
-        *["git", "log", "--first-parent", "-m", "--format=%H", f"{since}..{commit}", "--"],
-        *PRODUCTS[product]["parts"],
-    )
-    return [describe(one) for one in dict.fromkeys(log.split())]
+    # Each merge is compared with main before it. "git log -- <parts>" leaves merges out in some histories.
+    merges = run("git", "log", "--first-parent", "--format=%H", f"{since}..{commit}").split()
+    return [
+        describe(one)
+        for one in merges
+        if not succeeds("git", "diff", "--quiet", f"{one}^1", one, "--", *PRODUCTS[product]["parts"])
+    ]
 
 
 def describe(commit):
