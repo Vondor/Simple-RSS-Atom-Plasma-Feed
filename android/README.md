@@ -22,4 +22,4 @@ sh tools/test-build-version.sh          # version number
 sh tools/emulator-test.sh 36            # tests app and widget on Android 16 (28: Android 9, 37.0: Android 17); needs /dev/kvm
 ```
 
-Name, application id and addresses are in `brand.properties`. The version number comes from git (`tools/build-version.sh`); `version.properties` is only for a source archive without git, and only a release changes it. GitHub runs the same checks (`.github/workflows/android.yml`) when something in this folder changes.
+Name, application id and addresses are in `brand.properties`. The version number comes from git (`tools/build-version.sh`); `version.properties` is only for a source archive without git. `python3 tools/test-play-upload.py` tests the upload to Google Play against a stand-in. Releases: [`RELEASE.md`](RELEASE.md). GitHub runs the same checks (`.github/workflows/android.yml`) when something in this folder changes.

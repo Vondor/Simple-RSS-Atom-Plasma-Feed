@@ -1,8 +1,8 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Tests tools/build-version.sh in a throw-away copy: from the file, from git
-# history, and the cases that have to stop.
+# Tests tools/build-version.sh and tools/source-archive.sh in a throw-away copy:
+# from the file, from git history, and the cases that have to stop.
 #
 # Usage:  sh android/tools/test-build-version.sh
 
@@ -12,7 +12,7 @@ work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
 mkdir -p "${work}/ci" "${work}/android/tools"
 cp ci/build-version.sh "${work}/ci/"
-cp android/tools/build-version.sh "${work}/android/tools/"
+cp android/tools/build-version.sh android/tools/source-archive.sh "${work}/android/tools/"
 cd "${work}"
 
 status=0
@@ -47,6 +47,15 @@ expect "git: second build of the day, in UTC" 0.270118.1 sh "${script}"
 expect "git: code" 27011801 sh "${script}" --code
 expect "git: an earlier commit" 0.270117.0 sh "${script}" HEAD~2
 expect "git: no such commit" stopped sh "${script}" nothing
+
+# The archive lies outside, because git would find the repository around it.
+unpacked=$(mktemp -d)
+trap 'rm -rf "${work}" "${unpacked}"' EXIT
+before=$(git status --porcelain)
+sh android/tools/source-archive.sh "${unpacked}/feeds-source.tar.gz"
+tar -xzf "${unpacked}/feeds-source.tar.gz" -C "${unpacked}"
+expect "source of a release: number without git" 27011801 sh "${unpacked}/feeds-source/${script}" --code
+expect "source of a release: the repository stays as it was" "${before}" git status --porcelain
 git clone -q --depth 1 "file://${work}" shallow
 expect "shallow clone" stopped sh "shallow/${script}"
 exit "${status}"

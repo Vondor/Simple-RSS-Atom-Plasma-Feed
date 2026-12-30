@@ -2,15 +2,20 @@
 # SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Checks that a built APK carries the name and id from brand.properties and the
-# number from tools/build-version.sh, and that no library asks Google Play
-# services for an emoji font.
+# number from tools/build-version.sh, that no library asks Google Play services
+# for an emoji font, and that Google's encrypted dependency list is not in it.
+# Of a bundle only the last is checked: aapt2 cannot read it, and the same build makes both.
 #
 # Usage:  sh android/tools/check-apk.sh debug|release <file.apk>
-# Needs:  ANDROID_HOME with build-tools 36.0.0.
+#         sh android/tools/check-apk.sh bundle <file.aab>
+# Needs:  ANDROID_HOME with build-tools 36.0.0, python3.
 
 set -eu
 apk=$(realpath "$2")
 cd "$(dirname "$0")/.."
+if [ "$1" = bundle ]; then
+    exec python3 tools/dependency-block.py "${apk}"
+fi
 name=$(sed -n 's/^name=//p' brand.properties)
 id=$(sed -n 's/^applicationId=//p' brand.properties)
 if [ "$1" = debug ]; then
@@ -43,4 +48,5 @@ elif echo "${manifest}" | grep -qF EmojiCompatInitializer; then
 else
     echo "[ok] no request for an emoji font"
 fi
+python3 tools/dependency-block.py "${apk}" || status=1
 exit "${status}"

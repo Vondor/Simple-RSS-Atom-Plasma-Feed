@@ -52,7 +52,7 @@ android {
             resValue("string", "app_name", brand.getProperty("name") + " (Test)")
         }
         release {
-            // Not signed here: the release key belongs to the owner.
+            // Not signed here: the key belongs to the owner (RELEASE.md).
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

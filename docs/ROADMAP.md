@@ -29,23 +29,31 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 
 | Step | What | Status |
 |---|---|---|
-| A1 | Folder, rules, licence, dependency list | this PR |
-| A2 | Build, version number, automatic checks, emulator | open |
-| A3 | Feed reading, checked against `feedparser.js` | open |
-| A4 | Hidden words, duplicates, order, search | open |
-| A5 | Loading feeds | open |
-| A6 | Storage per widget | open |
-| A7 | Trial: long list in a home screen widget | open |
-| A8 | Refresh in the background | open |
-| A9 | Home screen widget | open |
-| A10 | Full list with search | open |
-| A11 | Settings page | open |
-| A12 | Start page and About | open |
-| A13 | Four languages | open |
-| A14 | Accessibility | open |
-| A15 | Whole-app test, test version | open |
-| A16 | Signed release, F-Droid readiness | open |
+| A1 | Folder, rules, licence, dependency list | done |
+| A2 | Build, version number, automatic checks, emulator | done |
+| A3 | Feed reading, checked against `feedparser.js` | done |
+| A4 | Hidden words, duplicates, order, search | done |
+| A5 | Loading feeds | done |
+| A6 | Storage per widget | done |
+| A7 | Trial: long list in a home screen widget | done |
+| A8 | Refresh in the background | done |
+| A9 | Home screen widget | done |
+| A10 | Full list with search | done |
+| A11 | Settings page | done |
+| A12 | Start page and About | done |
+| A13 | Four languages | done |
+| A14 | Accessibility | done |
+| A15 | Whole-app test, test version | in progress |
+| A16 | One release workflow for widget and app (D-033), F-Droid readiness | in progress |
 | A17 | Store texts and handover | open |
+
+Later, in this order. The owner decided on GitHub and Google Play first, F-Droid after them.
+
+- **Google Play, internal test.** Each app beta goes there by itself (`android/RELEASE.md`, "Google Play"). Needs the owner's first upload by hand and a service account that may only release to testing tracks, stored in the environment `android-release`.
+- **Google Play, public.** Needs a closed test with 12 people over 14 days, the finished store page, and "stable" promoting the same version to production in `android/tools/play-upload.py`.
+- **Sign-up for testers:** a link and a QR code in the README to a group that Google Play lets into the test. Makes sense once the app is in the Play Console.
+- **F-Droid.** Its [inclusion policy](https://www.f-droid.org/en/docs/Inclusion_Policy/) generally wants six months of public development first. The draft is `android/fdroid/`.
+- Not IzzyOnDroid: its [rules](https://izzyondroid.org/docs/general/AppInclusionPolicy/) refuse apps with AI-written code.
 
 ## User Sprints
 <!-- one block per Sprint (testers, dates), then one line per kept item with a blank line between items, so parallel steps setting their own status never touch neighbouring lines -->

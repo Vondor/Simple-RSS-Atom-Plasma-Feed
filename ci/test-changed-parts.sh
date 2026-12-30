@@ -40,7 +40,8 @@ files true true false LICENSE
 files false true false android/app/build.gradle.kts
 files false true false android/THIRD_PARTY.md
 files false true false .github/workflows/android.yml
-files false false false docs/ROADMAP.md README.md android/AGENTS.md
+files false false false docs/ROADMAP.md README.md android/AGENTS.md android/RELEASE.md
+files false false false .github/workflows/release.yml ci/release.py
 files false true false docs/ROADMAP.md android/core/build.gradle.kts
 files true true false contents/ui/main.qml android/app/build.gradle.kts
 files true true false REUSE.toml

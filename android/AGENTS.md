@@ -4,7 +4,7 @@ Read the repository's [`AGENTS.md`](../AGENTS.md) first. It applies here too; th
 
 ## What this is
 
-An Android copy, 1:1, of the Plasma widget, as a home screen widget with a small app around it. Name "Simple RSS Feed" (D-027), stage **Alpha**. Published on Google Play and GitHub; it stays ready for F-Droid.
+An Android copy, 1:1, of the Plasma widget, as a home screen widget with a small app around it. Name "Simple RSS Feed" (D-027), stage **Alpha**. It goes to GitHub and to Google Play's internal test; it stays ready for F-Droid.
 
 When the two disagree about how a feed is read, sorted, hidden or searched, the widget's `contents/ui/feedparser.js` is right. Tests use its real output, not expectations written by hand.
 
@@ -84,3 +84,5 @@ So the widget uses `RemoteViewsService` up to Android 14. From Android 15 on it 
 ## Versions
 
 `0.YYMMDD.N` until the owner declares the first stable version, from git like the widget's (D-025). App tags start with `android-v`, so they never start the widget's release (`v*`).
+
+Releases of app and widget come from one workflow, `.github/workflows/release.yml`, which the owner starts by hand and which asks for the product and for beta or stable (rules in `ci/release.py`, D-033). An app beta is built, waits for the owner's approval, is signed, sent to Google Play's internal test (`tools/play-upload.py`) and published on GitHub; "stable" only renames the beta. **An agent never starts this workflow and never approves the environment `android-release`.** A run's files are public, so the APK is there unsigned only; the signed bundle is for Google Play and no phone installs it. The "latest release" always stays the widget's. Steps and key: [`RELEASE.md`](RELEASE.md).

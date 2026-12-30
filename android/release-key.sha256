@@ -1,0 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The public fingerprint (SHA-256) of the owner's key for this app.
+# tools/sign-release.sh signs with no other key. The line never changes after
+# the first release (RELEASE.md).
+78cda851903c4d8aecb52370bdb4a6d4d2230cf19ca95037b8dcd07a9a824b6e

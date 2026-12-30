@@ -85,6 +85,9 @@ jobs:
         env:
           QMLFORMAT: pyside6-qmlformat
         run: sh ci/lint.sh
+      # Here and not in a job of its own, because this one always runs.
+      - name: Rules of a release
+        run: python3 ci/test-release.py
 
   # Feed parser cases (ci/test-parser.py, D-015) run contents/ui/feedparser.js
   # in Qt's own QML engine. PySide6 is the same pin as the Lint job and is a

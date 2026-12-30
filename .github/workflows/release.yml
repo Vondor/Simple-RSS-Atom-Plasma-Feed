@@ -1,64 +1,218 @@
 name: Release
 
-# Push a tag v<build number> (for example v1.261118.0) to build the two files
-# for the KDE Store and attach them to a GitHub release:
-#   SimpleRSSFeed-1-261118-0.plasmoid  and  SimpleRSSFeed-1-261118-0.tar.gz
-# The tag must be the build number of the tagged commit (sh ci/build-version.sh
-# <commit>, D-025), which is also the version inside the .plasmoid, and the
-# tagged commit must be on main (D-023).
+# The one way to make a release, of the Plasma widget or of the Android app
+# (D-033). The owner starts it by hand on main (README.md, "Releases") and
+# chooses:
+#   beta     builds the newest main and publishes it as the product's beta, in
+#            place of the one before; tag v<number> or android-v<number>
+#   stable   builds nothing and turns that beta into the stable release
+# The rules are in ci/release.py. An app beta also goes to Google
+# Play's internal test; nothing goes to the KDE Store.
+#
+# Files uploaded to a run can be downloaded by everyone with a GitHub account,
+# because the repository is public. So the APK is uploaded there unsigned only. The
+# bundle for Google Play is signed: no phone installs it, and Google takes it
+# only from the owner.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      product:
+        description: What to release
+        type: choice
+        options: [Plasma widget, Android app]
+      kind:
+        description: "beta: publish the newest main for trying out. stable: declare the current beta stable"
+        type: choice
+        options: [beta, stable]
 
 permissions:
-  contents: write
+  contents: read
+
+# One release of a product at a time, and none is stopped half-way.
+concurrency:
+  group: release-${{ inputs.product }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  widget-beta:
+    name: "Plasma widget: beta"
+    if: github.ref == 'refs/heads/main' && inputs.product == 'Plasma widget' && inputs.kind == 'beta'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      # Full history: the version number counts the day's merges (D-025).
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-
-      - name: Check the tagged commit is on main
-        run: |
-          git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
-            echo "::error::Tag ${GITHUB_REF_NAME} is not on main; tag a commit that is already merged (its CI has run)"
-            exit 1
-          fi
-
+          persist-credentials: false
+      - name: Can there be a beta?
+        run: python3 ci/release.py check widget "${GITHUB_SHA}"
       - name: Install gettext
         run: sudo apt-get update -qq && sudo apt-get install -y -q gettext
-
       - name: Check package and translations
         run: |
           python3 ci/check-package.py
           sh ci/check-translations.sh
-
-      - name: Check tag is the build number of the tagged commit
+      - name: Build the .plasmoid and the source, and publish
         run: |
-          version=$(sh ci/build-version.sh "${GITHUB_SHA}")
-          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} is not the build number of its commit (expected v${version}, from sh ci/build-version.sh)"
-            exit 1
-          fi
+          sh ci/build-release.sh > "${RUNNER_TEMP}/files"
+          xargs -d '\n' python3 ci/release.py beta widget "${GITHUB_SHA}" < "${RUNNER_TEMP}/files"
 
-      - name: Build .plasmoid and source .tar.gz
-        id: build
-        run: |
-          files=$(sh ci/build-release.sh)
-          echo "${files}"
-          {
-            echo "plasmoid=$(echo "${files}" | sed -n 1p)"
-            echo "tarball=$(echo "${files}" | sed -n 2p)"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Create GitHub release
+  app-build:
+    name: "Android app: check and build"
+    if: github.ref == 'refs/heads/main' && inputs.product == 'Android app' && inputs.kind == 'beta'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Can there be a beta?
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "${GITHUB_REF_NAME}"
-          "${{ steps.build.outputs.plasmoid }}" "${{ steps.build.outputs.tarball }}"
-          --title "${GITHUB_REF_NAME}" --generate-notes --verify-tag
+          GH_REPO: ${{ github.repository }}
+        run: python3 ci/release.py check app "${GITHUB_SHA}"
+      - name: Version number
+        id: version
+        run: echo "version=$(sh android/tools/build-version.sh)" >> "${GITHUB_OUTPUT}"
+      - name: Use Java 21
+        run: |
+          echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "${GITHUB_ENV}"
+          echo "${JAVA_HOME_21_X64}/bin" >> "${GITHUB_PATH}"
+      - name: Android SDK
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.1" "build-tools;36.0.0" > /dev/null
+      - name: Checks
+        working-directory: android
+        run: |
+          sh tools/gradle.sh --console=plain --no-daemon checkDependencies
+          sh tools/gradle.sh --console=plain --no-daemon -p core test
+          sh tools/gradle.sh --console=plain --no-daemon :app:testDebugUnitTest :app:lintRelease
+      - name: Build
+        working-directory: android
+        env:
+          NAME: Simple-RSS-Feed-${{ steps.version.outputs.version }}
+        run: |
+          sh tools/gradle.sh --console=plain --no-daemon :app:assembleRelease :app:bundleRelease
+          mkdir "${RUNNER_TEMP}/unsigned"
+          cp app/build/outputs/apk/release/app-release-unsigned.apk "${RUNNER_TEMP}/unsigned/${NAME}-unsigned.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "${RUNNER_TEMP}/unsigned/${NAME}-unsigned.aab"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simple-rss-feed-unsigned
+          path: ${{ runner.temp }}/unsigned
+          if-no-files-found: error
+
+  # The only job that gets the key, on a machine of its own where neither Gradle
+  # nor any library has run. The environment gives out the key only on main and
+  # only after the owner has approved the job.
+  app-beta:
+    name: "Android app: sign and publish the beta"
+    needs: app-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: android-release
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.app-build.outputs.version }}
+    steps:
+      - name: Is there a key?
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          missing=""
+          for name in SIGNING_KEYSTORE_B64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+              if ! printenv "${name}" | grep . > /dev/null; then missing="${missing} ${name}"; fi
+          done
+          if [ -n "${missing}" ]; then
+              echo "::error::Nothing was signed, because the environment android-release has no secret named:${missing}. Do 'Once: the key' in android/RELEASE.md, then choose 'Re-run failed jobs' here."
+              exit 1
+          fi
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: simple-rss-feed-unsigned
+          path: ${{ runner.temp }}/unsigned
+      - name: Android build tools
+        run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;36.0.0" > /dev/null
+      - name: Sign
+        env:
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          umask 077
+          export SIGNING_KEYSTORE="${RUNNER_TEMP}/key.jks"
+          trap 'rm -f "${SIGNING_KEYSTORE}"' EXIT
+          if ! printf '%s' "${SIGNING_KEYSTORE_B64}" | base64 -d > "${SIGNING_KEYSTORE}"; then
+              echo "::error::Nothing was signed: the stored key is damaged. Do 'Once: the key' in android/RELEASE.md again, then choose 'Re-run failed jobs' here."
+              exit 1
+          fi
+          unset SIGNING_KEYSTORE_B64
+          for kind in apk aab; do
+              sh android/tools/sign-release.sh "${RUNNER_TEMP}/unsigned/Simple-RSS-Feed-${VERSION}-unsigned.${kind}" \
+                  "${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}.${kind}"
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simple-rss-feed-google-play
+          path: ${{ runner.temp }}/Simple-RSS-Feed-*.aab
+          if-no-files-found: error
+          overwrite: true
+      # Before the release on GitHub: this can be repeated, that cannot.
+      - name: Google Play's internal test
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "${PLAY_SERVICE_ACCOUNT_JSON}" ]; then
+              echo "::notice::Not sent to Google Play, because there is no secret PLAY_SERVICE_ACCOUNT_JSON yet. The signed bundle is in this run's files; android/RELEASE.md, 'Google Play', says what to do with it."
+              exit 0
+          fi
+          python3 android/tools/play-upload.py "${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}.aab" \
+              "${VERSION}" "$(sh android/tools/build-version.sh --code)"
+      - name: Pack the source and publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          name="${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}"
+          sh android/tools/source-archive.sh "${name}-source.tar.gz"
+          python3 ci/release.py beta app "${GITHUB_SHA}" "${name}.apk" "${name}-source.tar.gz"
+
+  stable:
+    name: Declare the beta stable
+    if: github.ref == 'refs/heads/main' && inputs.kind == 'stable'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Same files, new state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRODUCT: ${{ inputs.product == 'Android app' && 'app' || 'widget' }}
+        run: python3 ci/release.py stable "${PRODUCT}"
