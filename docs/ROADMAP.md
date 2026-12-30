@@ -29,10 +29,10 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 
 | Step | What | Status |
 |---|---|---|
-| A1 | Folder, rules, licence, dependency list | this PR |
-| A2 | Build, version number, automatic checks, emulator | open |
-| A3 | Feed reading, checked against `feedparser.js` | open |
-| A4 | Hidden words, duplicates, order, search | open |
+| A1 | Folder, rules, licence, dependency list | done |
+| A2 | Build, version number, automatic checks, emulator | done |
+| A3 | Feed reading, checked against `feedparser.js` | done |
+| A4 | Hidden words, duplicates, order, search | done |
 | A5 | Loading feeds | done |
 | A6 | Storage per widget | done |
 | A7 | Trial: long list in a home screen widget | done |
