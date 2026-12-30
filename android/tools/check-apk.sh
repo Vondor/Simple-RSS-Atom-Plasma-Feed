@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Checks that a built APK carries the name and id from brand.properties and the
-# number from tools/build-version.sh.
+# number from tools/build-version.sh, and that no library asks Google Play
+# services for an emoji font.
 #
 # Usage:  sh android/tools/check-apk.sh debug|release <file.apk>
 # Needs:  ANDROID_HOME with build-tools 36.0.0.
@@ -31,4 +32,15 @@ expect "package: name='${id}' versionCode='$(sh tools/build-version.sh --code)' 
 expect "application-label:'${name}'" "${apk}"
 expect "minSdkVersion:'28'" "${apk}"
 expect "targetSdkVersion:'36'" "${apk}"
+
+manifest=$("${ANDROID_HOME}/build-tools/36.0.0/aapt2" dump xmltree --file AndroidManifest.xml "${apk}")
+if ! echo "${manifest}" | grep -qF androidx.startup.InitializationProvider; then
+    echo "::error::${apk} does not start the background work: InitializationProvider is missing"
+    status=1
+elif echo "${manifest}" | grep -qF EmojiCompatInitializer; then
+    echo "::error::${apk} asks Google Play services for an emoji font: remove EmojiCompatInitializer in the manifest"
+    status=1
+else
+    echo "[ok] no request for an emoji font"
+fi
 exit "${status}"
