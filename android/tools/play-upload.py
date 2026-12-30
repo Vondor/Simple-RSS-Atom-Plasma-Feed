@@ -115,6 +115,8 @@ def release(package, token, bundle, version, code, status):
         codes = [int(one) for each in track.get("releases", []) for one in each.get("versionCodes", [])]
         if track["track"] == TRACK and max(codes, default=0) > code:
             raise Stop(f"Google Play already has a newer version than {version}. Nothing was changed. Start a new beta instead.")
+        if track["track"] == TRACK and code in codes:
+            return
     known = ask("GET", f"{API}/{edits}/{edit}/bundles", token).get("bundles", [])
     if not any(one["versionCode"] == code for one in known):
         path = f"{API}/upload/{edits}/{edit}/bundles?uploadType=media"

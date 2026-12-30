@@ -62,7 +62,7 @@ class Google(http.server.BaseHTTPRequestHandler):
             play["edit"] = {"bundles": list(play["bundles"])}
             return self.answer(200, {"id": "7"})
         if what == ("GET", f"{EDITS}/7/tracks"):
-            return self.answer(200, {"tracks": [play["track"], {"track": "production"}]} if "track" in play else {})
+            return self.answer(200, {"tracks": [play["track"], {"track": "beta", "releases": [{"versionCodes": ["99999999"]}]}]} if "track" in play else {})
         if what == ("GET", f"{EDITS}/7/bundles"):
             known = play["edit"]["bundles"]
             return self.answer(200, {"bundles": [{"versionCode": one} for one in known]} if known else {})
@@ -79,7 +79,10 @@ class Google(http.server.BaseHTTPRequestHandler):
             one = play["edit"]["track"]["releases"][0]
             if play.get("draft_app") and one["status"] != "draft":
                 return self.refuse(400, "Only releases with status draft may be created on draft app.")
+            if play.get("in_review"):
+                return self.refuse(400, "There are changes in review.")
             play["bundles"], play["track"] = play["edit"]["bundles"], play["edit"]["track"]
+            play["commits"] = play.get("commits", 0) + 1
             return self.answer(200, {"id": "7"})
         return self.refuse(500, f"unexpected: {what}")
 
@@ -158,6 +161,18 @@ class PlayUploadTest(unittest.TestCase):
         self.works()
         self.works()
         self.assertEqual(1, self.play["uploads"])
+        self.assertEqual(1, self.play["commits"])
+
+    def test_a_draft_released_by_hand_stays_released(self):
+        self.play["draft_app"] = True
+        self.works()
+        self.released()[0]["status"] = "completed"
+        self.works()
+        self.assertEqual("completed", self.released()[0]["status"])
+
+    def test_another_refusal_makes_no_draft(self):
+        self.play["in_review"] = True
+        self.stops("changes in review")
 
     def test_a_version_uploaded_by_hand_is_not_uploaded_again(self):
         self.play["bundles"] = [26123005]
@@ -184,7 +199,7 @@ class PlayUploadTest(unittest.TestCase):
             self.stops("404: Edit not found or expired.")
 
     def test_a_newer_version_stays(self):
-        newer = {"track": "internal", "releases": [{"versionCodes": ["26123101"], "status": "completed"}]}
+        newer = {"track": "internal", "releases": [{"versionCodes": ["1"]}, {"versionCodes": ["26123101"], "status": "completed"}]}
         self.play.update(bundles=[26123005, 26123101], track=newer)
         done = self.call()
         self.assertEqual(1, done.returncode)

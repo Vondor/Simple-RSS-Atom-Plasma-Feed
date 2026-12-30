@@ -6,13 +6,24 @@ You start the workflow "Release" by hand. GitHub builds the app and, after you a
 
 The app has a key of its own, which signs no other app, so a stolen key harms one app at most. Android installs an update from GitHub only if it has the same signature as the version on the phone, so the key has to be kept for as long as the app exists. **If it is lost, everyone who installed the app from GitHub must remove it, with all widgets and feeds, to get the next version.** Whoever has key and passwords can make false updates.
 
-An ordinary secret can be read by a workflow on any branch. A secret in the environment `android-release` is given out only to a run on `main`, and only after you have approved it. Needs `gh`. Put the path of your key file into the first line:
+Needs `gh` and a Java JDK (`keytool`). First make the key, once:
 
 ```
-KEY=~/path/to/upload.jks
+(umask 077 && mkdir -p ~/play-upload-keys && mkdir ~/play-upload-keys/Simple-RSS-Atom-Plasma-Feed &&
+cd ~/play-upload-keys/Simple-RSS-Atom-Plasma-Feed && openssl rand -hex 24 > password.txt &&
+keytool -genkeypair -keystore upload.p12 -storetype PKCS12 -alias upload -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=SerpentSoftware" -storepass:file password.txt &&
+keytool -exportcert -keystore upload.p12 -alias upload -storepass:file password.txt | sha256sum)
+```
+
+It never replaces a key: if the folder is there, it stops. The number at the end is the public fingerprint. It has to be in `android/release-key.sha256` on `main` before the first beta.
+
+An ordinary secret can be read by a workflow on any branch. A secret in the environment `android-release` is given out only to a run on `main`, and only after you have approved it. So make that place, then store the key there:
+
+```
+KEY=~/play-upload-keys/Simple-RSS-Atom-Plasma-Feed
 R=Vondor/Simple-RSS-Atom-Plasma-Feed
 E=android-release
-gh auth status && { [ -s "$KEY" ] || { echo "There is no key file $KEY."; false; }; } &&
+gh auth status && { [ -s "$KEY/upload.p12" ] && [ -s "$KEY/password.txt" ] || { echo "There is no key in $KEY."; false; }; } &&
 gh api -X PUT repos/$R/environments/$E --silent --input - <<END &&
 {"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}], "prevent_self_review": false,
  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
@@ -20,19 +31,19 @@ END
 { gh api -X POST repos/$R/environments/$E/deployment-branch-policies -f name=main -f type=branch --silent || true; } &&
 [ "$(gh api repos/$R/environments/$E --jq '[.protection_rules[].type] | sort | join(" ")')" = "branch_policy required_reviewers" ] &&
 [ "$(gh api repos/$R/environments/$E/deployment-branch-policies --jq '[.branch_policies[].name] | join(" ")')" = main ] &&
-base64 -w0 "$KEY" | gh secret set SIGNING_KEYSTORE_B64 --env $E -R $R &&
+base64 -w0 "$KEY/upload.p12" | gh secret set SIGNING_KEYSTORE_B64 --env $E -R $R &&
 gh secret set SIGNING_KEY_ALIAS --env $E -R $R --body upload &&
-gh secret set SIGNING_STORE_PASSWORD --env $E -R $R &&
-gh secret set SIGNING_KEY_PASSWORD --env $E -R $R &&
+tr -d '\n' < "$KEY/password.txt" | gh secret set SIGNING_STORE_PASSWORD --env $E -R $R &&
+tr -d '\n' < "$KEY/password.txt" | gh secret set SIGNING_KEY_PASSWORD --env $E -R $R &&
 gh secret list --env $E -R $R || echo "Stopped: not everything was stored."
 ```
 
-It asks for the two passwords one after the other, and shows nothing while you type or paste them. If you gave the key no password of its own, enter the same one twice. **It worked** if the list at the end shows four names that start with `SIGNING_`. It stores nothing while the place has no protection. You can repeat it at any time.
+It shows neither key nor password. **It worked** if the list at the end shows four names that start with `SIGNING_`. It stores nothing while the place has no protection. You can repeat it at any time.
 
 Then open **Settings → Environments → android-release** and untick **Allow administrators to bypass configured protection rules**, if it is there and ticked; there is no command for it.
 
 - **Never** put the key file or a password into a chat, an issue, the repository or a log. No AI needs them.
-- **Keep a backup** of key file and passwords in two places that are not this computer. GitHub is no backup: a stored secret cannot be read again.
+- **Keep a backup** of the folder in two places that are not this computer. GitHub is no backup: a stored secret cannot be read again.
 - The workflow signs with no other key: its public fingerprint is in `android/release-key.sha256`. That line never changes after the first release.
 
 ## A new beta
@@ -77,7 +88,8 @@ While the app's set-up in the Play Console is unfinished, Google takes a new ver
 Its message says why, and nothing was published on GitHub:
 
 - The key is missing or cannot be opened: do "Once: the key" above, then choose "Re-run failed jobs" in the stopped run and approve it again.
-- It is another key: do the same with the right key file. Never change the fingerprint after the first release.
+- There is no fingerprint: put it into `android/release-key.sha256` and start a new beta; "Re-run failed jobs" would still use the old file.
+- It is another key: do "Once: the key" with the right key file. Never change the fingerprint after the first release.
 - Google Play refuses the version or does not answer: nothing was published on GitHub either. Repair what the message names, or try later, then choose "Re-run failed jobs" and approve it again.
 - GitHub refuses the tag, or the run is older than the newest release: start a new beta instead of repeating the run.
 - Nothing has changed, or the checks of `main` are not green: the message says what to wait for or to repair.

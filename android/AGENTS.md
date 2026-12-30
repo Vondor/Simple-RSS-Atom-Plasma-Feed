@@ -4,7 +4,7 @@ Read the repository's [`AGENTS.md`](../AGENTS.md) first. It applies here too; th
 
 ## What this is
 
-An Android copy, 1:1, of the Plasma widget, as a home screen widget with a small app around it. Name "Simple RSS Feed" (D-027), stage **Alpha**. Published on Google Play and GitHub; it stays ready for F-Droid.
+An Android copy, 1:1, of the Plasma widget, as a home screen widget with a small app around it. Name "Simple RSS Feed" (D-027), stage **Alpha**. It goes to GitHub and to Google Play's internal test; it stays ready for F-Droid.
 
 When the two disagree about how a feed is read, sorted, hidden or searched, the widget's `contents/ui/feedparser.js` is right. Tests use its real output, not expectations written by hand.
 

@@ -20,7 +20,7 @@ home=$(realpath "$(dirname "$0")/..")
 
 want=$(grep -Ex '[0-9a-f]{64}' "${home}/release-key.sha256" || true)
 [ "$(echo "${want}" | wc -w)" -eq 1 ] ||
-    fail "Nothing was signed: android/release-key.sha256 does not hold exactly one fingerprint."
+    fail "Nothing was signed: android/release-key.sha256 does not hold exactly one fingerprint. See 'If it stops' in android/RELEASE.md."
 [ $# -eq 2 ] || fail "Usage: sh android/tools/sign-release.sh <unsigned file> <signed file>"
 for name in SIGNING_KEYSTORE SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
     printenv "${name}" | grep -q . || fail "Nothing was signed: ${name} is empty. See 'Once: the key' in android/RELEASE.md."
