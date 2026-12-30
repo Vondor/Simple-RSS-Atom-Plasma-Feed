@@ -7,6 +7,7 @@
 | Field | Draft |
 |---|---|
 | Texts and pictures | `fastlane/metadata/android/`; `store/make-images.py` draws the pictures |
+| Default language | English (United Kingdom), en-GB; German (de-DE) is added as a translation |
 | App or game, price | App, free |
 | Category | "Tools". **Not "News & Magazines"**, see "News" below |
 | Privacy policy | A public web address of `store/PRIVACY.md`, once its open points are closed. Google also wants it inside the app, clearly labelled as a privacy policy; the app has a text under "About" → "Privacy" (`…/ui/AboutScreens.kt`), but it is called "Privacy" and has no contact |
