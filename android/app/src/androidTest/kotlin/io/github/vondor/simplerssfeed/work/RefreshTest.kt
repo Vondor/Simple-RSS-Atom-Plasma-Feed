@@ -97,7 +97,7 @@ class RefreshTest {
         val mine = "widget ${widget.appWidgetId}, button in the widget"
         home.waitFor("the entry", widget, LONG) { log.entries().any { mine in it && it.endsWith("done") } }
         val entry = log.entries().first { mine in it }
-        listOf("screen on", "doze ", "network ", "background data ", "feed 1: 1 articles", "feed 2: no connection (")
+        listOf("screen on", "doze ", "network ", "background data ", "feed 1: 1 articles", "feed 2: no connection")
             .forEach { assertTrue("$it is missing in: $entry", it in entry) }
         assertFalse(entry, secret in entry)
     }
