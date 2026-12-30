@@ -62,18 +62,15 @@ Run the workflow again with **Android app** and **stable**. If a run for a newer
 
 Each beta goes to the **internal test**: up to 100 people whom you name, no waiting time. Nothing goes further by itself. For the public store, Google asks a new personal account for a closed test with 12 people over 14 days first.
 
-**The first version goes in by hand**, because Google's interface cannot add a new app:
+**Set up once.** After that every beta goes there by itself, the very first version included (tried with 0.261230.8):
 
-1. Make a beta as above. Its run then has the file `simple-rss-feed-google-play` under "Artifacts", at the bottom of its page. Download and unpack it; inside is `Simple-RSS-Feed-<number>.aab`. It is there for 90 days.
-2. In the [Play Console](https://play.google.com/console) choose **Create app**: name "Simple RSS Feed", package name `de.serpentsoftware.simplerssfeed` (it can never be changed), default language English (United Kingdom), app, free.
-3. **Testing → Internal testing → Create new release.** Let Google make the key for the installed app. Upload the `.aab`, save and release it. A note that the version number is very high is harmless.
-4. Under **Testers** choose your list, save, and open the link shown there on the phone.
+1. In the [Play Console](https://play.google.com/console) choose **Create app**: name "Simple RSS Feed", package name `de.serpentsoftware.simplerssfeed` (it can never be changed), default language English (United Kingdom), app, free.
+2. Make a service account for this app alone: Google Cloud Console, a project (one for all your apps is fine), enable "Google Play Android Developer API", create the service account and a JSON key for it.
+3. Play Console → **Users and permissions**: invite the service account's address and give it this app with the right to release to testing tracks, and nothing more.
+4. `gh secret set PLAY_SERVICE_ACCOUNT_JSON --env android-release -R Vondor/Simple-RSS-Atom-Plasma-Feed < <the JSON file>`, then delete the file.
+5. **Testing → Internal testing → Testers**: choose your list, save, and open the link shown there on the phone.
 
-**After that it works by itself**, once GitHub may upload:
-
-1. Make a service account for this app alone: Google Cloud Console, a project (one for all your apps is fine), enable "Google Play Android Developer API", create the service account and a JSON key for it.
-2. Play Console → **Users and permissions**: invite the service account's address and give it this app with the right to release to testing tracks, and nothing more.
-3. `gh secret set PLAY_SERVICE_ACCOUNT_JSON --env android-release -R Vondor/Simple-RSS-Atom-Plasma-Feed < <the JSON file>`, then delete the file.
+If the upload fails, repair what the run names and choose "Re-run failed jobs" (see below). If that never helps, there is a way by hand: the run has the file `simple-rss-feed-google-play` under "Artifacts", at the bottom of its page, for 90 days. Unpack it and upload the `.aab` under **Internal testing → Create new release**. A note that the version number is very high is harmless.
 
 An upload also sends other changes of this app that wait in the Play Console, so leave nothing half-finished there. If Google is just reviewing something, the run stops and changes nothing.
 
