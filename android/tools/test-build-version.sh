@@ -1,7 +1,7 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Tests tools/build-version.sh and tools/next-version.sh in a throw-away copy:
+# Tests tools/build-version.sh and tools/source-archive.sh in a throw-away copy:
 # from the file, from git history, and the cases that have to stop.
 #
 # Usage:  sh android/tools/test-build-version.sh
@@ -12,7 +12,7 @@ work=$(mktemp -d)
 trap 'rm -rf "${work}"' EXIT
 mkdir -p "${work}/ci" "${work}/android/tools"
 cp ci/build-version.sh "${work}/ci/"
-cp android/tools/build-version.sh android/tools/next-version.sh "${work}/android/tools/"
+cp android/tools/build-version.sh android/tools/source-archive.sh "${work}/android/tools/"
 cd "${work}"
 
 status=0
@@ -48,22 +48,14 @@ expect "git: code" 27011801 sh "${script}" --code
 expect "git: an earlier commit" 0.270117.0 sh "${script}" HEAD~2
 expect "git: no such commit" stopped sh "${script}" nothing
 
-next=android/tools/next-version.sh
-# shellcheck disable=SC2329 # called through expect
-at() { GIT_COMMITTER_DATE="$1" sh "${next}" HEAD | head -n 1; }
-expect "next: a third merge on the same day" versionName=0.270118.2 at "2027-01-18T23:59:59Z"
-expect "next: the first merge of the next day" versionName=0.270119.0 at "2027-01-19T00:00:00Z"
-printf '# a comment\n' > android/version.properties
-written=$(printf '# a comment\nversionName=0.270118.2\nversionCode=27011802')
-GIT_COMMITTER_DATE="2027-01-18T23:30:00Z" sh "${next}" --write HEAD > /dev/null
-expect "next: written into the file" "${written}" cat android/version.properties
-printf '# a comment\n' > android/version.properties
-GIT_COMMITTER_DATE="2027-01-18T23:30:00Z" sh "${next}" HEAD --write > /dev/null
-expect "next: --write may stand last" "${written}" cat android/version.properties
-expect "next: unknown option" stopped sh "${next}" HEAD --wirte
-git add .
-commit "2027-01-18T23:45:00Z"
-expect "next: the merge gets the promised number" 27011802 sh "${script}" --code
+# The archive lies outside, because git would find the repository around it.
+unpacked=$(mktemp -d)
+trap 'rm -rf "${work}" "${unpacked}"' EXIT
+before=$(git status --porcelain)
+sh android/tools/source-archive.sh "${unpacked}/feeds-source.tar.gz"
+tar -xzf "${unpacked}/feeds-source.tar.gz" -C "${unpacked}"
+expect "source of a release: number without git" 27011801 sh "${unpacked}/feeds-source/${script}" --code
+expect "source of a release: the repository stays as it was" "${before}" git status --porcelain
 git clone -q --depth 1 "file://${work}" shallow
 expect "shallow clone" stopped sh "shallow/${script}"
 exit "${status}"

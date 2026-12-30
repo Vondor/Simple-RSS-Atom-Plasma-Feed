@@ -33,11 +33,13 @@ parts() {
                 widget=true
                 app=true
                 ;;
+            # They only publish; ci/test-release.py runs with every change.
+            ci/release.py | ci/test-release.py | .github/workflows/release.yml) ;;
             ci/*) widget=true ;;
-            .github/workflows/ci.yml | .github/workflows/release.yml) widget=true ;;
+            .github/workflows/ci.yml) widget=true ;;
             .github/workflows/android*.yml) app=true ;;
             # Shown to people only; the build reads the other text files in android/.
-            android/AGENTS.md | android/CLAUDE.md | android/README.md | android/TEST_BUILD.md) ;;
+            android/AGENTS.md | android/CLAUDE.md | android/README.md | android/RELEASE.md | android/TEST_BUILD.md) ;;
             android/*) app=true ;;
             docs/* | README.md | AGENTS.md | CLAUDE.md | CONTRIBUTING.md) ;;
             .github/ISSUE_TEMPLATE/* | .github/PULL_REQUEST_TEMPLATE.md) ;;

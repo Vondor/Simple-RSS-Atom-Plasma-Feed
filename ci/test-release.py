@@ -1,0 +1,283 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tests ci/release.py in a throw-away repository, with a stand-in for gh.
+
+Usage:  python3 ci/test-release.py
+Needs:  git.
+"""
+
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent.parent
+REPO = "someone/feeds"
+
+# Keeps GitHub's releases in a file and does only what ci/release.py asks for.
+GH = r'''
+import json, os, subprocess, sys
+state = json.load(open(os.environ["STATE"]))
+releases, args = state["releases"], sys.argv[1:]
+option = lambda name: args[args.index(name) + 1]
+find = lambda tag: next(one for one in releases if one["tag_name"] == tag)
+def latest(tag):
+    for one in releases: one["latest"] = one["tag_name"] == tag
+if args[0] == "api" and "/actions/workflows/" in args[1]:
+    print(json.dumps({"workflow_runs": state["runs"][args[1].split("/")[5]]}))
+elif args[0] == "api" and args[1].endswith("/releases/latest"):
+    print(next(one["tag_name"] for one in releases if one.get("latest")))
+elif args[0] == "api":
+    print(json.dumps([releases[:1], releases[1:]]))
+elif args[1] == "create":
+    if any(one["tag_name"] == args[2] for one in releases): sys.exit("already exists")
+    files = [one for one in args[3:args.index("--target")]]
+    assert all(os.path.exists(one) for one in files)
+    subprocess.run(["git", "tag", "-f", args[2], option("--target")], check=True, capture_output=True)
+    assert "--prerelease" in args and "--latest=false" in args
+    releases.append({"tag_name": args[2], "name": option("--title"), "body": option("--notes"),
+                     "draft": False, "prerelease": True, "files": [os.path.basename(one) for one in files]})
+elif args[1] == "delete":
+    assert "--cleanup-tag" not in args
+    releases.remove(find(args[2]))
+elif args[1] == "edit":
+    one = find(args[2])
+    if "--title" in args: one["name"] = option("--title")
+    if "--notes" in args: one["body"] = option("--notes")
+    if "--prerelease=false" in args: one["prerelease"] = False
+    if "--latest" in args or "--latest=true" in args: latest(args[2])
+    # GitHub's own choice, should "--latest=false" ever stop being enough.
+    elif os.environ.get("GITHUB_IGNORES_LATEST"): latest(args[2])
+else:
+    sys.exit("unknown: " + " ".join(args))
+json.dump(state, open(os.environ["STATE"], "w"))
+'''
+
+
+class ReleaseTest(unittest.TestCase):
+    def setUp(self):
+        self.root = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
+        self.repo = self.root / "repo"
+        for file in ("ci/release.py", "ci/build-version.sh", "android/tools/build-version.sh"):
+            (self.repo / file).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(HERE / file, self.repo / file)
+        tools = self.root / "bin"
+        tools.mkdir()
+        (tools / "gh").write_text(f"#!{sys.executable}\n{GH}", encoding="utf-8")
+        (tools / "gh").chmod(0o755)
+        self.state = self.root / "state.json"
+        self.write({"releases": [], "runs": {"ci.yml": [], "android.yml": []}})
+        self.env = {
+            "PATH": f"{tools}:{os.environ['PATH']}",
+            "HOME": str(self.root),
+            "STATE": str(self.state),
+            "GH_REPO": REPO,
+            "GIT_CONFIG_GLOBAL": "/dev/null",
+            **{f"GIT_{who}_{what}": value for who in ("AUTHOR", "COMMITTER")
+               for what, value in (("NAME", "Test"), ("EMAIL", "test@example.org"))},
+        }
+        (self.root / "file.zip").write_text("x", encoding="utf-8")
+        self.merges = 0
+        self.git("init", "-q", "-b", "main")
+        self.merge("contents/a", "feat(widget): begin")
+        self.merge("android/app/src/main/a", "feat(android): begin")
+
+    # The stand-in's state
+
+    def read(self):
+        return json.loads(self.state.read_text(encoding="utf-8"))
+
+    def write(self, state):
+        self.state.write_text(json.dumps(state), encoding="utf-8")
+
+    def releases(self):
+        return {one["tag_name"]: one for one in self.read()["releases"]}
+
+    def names(self):
+        return sorted(one["name"] for one in self.read()["releases"])
+
+    def latest(self):
+        return [tag for tag, one in self.releases().items() if one.get("latest")]
+
+    # The repository
+
+    def git(self, *command):
+        done = subprocess.run(["git", *command], cwd=self.repo, env=self.env, capture_output=True, text=True, check=True)
+        return done.stdout.strip()
+
+    def merge(self, path, title):
+        """A merged pull request that changes one file, with green checks; gives its commit."""
+        self.merges += 1
+        self.env["GIT_COMMITTER_DATE"] = f"2027-01-18T{self.merges:02}:00:00Z"
+        file = self.repo / path
+        if self.merges > 1:
+            self.git("switch", "-q", "-c", f"branch-{self.merges}")
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(str(self.merges), encoding="utf-8")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "a commit of the branch")
+        if self.merges > 1:
+            self.git("switch", "-q", "main")
+            merge = f"Merge pull request #{self.merges} from someone/branch-{self.merges}"
+            self.git("merge", "-q", "--no-ff", "-m", f"{merge}\n\n{title}", f"branch-{self.merges}")
+        commit = self.git("rev-parse", "HEAD")
+        self.checked(commit)
+        return commit
+
+    def checked(self, commit, status="completed", conclusion="success"):
+        state = self.read()
+        for runs in state["runs"].values():
+            runs[:] = [one for one in runs if one["head_sha"] != commit]
+            runs.insert(0, {"head_sha": commit, "status": status, "conclusion": conclusion, "html_url": "the run"})
+        self.write(state)
+
+    def call(self, *command, **more):
+        return subprocess.run([sys.executable, "ci/release.py", *command], cwd=self.repo,
+                              env={**self.env, **more}, capture_output=True, text=True, check=False)
+
+    def works(self, *command, **more):
+        done = self.call(*command, **more)
+        self.assertEqual(0, done.returncode, done.stderr)
+        return done.stdout
+
+    def stops(self, words, *command):
+        before = self.state.read_text(encoding="utf-8")
+        done = self.call(*command)
+        self.assertEqual(1, done.returncode, done.stdout)
+        self.assertIn(words, done.stderr)
+        self.assertEqual(before, self.state.read_text(encoding="utf-8"))
+
+    def beta(self, product, commit="HEAD"):
+        commit = self.git("rev-parse", commit)
+        self.works("check", product, commit)
+        self.works("beta", product, commit, str(self.root / "file.zip"))
+
+    # The tests
+
+    def test_a_new_beta_replaces_the_one_before_and_inherits_its_changes(self):
+        self.beta("widget")
+        self.works("stable", "widget")
+        self.merge("contents/a", "feat(widget): one")
+        self.beta("widget")
+        self.merge("contents/a", "fix(widget)!: two")
+        self.beta("widget")
+        self.assertEqual(["Plasma widget 1.270118.1 (stable)", "Plasma widget 1.270118.3 (beta)"], self.names())
+        text = self.releases()["v1.270118.3"]["body"]
+        self.assertIn("Changes since v1.270118.1:\n\n- Two (#4)\n- One (#3)\n", text)
+        self.assertEqual("v1.270118.1\nv1.270118.2\nv1.270118.3", self.git("tag"), "the tags stay")
+
+    def test_each_product_has_its_own_beta_and_its_own_changes(self):
+        for product in ("widget", "app"):
+            self.beta(product)
+            self.works("stable", product)
+        self.merge("contents/a", "feat(widget): for the desktop")
+        self.beta("widget")
+        self.merge("android/core/src/main/a", "feat(android): for the phone")
+        self.beta("app")
+        found = self.releases()
+        self.assertEqual(4, len(found))
+        self.assertIn("- For the desktop (#3)", found["v1.270118.2"]["body"])
+        self.assertNotIn("phone (#", found["v1.270118.2"]["body"])
+        self.assertIn("- For the phone (#4)", found["android-v0.270118.3"]["body"])
+        self.assertNotIn("desktop", found["android-v0.270118.3"]["body"])
+
+    def test_stable_keeps_tag_files_and_text(self):
+        self.beta("widget")
+        state = self.read()
+        state["releases"][0]["body"] = state["releases"][0]["body"].replace("The first version.", "Typed by hand.")
+        self.write(state)
+        self.works("stable", "widget")
+        one = self.releases()["v1.270118.1"]
+        self.assertEqual("Plasma widget 1.270118.1 (stable)", one["name"])
+        self.assertFalse(one["prerelease"])
+        self.assertEqual(["file.zip"], one["files"])
+        self.assertIn("Typed by hand.", one["body"])
+        self.assertNotIn("This is a beta", one["body"])
+
+    def test_the_latest_release_is_always_the_stable_widget(self):
+        self.beta("widget")
+        self.works("stable", "widget")
+        self.beta("app")
+        self.assertEqual(["v1.270118.1"], self.latest())
+        self.works("stable", "app")
+        self.assertEqual(["v1.270118.1"], self.latest())
+
+    def test_the_widget_gets_its_place_back(self):
+        self.beta("widget")
+        self.works("stable", "widget")
+        self.beta("app")
+        self.works("stable", "app", GITHUB_IGNORES_LATEST="1")
+        self.assertEqual(["v1.270118.1"], self.latest())
+
+    def test_the_app_links_to_the_widget_and_not_the_other_way_round(self):
+        self.beta("widget")
+        self.beta("app")
+        found = self.releases()
+        self.assertIn(f"https://github.com/{REPO}/releases/latest", found["android-v0.270118.1"]["body"])
+        self.assertNotIn("Android", found["v1.270118.1"]["body"])
+
+    def test_a_release_from_before_these_rules_counts_as_stable(self):
+        self.git("tag", "v1.270118.0", "HEAD^1")
+        state = self.read()
+        state["releases"] = [{"tag_name": "v1.270118.0", "name": "v1.270118.0", "body": "", "draft": False,
+                              "prerelease": False, "latest": True}]
+        self.write(state)
+        self.stops("Nothing has changed in the Plasma widget since v1.270118.0", "check", "widget", "HEAD")
+        self.merge("contents/a", "feat(widget): one")
+        self.beta("widget")
+        self.assertIn("Changes since v1.270118.0:\n\n- One (#3)\n", self.releases()["v1.270118.2"]["body"])
+
+    def test_stable_needs_a_beta_of_the_same_product(self):
+        self.beta("widget")
+        self.stops("There is no beta of the Android app", "stable", "app")
+        self.works("stable", "widget")
+        self.stops("There is no beta of the Plasma widget", "stable", "widget")
+
+    def test_no_second_release_of_one_commit(self):
+        self.beta("widget")
+        self.stops("already published", "check", "widget", self.git("rev-parse", "HEAD"))
+        self.stops("already exists", "beta", "widget", self.git("rev-parse", "HEAD"), str(self.root / "file.zip"))
+
+    def test_a_tag_of_another_commit_stops_it(self):
+        self.git("tag", "v1.270118.1", "HEAD^1")
+        head = self.git("rev-parse", "HEAD")
+        self.stops("belongs to another commit", "check", "widget", head)
+        self.stops("belongs to another commit", "beta", "widget", head, str(self.root / "file.zip"))
+
+    def test_the_checks_of_main_must_be_green(self):
+        head = self.git("rev-parse", "HEAD")
+        self.checked(head, "in_progress", None)
+        self.stops("still running", "check", "app", head)
+        self.checked(head, conclusion="failure")
+        self.stops("not green", "check", "app", head)
+        state = self.read()
+        state["runs"]["android.yml"].pop(0)
+        self.write(state)
+        self.stops("have not started", "check", "app", head)
+
+    def test_a_later_change_of_something_else_needs_no_new_checks(self):
+        self.merge("docs/a", "docs: a word")
+        state = self.read()
+        state["runs"]["android.yml"].pop(0)
+        self.write(state)
+        self.works("check", "app", self.git("rev-parse", "HEAD"))
+
+    def test_a_draft_is_no_beta(self):
+        self.beta("widget")
+        state = self.read()
+        state["releases"][0]["draft"] = True
+        self.write(state)
+        self.stops("There is no beta", "stable", "widget")
+
+    def test_a_wrong_call_is_explained(self):
+        self.stops("Usage:", "stable", "both")
+
+
+if __name__ == "__main__":
+    unittest.main()

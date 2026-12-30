@@ -1,6 +1,6 @@
 # Making a release of the app
 
-GitHub builds the app and, after you approve, signs it. It becomes public only when a person clicks "Publish release".
+You start the workflow "Release" by hand. GitHub builds the app and, after you approve, signs it and publishes it as a beta. When the beta is good, the same workflow declares it stable.
 
 ## Once: the release key
 
@@ -78,38 +78,35 @@ The commands show neither key nor password. They store nothing while the place f
 
 **Before the first upload to Google Play:** Play asks whether Google should make the key for the installed app or use this one. With a key of Google's own, someone who has the app from GitHub cannot update from Play, or the other way round, without removing it first. This cannot easily be changed later.
 
-## Each release
+## A new beta
 
-1. **Make the release pull request.** In the repository's folder, with nothing else changed there:
+1. Open [Release](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/actions/workflows/release.yml) under Actions and click **Run workflow**. Leave the branch on `main`, choose **Android app** and **beta**, click **Run workflow**. It checks and builds the newest `main` for about 15 minutes.
+2. **Approve it.** Open the run, click **Review deployments**, tick `android-release` and click **Approve and deploy**. Approve only a release you started yourself. **This makes the beta public:** GitHub signs the app and publishes "Android app <number> (beta)" with the `.apk` and its source.
+3. **Try it.** Install the `.apk` from [Releases](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) over the version on your phone: widgets and feeds must still be there.
 
-   ```
-   git fetch origin main && git switch -C claude/rss-release origin/main &&
-   sh android/tools/next-version.sh --write &&
-   git commit -s -m "chore(android): release the app" android/version.properties &&
-   git push -f -u origin claude/rss-release && gh pr create --fill
-   ```
+The new beta replaces the one before and lists all changes since the last stable version. Its text can be changed on the release page ("Edit"); leave title and "Set as a pre-release" as they are, the workflow knows the beta by them.
 
-   The number holds the date in UTC and counts the day's merges, so merge on the same day and before any other pull request.
-2. **Merge it** once its checks are green. This starts the workflow "Android release", which checks and builds for about 15 minutes.
-3. **Approve it.** Open the run under [Actions](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/actions/workflows/android-release.yml), click **Review deployments**, tick `android-release` and click **Approve and deploy**. Approve only a release you expect. Now GitHub signs the app and makes the draft; nothing is public yet.
-4. **Try it.** Wait until the workflow "Android" is green for the same commit, too; it holds the tests on Android 9 and 16. Then open [Releases](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases), where the draft `android-v<number>` is visible only to people who may write to the repository. Install its `.apk` over the version on your phone: widgets and feeds must still be there.
-5. **Publish it.** Look that the draft holds a file ending in `.apk`; without one, choose "Re-run all jobs" in the run. In the draft, choose "Edit", write what is new, leave "Set as a pre-release" ticked and click **Publish release**. The tick keeps the Plasma widget as the repository's "latest release". GitHub now sets the tag `android-v<number>`, which does not start the widget's release.
-6. **Google Play:** the run's page shows three lines under its summary. Run them in the repository's folder, on the newest `main`. They download the unsigned bundle and sign it on your computer; then upload `Simple-RSS-Feed-<number>.aab` from the folder `rssfeed-play-<number>` in the Play Console. The bundle is there for 90 days. GitHub does not sign it, because everyone can download a run's files, and a file in the draft would become public with it.
+## Stable
 
-If the workflow stops, nothing is public, and its message says why:
+Run the workflow again with **Android app** and **stable**. It builds nothing: the beta loses its mark and is the stable release from then on, with the same number and files. This needs no key and no approval. The Plasma widget stays the repository's "latest release".
+
+## Google Play
+
+The run of the beta shows three lines under its summary. Run them in the repository's folder, on the newest `main`. They download the unsigned bundle and sign it on your computer; then upload `Simple-RSS-Feed-<number>.aab` from the folder `rssfeed-play-<number>` in the Play Console. The bundle is there for 90 days. GitHub does not sign it, because everyone can download a run's files.
+
+## If it stops
+
+Its message says why, and nothing was published:
 
 - The key is missing or cannot be opened: do "Store the key" above, then choose "Re-run failed jobs" in the stopped run and approve it again.
-- The fingerprint is missing: do "Put its fingerprint into the repository" above, then start again at step 1.
+- The fingerprint is missing: do "Put its fingerprint into the repository" above, then start again.
 - It is another key: use the folder from your backup for "Store the key". Never change the fingerprint after the first release.
-- The number is wrong because another merge came first or midnight passed: start again at step 1.
-- A check fails: fix it in a pull request of its own, then start again at step 1.
+- Nothing has changed, or the checks of `main` are not green: the message says what to wait for or to repair.
 
-Not good? Delete the draft; nothing was public. A published number is never used again: make a new release instead. Running the workflow again for a draft replaces only its `.apk` and keeps your text.
-
-By hand: "Run workflow" on "Android release" works only while the release merge is the newest commit on `main`. A new run or a re-run ends one that is still waiting or signing.
+A bad beta: delete it on the release page and make a new one after the repair. A published number is never used for another version.
 
 ## F-Droid
 
-Nothing has been handed in. `fdroid/io.github.vondor.simplerssfeed.yml` is a draft of the description F-Droid would need. F-Droid builds the app itself from the tag, reads the number from `version.properties`, and signs with a key of its own, so its version and the one from GitHub cannot update each other either.
+Nothing has been handed in. `fdroid/io.github.vondor.simplerssfeed.yml` is a draft of the description F-Droid would need. F-Droid builds the app itself from the tag and signs with a key of its own, so its version and the one from GitHub cannot update each other either. New versions are named there by hand, so that no beta gets in.
 
 To check the draft after a change, in a copy of F-Droid's `fdroiddata`: `fdroid lint` and `fdroid build -l io.github.vondor.simplerssfeed`.

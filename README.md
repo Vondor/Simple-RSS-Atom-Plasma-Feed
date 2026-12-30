@@ -8,6 +8,15 @@ desktop or panel.
 
 <img src="contents/screenshot.png" alt="Widget icon" width="96">
 
+## Download
+
+| For | Stable | Beta |
+|---|---|---|
+| **KDE Plasma 6** (widget) | [KDE Store](https://store.kde.org/p/2363221/) or [latest release](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases/latest) | [releases named "Plasma widget … (beta)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) |
+| **Android** (app) | not yet | not yet; it will be among the [releases](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) as "Android app …" |
+
+The rest of this page is about the widget. The app has [its own page](android/README.md).
+
 ## Features
 
 - Reads both **RSS** (`<item>`) and **Atom** (`<entry>`) feeds.
@@ -140,17 +149,24 @@ merged patch raises it and no pull request edits a version file.
 history. Numbers always go up, so the KDE Store and Plasma see every release
 as newer than 1.6.1.
 
-To publish a release of the current `main`:
+### Releases
 
-1. `git fetch origin && sh ci/build-version.sh origin/main` prints the number,
-   for example `1.261118.17`.
-2. Tag that commit and push the tag:
-   `git tag -a v1.261118.17 origin/main -m "Release 1.261118.17" && git push origin v1.261118.17`.
+Widget and Android app have releases of their own, each with its own tags
+(`v…` and `android-v…`) and at most one beta (D-033). The owner makes them all
+with one workflow, under **Actions → [Release](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/actions/workflows/release.yml) → Run workflow**:
 
-The release workflow checks that the tag is the build number of the tagged
-commit and that the commit is on `main`, then attaches
-`SimpleRSSFeed-1-261118-0.plasmoid` and `SimpleRSSFeed-1-261118-0.tar.gz`
-(the source) to a GitHub release. Download both from the release page and
+| Choice | What it does |
+|---|---|
+| Plasma widget, beta | builds the newest `main` and publishes it as "Plasma widget … (beta)", with the `.plasmoid` and its source (`.tar.gz`) |
+| Android app, beta | the same with the `.apk` and its source; waits for the owner's approval before it is signed ([`android/RELEASE.md`](android/RELEASE.md)) |
+| either, stable | builds nothing: the product's beta becomes its stable release, with the same tag and files |
+
+A new beta replaces the one before and lists all changes since the last stable
+version, so nothing gets lost in between; the old tag stays. The workflow stops
+if nothing has changed or the checks of `main` are not green. The newest stable
+widget is always the "latest release".
+
+**KDE Store:** after "stable", download both files from the release page and
 upload them to the [KDE Store](https://store.kde.org/p/2363221).
 `sh ci/build-release.sh` builds the same two files locally.
 

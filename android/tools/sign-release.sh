@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Signs the app with the owner's release key, and with no other: the key has to
 # match the fingerprint in release-key.sha256. GitHub signs the APK this way
-# (.github/workflows/android-release.yml), the owner the bundle for Google Play
+# (.github/workflows/release.yml), the owner the bundle for Google Play
 # on the own computer (RELEASE.md).
 #
 # Usage:  sh android/tools/sign-release.sh <key folder> <unsigned file> <signed file>
@@ -23,7 +23,7 @@ alias=rssfeed-release
 
 want=$(grep -Ex '[0-9a-f]{64}' "${home}/release-key.sha256" || true)
 [ "$(echo "${want}" | wc -w)" -eq 1 ] ||
-    fail "Nothing was signed: android/release-key.sha256 does not hold exactly one fingerprint of the release key. Add it as android/RELEASE.md says under 'Put its fingerprint into the repository', then make a new release pull request."
+    fail "Nothing was signed: android/release-key.sha256 does not hold exactly one fingerprint of the release key. Add it as android/RELEASE.md says under 'Put its fingerprint into the repository', then start the workflow again."
 if [ "${1:-}" = --check ]; then exit 0; fi
 
 [ $# -eq 3 ] || fail "Usage: sh android/tools/sign-release.sh <key folder> <unsigned file> <signed file>"

@@ -24,8 +24,9 @@ Builds:
     gradle:
       - yes
 
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^android-v[0-9.]+$
-UpdateCheckData: android/version.properties|versionCode=(\d+)|.|versionName=(.+)
+# By hand: betas and stable versions have the same kind of tag, and the number
+# is in no file of the tag.
+AutoUpdateMode: None
+UpdateCheckMode: None
 CurrentVersion: 0.261229.0
 CurrentVersionCode: 26122900
