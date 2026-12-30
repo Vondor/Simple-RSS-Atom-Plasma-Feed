@@ -70,7 +70,7 @@ Each beta goes to the **internal test**: up to 100 people whom you name, no wait
 4. `gh secret set PLAY_SERVICE_ACCOUNT_JSON --env android-release -R Vondor/Simple-RSS-Atom-Plasma-Feed < <the JSON file>`, then delete the file.
 5. **Testing → Internal testing → Testers**: choose your list, save, and open the link shown there on the phone.
 
-If the upload ever fails, do it by hand: the run has the file `simple-rss-feed-google-play` under "Artifacts", at the bottom of its page, for 90 days. Unpack it and upload the `.aab` under **Internal testing → Create new release**. A note that the version number is very high is harmless.
+If the upload fails, repair what the run names and choose "Re-run failed jobs" (see below). If that never helps, there is a way by hand: the run has the file `simple-rss-feed-google-play` under "Artifacts", at the bottom of its page, for 90 days. Unpack it and upload the `.aab` under **Internal testing → Create new release**. A note that the version number is very high is harmless.
 
 An upload also sends other changes of this app that wait in the Play Console, so leave nothing half-finished there. If Google is just reviewing something, the run stops and changes nothing.
 
