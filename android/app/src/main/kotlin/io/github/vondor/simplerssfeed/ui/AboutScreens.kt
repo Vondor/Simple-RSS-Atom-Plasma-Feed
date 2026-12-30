@@ -56,6 +56,7 @@ internal fun AboutScreen(
             }
             AboutRow(R.string.app_licence, R.string.app_licence_short) { onOpen(Page(Screen.LICENCE)) }
             AboutRow(R.string.app_privacy, R.string.app_privacy_short) { onOpen(Page(Screen.PRIVACY)) }
+            AboutRow(R.string.app_log, R.string.app_log_short) { onOpen(Page(Screen.REFRESH_LOG)) }
             AboutRow(R.string.app_source_code, R.string.app_source_code_short) {
                 openWebPage(context, BuildConfig.REPOSITORY_URL)
             }

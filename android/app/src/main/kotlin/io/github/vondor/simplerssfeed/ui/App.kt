@@ -74,6 +74,10 @@ internal fun App(
                 Screen.LIBRARIES -> {
                     LibrariesScreen(onBack = back)
                 }
+
+                Screen.REFRESH_LOG -> {
+                    RefreshLogScreen(onBack = back)
+                }
             }
         }
     }

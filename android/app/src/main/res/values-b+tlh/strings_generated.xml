@@ -61,6 +61,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_problem_short">Opens the issue page on GitHub</string>
     <string name="app_libraries_short">Licences of the libraries used</string>
     <string name="app_libraries_text">This app contains these free libraries. The full texts of their licences are at the end of this page.</string>
+    <string name="app_log">Refresh log</string>
+    <string name="app_log_short">When and why feeds did not load</string>
+    <string name="app_log_text">What the last refreshes did and how the phone was at that moment, in English. It stays on this phone unless you share it, and holds no feed addresses and no articles.</string>
+    <string name="app_log_empty">No refresh has been noted yet.</string>
+    <string name="app_log_share">Share</string>
+    <string name="app_log_clear">Clear</string>
     <string name="app_privacy_none_title">No login, no ads, no tracking</string>
     <string name="app_privacy_none">The app has no account, no advertising and no analytics, and it sends no reports. Its makers run no server for it and learn nothing about you or your feeds.</string>
     <string name="app_privacy_net_title">Where the app connects</string>
@@ -68,7 +74,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_privacy_server_title">What the feeds\' servers see</string>
     <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it.</string>
     <string name="app_privacy_phone_title">What stays on the phone</string>
-    <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
+    <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything. The app also notes how its last refreshes went: the time, what started them, the state of battery and network, and errors, but no feed addresses. This log leaves the phone only when you share it, and you can clear it.</string>
     <string name="app_privacy_links_title">Links</string>
     <string name="app_privacy_links">An article, the source code and the issue page open in your browser. From there on, the rules of the browser and of that website apply.</string>
     <string name="widget_description">Your RSS and Atom feeds in one list, newest first</string>

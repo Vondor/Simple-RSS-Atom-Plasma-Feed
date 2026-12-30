@@ -516,7 +516,7 @@ private fun AddRow(
 }
 
 @Composable
-private fun WordButton(
+internal fun WordButton(
     word: String,
     enabled: Boolean,
     onClick: () -> Unit,

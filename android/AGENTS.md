@@ -64,7 +64,11 @@ Klingon and Quenya are drafts that no speaker has checked. Android has no plural
 
 ## Refreshing
 
-`RefreshScheduler` gives every widget two works in WorkManager, named after its number: one at once (new widget, refresh button, changed settings) and one that repeats in the widget's interval; each refresh at once starts the interval anew. None asks for a network, so a refresh without one ends with "no connection".
+`RefreshScheduler` gives every widget two works in WorkManager, named after its number: one at once (new widget, refresh button, changed settings) and one that repeats in the widget's interval; each refresh at once starts the interval anew.
+
+**The repeating one must ask for a network** (`NetworkType.CONNECTED`). Without that, WorkManager starts it inside the sleeping app as soon as its time comes, and newer Android versions cut a sleeping app off, so all feeds failed at the same moment. Only a job that asked for a network may use one then. The one at once asks for it only if there is a network when it is planned: a tap on the button must end with an answer, also without one. When a planned refresh reaches no feed at all, it is tried twice more before the widget says so.
+
+`log/RefreshLog` notes every refresh for the user, under About, "Refresh log": in English, at most 100,000 characters, never sent by the app, and without feed addresses or anything a server sent. What is noted there is listed in `store/PRIVACY.md`; keep the two in step.
 
 A refresh at once is "expedited", so it also runs while Android saves battery. Before Android 12 that needs a notification, so there it is expedited only while the phone saves battery or data. Android limits how much expedited work an app may do; beyond that it runs as ordinary work.
 

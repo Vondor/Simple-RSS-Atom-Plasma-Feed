@@ -12,12 +12,13 @@ This text is about the Android app "Simple RSS Feed" (`de.serpentsoftware.simple
 - For each feed: the titles, sources, dates and links of the last articles, when they were loaded, and why a feed last failed. Each time a feed loads, its new articles replace the old ones.
 - The language you chose for the app. From Android 13 on, Android keeps this choice, not the app.
 - The plan for the next refresh.
+- A log of the last refreshes, so that you can see why feeds did not load: the time, what started the refresh, the number Android gave the widget, whether the screen was on, the state of the battery and of its saving functions, the kind of network, what Android allows the app in the background, and for each feed how long it took, how many articles came or which error. Feeds only have numbers there; their addresses and articles are left out. The oldest entries are deleted when the log reaches about 100,000 characters. You can read, share and clear it in the app under About. It is never sent by itself.
 
 What you type into the search field is not stored for later and not sent anywhere.
 
 Android's backup and the copy to a new phone are switched off for the app's data. The language that Android keeps for the app follows Android's own rules.
 
-**Deleting:** removing a widget from the home screen deletes its settings and articles. Removing a feed deletes its articles. Uninstalling the app deletes everything.
+**Deleting:** removing a widget from the home screen deletes its settings and articles. Removing a feed deletes its articles. The refresh log is deleted when you clear it. Uninstalling the app deletes everything.
 
 ## Where the app connects
 
@@ -76,12 +77,13 @@ Dieser Text gilt für die Android-App „Simple RSS Feed“ (`de.serpentsoftware
 - Für jeden Feed: Titel, Quelle, Datum und Link der letzten Artikel, wann sie geladen wurden und warum ein Feed zuletzt nicht geladen werden konnte. Bei jedem Laden ersetzen die neuen Artikel eines Feeds die alten.
 - Die Sprache, die du für die App gewählt hast. Ab Android 13 merkt sich das Android und nicht die App.
 - Der Plan für die nächste Aktualisierung.
+- Ein Protokoll der letzten Aktualisierungen, damit du siehst, warum Feeds nicht geladen wurden: die Uhrzeit, was die Aktualisierung ausgelöst hat, die Nummer, die Android dem Widget gegeben hat, ob der Bildschirm an war, der Zustand des Akkus und seiner Sparfunktionen, die Art des Netzes, was Android der App im Hintergrund erlaubt, und für jeden Feed, wie lange er brauchte, wie viele Artikel kamen oder welcher Fehler. Feeds haben dort nur Nummern; ihre Adressen und Artikel fehlen. Die ältesten Einträge werden gelöscht, wenn das Protokoll etwa 100.000 Zeichen erreicht. Du kannst es in der App unter „Über die App“ lesen, teilen und leeren. Es wird nie von selbst verschickt.
 
 Was du ins Suchfeld tippst, wird nicht für später gespeichert und nirgendwohin geschickt.
 
 Die Sicherung von Android und die Kopie auf ein neues Handy sind für die Daten der App ausgeschaltet. Für die Sprache, die sich Android für die App merkt, gelten Androids eigene Regeln.
 
-**Löschen:** Wenn du ein Widget vom Startbildschirm entfernst, werden seine Einstellungen und Artikel gelöscht. Wenn du einen Feed entfernst, werden seine Artikel gelöscht. Wenn du die App deinstallierst, wird alles gelöscht.
+**Löschen:** Wenn du ein Widget vom Startbildschirm entfernst, werden seine Einstellungen und Artikel gelöscht. Wenn du einen Feed entfernst, werden seine Artikel gelöscht. Das Protokoll der Aktualisierungen wird gelöscht, wenn du es leerst. Wenn du die App deinstallierst, wird alles gelöscht.
 
 ## Womit sich die App verbindet
 

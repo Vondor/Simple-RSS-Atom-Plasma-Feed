@@ -162,6 +162,7 @@ class PicturesTest(
         listOf(
             R.string.app_licence to "licence",
             R.string.app_privacy to "privacy",
+            R.string.app_log to "refresh-log",
             R.string.app_libraries to "libraries",
         ).forEach { (row, name) ->
             app.waitFor(app.button(row))

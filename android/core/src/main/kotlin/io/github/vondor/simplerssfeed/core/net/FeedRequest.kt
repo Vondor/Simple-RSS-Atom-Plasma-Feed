@@ -21,6 +21,8 @@ internal sealed interface Answer {
 
     class Failed(
         val failure: LoadFailure,
+        /** For a [FeedReport]. */
+        val error: String? = null,
     ) : Answer
 }
 
@@ -36,17 +38,17 @@ internal class FeedRequest(
     fun run(address: String): Answer =
         try {
             follow(address)
-        } catch (_: SocketTimeoutException) {
+        } catch (error: SocketTimeoutException) {
             // The connection's own limit can end a moment before the loader's.
-            Answer.Failed(LoadFailure.NoAnswer)
-        } catch (_: IOException) {
-            Answer.Failed(LoadFailure.NoConnection)
-        } catch (_: RuntimeException) {
+            Answer.Failed(LoadFailure.NoAnswer, errorName(error))
+        } catch (error: IOException) {
+            Answer.Failed(LoadFailure.NoConnection, errorName(error))
+        } catch (error: RuntimeException) {
             // Android's own HTTP code throws these for some odd addresses and answers.
-            Answer.Failed(LoadFailure.NoConnection)
-        } catch (_: Error) {
+            Answer.Failed(LoadFailure.NoConnection, errorName(error))
+        } catch (error: Error) {
             // Too little memory, for example for a server's endless headers; the other feeds go on.
-            Answer.Failed(LoadFailure.NoConnection)
+            Answer.Failed(LoadFailure.NoConnection, errorName(error))
         }
 
     /** Closes the connection; a [run] that is still going stops soon after. */
@@ -60,7 +62,7 @@ internal class FeedRequest(
     }
 
     private fun follow(address: String): Answer {
-        var url = requestUrl(address) ?: return Answer.Failed(LoadFailure.NoConnection)
+        var url = requestUrl(address) ?: return Answer.Failed(LoadFailure.NoConnection, "not an address")
         var redirects = 0
         while (true) {
             val connection = open(url)
@@ -70,7 +72,7 @@ internal class FeedRequest(
                 stopIfEnded()
                 val status = connection.responseCode
                 if (status == HttpURLConnection.HTTP_OK) return Answer.Document(text(connection))
-                if (status < 0) return Answer.Failed(LoadFailure.NoConnection)
+                if (status < 0) return Answer.Failed(LoadFailure.NoConnection, "no HTTP answer")
                 val target =
                     if (status in
                         REDIRECTS
@@ -147,7 +149,7 @@ internal class FeedRequest(
             stopIfEnded()
             val count = super.read(into, offset, size)
             if (count > 0) received += count
-            if (count < 0 && received < length) throw IOException("cut off")
+            if (count < 0 && received < length) throw CutOffException()
             return count
         }
     }

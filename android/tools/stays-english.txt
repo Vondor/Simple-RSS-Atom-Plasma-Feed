@@ -33,6 +33,12 @@ app_source_code_short: tlh qya
 app_problem_short: tlh qya
 app_libraries_short: tlh qya
 app_libraries_text: tlh qya
+app_log: tlh qya
+app_log_short: tlh qya
+app_log_text: tlh qya
+app_log_empty: tlh qya
+app_log_share: tlh qya
+app_log_clear: tlh qya
 app_privacy_none_title: tlh qya
 app_privacy_none: tlh qya
 app_privacy_net_title: tlh qya

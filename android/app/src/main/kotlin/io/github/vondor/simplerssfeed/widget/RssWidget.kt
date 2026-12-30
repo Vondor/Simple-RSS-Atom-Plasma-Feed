@@ -12,6 +12,7 @@ import android.os.Bundle
 import androidx.core.net.toUri
 import io.github.vondor.simplerssfeed.data.WidgetStore
 import io.github.vondor.simplerssfeed.language.Languages
+import io.github.vondor.simplerssfeed.work.RefreshCause
 import io.github.vondor.simplerssfeed.work.RefreshScheduler
 import io.github.vondor.simplerssfeed.work.await
 import kotlinx.coroutines.runBlocking
@@ -33,7 +34,7 @@ class RssWidget : AppWidgetProvider() {
             if (store.isStored(id)) {
                 scheduler.keepRepeating(id, runBlocking { store.settings(id) }.refreshMinutes).await()
             } else {
-                scheduler.enqueueNow(id).await()
+                scheduler.enqueueNow(id, RefreshCause.NEW).await()
             }
             WidgetUpdater.update(context, id)
         }
@@ -82,7 +83,7 @@ class RssWidget : AppWidgetProvider() {
 
             ACTION_REFRESH -> {
                 // Android may end the app right after this, so it has to be noted by then.
-                inBackground { RefreshScheduler(context).enqueueNow(id).await() }
+                inBackground { RefreshScheduler(context).enqueueNow(id, RefreshCause.WIDGET).await() }
             }
 
             // Another language of the phone, or of this app in the phone's settings.

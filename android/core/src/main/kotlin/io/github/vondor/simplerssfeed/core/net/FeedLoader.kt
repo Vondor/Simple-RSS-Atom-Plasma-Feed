@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 /**
  * Loads feeds side by side. Nothing here writes a log, and no failure holds an
@@ -27,13 +28,16 @@ import kotlin.time.Duration.Companion.seconds
  *
  * @param timeout for one feed as a whole: looking up the host, every redirect
  * and the last byte. A feed that arrived in time is still read after it.
+ * @param report hears about every feed that was not cancelled
  */
 class FeedLoader internal constructor(
     private val timeout: Duration,
+    private val report: FeedReport = FeedReport { _, _, _ -> },
     private val parse: (text: String, url: String, noTitle: String) -> List<Article>,
 ) {
-    constructor(timeout: Duration = 15.seconds) : this(
+    constructor(timeout: Duration = 15.seconds, report: FeedReport = FeedReport { _, _, _ -> }) : this(
         timeout,
+        report,
         { text, url, noTitle -> FeedParser.parse(text, url, noTitle) },
     )
 
@@ -58,12 +62,18 @@ class FeedLoader internal constructor(
     private suspend fun loadOne(
         url: String,
         noTitle: String,
-    ): FeedResult<LoadFailure> =
-        when (val answer = withTimeoutOrNull(timeout) { fetch(url) }) {
-            null -> FeedResult.Failed(LoadFailure.NoAnswer)
-            is Answer.Failed -> FeedResult.Failed(answer.failure)
-            is Answer.Document -> withContext(Dispatchers.Default) { read(answer.text, url, noTitle) }
-        }
+    ): FeedResult<LoadFailure> {
+        val start = TimeSource.Monotonic.markNow()
+        val answer = withTimeoutOrNull(timeout) { fetch(url) }
+        val result =
+            when (answer) {
+                null -> FeedResult.Failed(LoadFailure.NoAnswer)
+                is Answer.Failed -> FeedResult.Failed(answer.failure)
+                is Answer.Document -> withContext(Dispatchers.Default) { read(answer.text, url, noTitle) }
+            }
+        report.ended(url, start.elapsedNow(), (answer as? Answer.Failed)?.error)
+        return result
+    }
 
     private fun read(
         text: String,
