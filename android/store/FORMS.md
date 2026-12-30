@@ -10,7 +10,8 @@
 | Default language | English (United Kingdom), en-GB; German (de-DE) is added as a translation |
 | App or game, price | App, free |
 | Category | "Tools". **Not "News & Magazines"**, see "News" below |
-| Privacy policy | A public web address of `store/PRIVACY.md`, once its open points are closed. Google also wants it inside the app, clearly labelled as a privacy policy; the app has a text under "About" → "Privacy" (`…/ui/AboutScreens.kt`), but it is called "Privacy" and has no contact |
+| Contact | dev@serpentsoftware.de |
+| Privacy policy | `https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/blob/main/android/store/PRIVACY.md`. Keep the file at this path: Play Console points to it. **Before a public release** Google also wants it inside the app, clearly labelled as a privacy policy and with a contact; the app's text under "About" → "Privacy" (`…/ui/AboutScreens.kt`) has neither yet |
 
 ## Data safety
 
@@ -24,17 +25,19 @@
 
 **Note, for the data protection check.** A feed's server necessarily sees the phone's IP address. Google asks to declare IP addresses "based on their particular usage", for example when they are used to find a location. The app does not use or read the IP address, and its maker receives nothing. The request goes to a server that the user chose. This is why the draft says "No". It is our reading; Google's help does not name feed readers. The one server the user did not choose is that of the first feed, kde.org.
 
-Google's exemption for actions the user starts covers sharing, not collecting. The "No" therefore rests on the request holding no data about the user. A feed address with a personal key is the weak point: the app sends it, but only to the server that issued it.
+Google's exemption for actions the user starts covers sharing, not collecting. The "No" therefore rests on the request holding no data about the user. A feed address with a personal key is the weak point: the app sends it, but only to the server that issued it, or to where that server redirects.
 
 **No library may connect on its own.** One that the app uses would ask Google Play services for an emoji font when the app starts. The app switches this off, and `tools/check-apk.sh` checks every build for it.
 
 What stays on the phone does not count as collected: titles, feed addresses, hidden words, last articles (`…/data/StoredFormat.kt`) and the language (`…/language/Languages.kt`). Backup is off: `app/src/main/AndroidManifest.xml` (`allowBackup`), `app/src/main/res/xml/backup_rules.xml`, `data_extraction_rules.xml`.
 
+**Checked for data protection on 2026-12-30** (by Claude, not legal advice): the "No" is defensible, not certain. An app that is only in the internal test does not need this form. Before a public release, someone qualified should confirm the "No", the preset feed's legal basis, and whether a postal address is needed.
+
 ## Content rating
 
 Google's help says how to [fill in the questionnaire](https://support.google.com/googleplay/android-developer/answer/9859655?hl=en) but does not print its questions. The topics below are those of its [questionnaire help](https://support.google.com/googleplay/android-developer/topic/6181287?hl=en); the exact wording appears only in Play Console.
 
-It first asks for an email address (the owner's choice) and a category: the one for apps that are neither a game nor a social network.
+It first asks for an email address (the contact above) and a category: the one for apps that are neither a game nor a social network.
 
 | Topic | Draft | Why |
 |---|---|---|
@@ -54,7 +57,7 @@ The questions are in Google's [list of declarations](https://developers.google.c
 | Ads | No | No ad library in `THIRD_PARTY.md` |
 | Sign-in details / restricted parts | No part is restricted | There is no account |
 | Advertising ID | Not used | No `AD_ID` permission in the merged manifest of the release build |
-| [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) | "Ages 18 and over" only; do not restrict minors. **The owner decides** | A general tool, not made for children, and the feeds are the user's choice. Google counts 12 and under as children in most countries, 13 to 17 in some |
+| [Target audience](https://support.google.com/googleplay/android-developer/answer/9867159?hl=en) | 13 to 15, 16 to 17, and 18 and over; do not restrict minors | A general tool, not made for children, and the feeds are the user's choice. Google counts 12 and under as children in most countries, 13 to 17 in some |
 | [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | No health features | Every app has to answer |
 | [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271?hl=en) | No financial features | Every app has to answer |
 | Government app | No | |
