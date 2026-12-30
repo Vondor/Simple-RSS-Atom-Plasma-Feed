@@ -13,7 +13,7 @@ What it does
 No login, no ads, no tracking
 
 • The app has no account, no advertising and no analytics.
-• It connects only to the feeds in your list, and to where they redirect. A new widget starts with one feed, the announcements of the KDE project (kde.org), so you see something right away. You can remove it in the settings.
+• It connects only to the feeds in your list, and to where they redirect. A new widget starts with one feed, the announcements of the KDE project (kde.org), so you see something straight away. You can remove it in the settings.
 • Your feeds and settings stay on your phone. They are not part of Android's backup, so after changing phones you add your feeds again.
 • A feed's server sees your internet address when the app loads the feed, as with any website. Feeds whose address starts with http:// are loaded without encryption.
 

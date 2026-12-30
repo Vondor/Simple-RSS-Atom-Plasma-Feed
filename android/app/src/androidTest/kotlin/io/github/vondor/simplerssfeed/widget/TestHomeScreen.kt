@@ -113,7 +113,10 @@ internal class TestHomeScreen : AutoCloseable {
             // Without its list connected, Android's part here would crash when the widget is removed soon after.
             waitFor("the widget's first content", it) {
                 it.updates > 0 &&
-                    (ArticleListService.loadsOf(id) > 0 || it.findViewById<View>(R.id.widget_small) != null)
+                    (
+                        WidgetPages.sendsAllRowsAtOnce || ArticleListService.loadsOf(id) > 0 ||
+                            it.findViewById<View>(R.id.widget_small) != null
+                    )
             }
         }
     }
@@ -238,16 +241,27 @@ internal class TestHomeScreen : AutoCloseable {
             check(controls.isNotEmpty()) { "the widget has no controls" }
         }
 
-    /** Fails when a text ends in "…"; rows below the edge of the list can be scrolled. */
-    fun checkNothingIsCutOff(widget: HostView) =
-        onMain {
-            val cut =
-                widget.all().filterIsInstance<TextView>().filter { text ->
-                    val lines = text.layout
-                    text.isShown && lines != null && lines.getEllipsisCount(lines.lineCount - 1) > 0
-                }
-            check(cut.isEmpty()) { "cut off: ${cut.map { "${name(it)} \"${it.text}\"" }}" }
+    /**
+     * Fails when a text still ends in "…" after [OPEN_MS]; rows below the edge of the list can be
+     * scrolled. A new widget first comes without its size, and then its title has two lines only.
+     */
+    fun checkNothingIsCutOff(widget: HostView) {
+        val end = SystemClock.uptimeMillis() + OPEN_MS
+        while (true) {
+            val cut = onMain { widget.cutOff().map { "${name(it)} \"${it.text}\"" } }
+            if (cut.isEmpty()) return
+            check(SystemClock.uptimeMillis() < end) { "cut off: $cut" }
+            SystemClock.sleep(POLL_MS)
         }
+    }
+
+    private fun HostView.cutOff(): List<TextView> =
+        all()
+            .filterIsInstance<TextView>()
+            .filter { text ->
+                val lines = text.layout
+                text.isShown && lines != null && lines.getEllipsisCount(lines.lineCount - 1) > 0
+            }
 
     private fun name(view: View) =
         if (view.id == View.NO_ID) view.javaClass.simpleName else view.resources.getResourceEntryName(view.id)

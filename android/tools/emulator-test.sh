@@ -5,7 +5,7 @@
 # need a phone on it, and stops it again. Uses Google's own SDK tools only.
 #
 # Usage:  sh android/tools/emulator-test.sh <API level> [1|2]
-#           28 = Android 9, 36 = Android 16. With 1 or 2 only that half of the
+#           28 = Android 9, 36 = Android 16, 37.0 = Android 17. With 1 or 2 only that half of the
 #           tests; Android's test runner decides which test is in which half.
 # Needs:  ANDROID_HOME, Java, /dev/kvm that this user may use.
 # Leaves: build/emulator-<API level>.log, and in build/widget-test-<API level>/ the
@@ -62,19 +62,29 @@ for animation in window_animation_scale transition_animation_scale animator_dura
 done
 # After a slow start Android may say that its own home screen does not respond.
 # That dialog lies above every app until someone presses a button, so none may
-# open from here on, and one that is open goes with the app it is about. This
-# app is not started yet; if it crashes or hangs later, its test still fails.
+# open from here on, and one that is open goes with the app it is about. It can
+# wait behind another window and come to the front only during the tests, so
+# look at all windows, not only at the front one. Android refuses to force-stop
+# parts of itself, but "am crash" ends them, and it starts them again. This app
+# is not started yet; if it crashes or hangs later, its test still fails.
 "${adb}" -s "${serial}" shell settings put global hide_error_dialogs 1
+sleep 2
 tries=0
 while [ "${tries}" -lt 12 ]; do
-    stuck=$("${adb}" -s "${serial}" shell dumpsys window | tr -d '\r' |
-        sed -n 's/.*mCurrentFocus=.*Application Not Responding: \([A-Za-z0-9_.]*\).*/\1/p' | head -n 1)
+    stuck=$("${adb}" -s "${serial}" shell dumpsys window windows | tr -d '\r' |
+        sed -n 's/.*Window{[^}]*Application Not Responding: \([A-Za-z0-9_.]*\).*/\1/p' | sort -u)
     if [ -z "${stuck}" ]; then break; fi
-    echo "Closing Android's dialog that ${stuck} does not respond."
-    "${adb}" -s "${serial}" shell am force-stop "${stuck}"
-    sleep 5
+    for app in ${stuck}; do
+        # Android's own core: ending it would restart the whole phone.
+        if [ "${app}" = system ]; then continue; fi
+        echo "Closing Android's dialog that ${app} does not respond."
+        "${adb}" -s "${serial}" shell am force-stop "${app}" < /dev/null
+        "${adb}" -s "${serial}" shell am crash "${app}" < /dev/null || true
+    done
+    sleep 10
     tries=$((tries + 1))
 done
+if [ -n "${stuck}" ]; then echo "::warning::Android's dialog is still open for: $(echo "${stuck}" | tr '\n' ' ')"; fi
 # Room for the whole run: the widget tests search the log for transfer errors.
 "${adb}" -s "${serial}" logcat -G 16M
 

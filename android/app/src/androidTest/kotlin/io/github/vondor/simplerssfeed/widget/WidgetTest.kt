@@ -172,6 +172,26 @@ class WidgetTest {
         }
     }
 
+    /** Android 16 has once brought the state from before back a moment after the new one. */
+    @Test
+    fun anUpdateStays() {
+        WidgetArticles.source = TestArticles.source("Before", TestArticles.list(1))
+        val home = homeScreen()
+        val widget = home.addWidget()
+        home.waitFor("the first article", widget) { widget.shownRows().size == 1 }
+        listOf("First" to 2, "Second" to 3).forEach { (title, count) ->
+            WidgetArticles.source = TestArticles.source(title, TestArticles.list(count))
+            WidgetUpdater.update(context, widget.appWidgetId)
+            val isNew = { widget.text(R.id.widget_title) == title && widget.rows == count }
+            home.waitFor("$title, $count articles", widget) { isNew() }
+            val end = SystemClock.uptimeMillis() + 5_000
+            while (SystemClock.uptimeMillis() < end) {
+                if (!home.onMain { isNew() }) home.fail("$title went away again", widget)
+                SystemClock.sleep(50)
+            }
+        }
+    }
+
     @Test
     fun twoLongWidgetsUpdateAtTheSameTime() {
         WidgetArticles.source = TestArticles.source(1)

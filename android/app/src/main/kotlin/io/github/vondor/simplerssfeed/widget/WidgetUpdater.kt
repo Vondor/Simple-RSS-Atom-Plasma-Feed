@@ -98,9 +98,9 @@ object WidgetUpdater {
         val loadsBefore = ArticleListService.loadsOf(appWidgetId)
         manager.updateAppWidget(appWidgetId, frame.views(forms))
         shown[appWidgetId] = Shown(page, forms)
-        // Newer Android versions load the rows during the update. Where none of this
-        // widget were loaded, the home screen still holds the old ones and must be told.
-        if (ArticleListService.loadsOf(appWidgetId) == loadsBefore) {
+        // Where no rows of this widget were loaded, the home screen still holds the old ones
+        // and must be told. Never where they came with the update: see WidgetFrame.addRows.
+        if (!WidgetPages.sendsAllRowsAtOnce && ArticleListService.loadsOf(appWidgetId) == loadsBefore) {
             @Suppress("DEPRECATION")
             manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list)
         }

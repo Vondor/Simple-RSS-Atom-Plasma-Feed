@@ -49,7 +49,6 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".test"
             resValue("string", "app_name", brand.getProperty("name") + " (Test)")
         }
         release {
@@ -181,6 +180,11 @@ abstract class LicenceAssets : DefaultTask() {
         target.resolve("libraries.txt").writeText(found.values.joinToString("\n", postfix = "\n"))
         texts.get().forEach { (name, text) -> target.resolve(name).writeText(text) }
     }
+}
+
+// A build type can only add to the id, and the test id is a different one.
+androidComponents.onVariants(androidComponents.selector().withBuildType("debug")) { variant ->
+    variant.applicationId = brand.getProperty("testApplicationId")
 }
 
 androidComponents.onVariants { variant ->

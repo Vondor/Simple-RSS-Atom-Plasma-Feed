@@ -20,7 +20,7 @@ name=$(sed -n 's/^name=//p' brand.properties)
 id=$(sed -n 's/^applicationId=//p' brand.properties)
 if [ "$1" = debug ]; then
     name="${name} (Test)"
-    id="${id}.test"
+    id=$(sed -n 's/^testApplicationId=//p' brand.properties)
 fi
 
 info=$("${ANDROID_HOME}/build-tools/36.0.0/aapt2" dump badging "${apk}")
