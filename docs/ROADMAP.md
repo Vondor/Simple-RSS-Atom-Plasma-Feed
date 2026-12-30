@@ -33,19 +33,27 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 | A2 | Build, version number, automatic checks, emulator | open |
 | A3 | Feed reading, checked against `feedparser.js` | open |
 | A4 | Hidden words, duplicates, order, search | open |
-| A5 | Loading feeds | open |
-| A6 | Storage per widget | open |
-| A7 | Trial: long list in a home screen widget | open |
-| A8 | Refresh in the background | open |
-| A9 | Home screen widget | open |
-| A10 | Full list with search | open |
-| A11 | Settings page | open |
-| A12 | Start page and About | open |
-| A13 | Four languages | open |
-| A14 | Accessibility | open |
-| A15 | Whole-app test, test version | open |
-| A16 | Signed release, F-Droid readiness | open |
+| A5 | Loading feeds | done |
+| A6 | Storage per widget | done |
+| A7 | Trial: long list in a home screen widget | done |
+| A8 | Refresh in the background | done |
+| A9 | Home screen widget | done |
+| A10 | Full list with search | done |
+| A11 | Settings page | done |
+| A12 | Start page and About | done |
+| A13 | Four languages | done |
+| A14 | Accessibility | done |
+| A15 | Whole-app test, test version | in progress |
+| A16 | One release workflow for widget and app (D-033), F-Droid readiness | in progress |
 | A17 | Store texts and handover | open |
+
+Later, in this order. The owner decided on GitHub and Google Play first, F-Droid after them; nothing here is started.
+
+- **Google Play by hand.** Needs the owner's developer account and testers. The first upload has to be made by hand.
+- **Automatic upload to Google Play** as a further job of the release workflow: a beta goes to a testing track, "stable" promotes the same version to production. Needs the first upload by hand; a service account that may only release this app, made by the owner and stored in a protected environment like the release key; the bundle (`.aab`) signed in the job that has the key and never uploaded to the run, whose files are public. A new action or library for it needs the usual licence and safety check.
+- **Sign-up for testers:** a link and a QR code in the README to a group that Google Play lets into the test. Makes sense once the app is in the Play Console.
+- **F-Droid.** Its [inclusion policy](https://www.f-droid.org/en/docs/Inclusion_Policy/) generally wants six months of public development first. The draft is `android/fdroid/`.
+- Not IzzyOnDroid: its [rules](https://izzyondroid.org/docs/general/AppInclusionPolicy/) refuse apps with AI-written code.
 
 ## User Sprints
 <!-- one block per Sprint (testers, dates), then one line per kept item with a blank line between items, so parallel steps setting their own status never touch neighbouring lines -->

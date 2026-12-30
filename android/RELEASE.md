@@ -88,7 +88,7 @@ The new beta replaces the one before and lists all changes since the last stable
 
 ## Stable
 
-Run the workflow again with **Android app** and **stable**. It builds nothing: the beta loses its mark and is the stable release from then on, with the same number and files. This needs no key and no approval. The Plasma widget stays the repository's "latest release".
+Run the workflow again with **Android app** and **stable**. If a run for a newer beta still waits for your approval, approve or reject it first; "stable" waits for it. It builds nothing: the beta loses its mark and is the stable release from then on, with the same number and files. This needs no key and no approval. The Plasma widget stays the repository's "latest release".
 
 ## Google Play
 
@@ -101,6 +101,7 @@ Its message says why, and nothing was published:
 - The key is missing or cannot be opened: do "Store the key" above, then choose "Re-run failed jobs" in the stopped run and approve it again.
 - The fingerprint is missing: do "Put its fingerprint into the repository" above, then start again.
 - It is another key: use the folder from your backup for "Store the key". Never change the fingerprint after the first release.
+- GitHub refuses the tag, or the run is older than the newest release: start a new beta instead of repeating the run.
 - Nothing has changed, or the checks of `main` are not green: the message says what to wait for or to repair.
 
 A bad beta: delete it on the release page and make a new one after the repair. A published number is never used for another version.

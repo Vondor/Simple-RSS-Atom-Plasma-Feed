@@ -30,6 +30,10 @@ def latest(tag):
     for one in releases: one["latest"] = one["tag_name"] == tag
 if args[0] == "api" and "/actions/workflows/" in args[1]:
     print(json.dumps({"workflow_runs": state["runs"][args[1].split("/")[5]]}))
+elif args[0] == "api" and args[1].endswith("/jobs?per_page=100"):
+    skipped = args[1].split("/")[5] in state["left_out"]
+    print(json.dumps({"jobs": [{"name": one, "conclusion": "skipped" if skipped else "success"}
+                               for one in ("Package and translations", "Android: app, lint and dependencies")]}))
 elif args[0] == "api" and args[1].endswith("/releases/latest"):
     print(next(one["tag_name"] for one in releases if one.get("latest")))
 elif args[0] == "api":
@@ -50,6 +54,7 @@ elif args[1] == "edit":
     if "--title" in args: one["name"] = option("--title")
     if "--notes" in args: one["body"] = option("--notes")
     if "--prerelease=false" in args: one["prerelease"] = False
+    state["asked"] = [one for one in args if one.startswith("--latest")]
     if "--latest" in args or "--latest=true" in args: latest(args[2])
     # GitHub's own choice, should "--latest=false" ever stop being enough.
     elif os.environ.get("GITHUB_IGNORES_LATEST"): latest(args[2])
@@ -72,7 +77,7 @@ class ReleaseTest(unittest.TestCase):
         (tools / "gh").write_text(f"#!{sys.executable}\n{GH}", encoding="utf-8")
         (tools / "gh").chmod(0o755)
         self.state = self.root / "state.json"
-        self.write({"releases": [], "runs": {"ci.yml": [], "android.yml": []}})
+        self.write({"releases": [], "runs": {"ci.yml": [], "android.yml": []}, "left_out": []})
         self.env = {
             "PATH": f"{tools}:{os.environ['PATH']}",
             "HOME": str(self.root),
@@ -134,7 +139,7 @@ class ReleaseTest(unittest.TestCase):
         state = self.read()
         for runs in state["runs"].values():
             runs[:] = [one for one in runs if one["head_sha"] != commit]
-            runs.insert(0, {"head_sha": commit, "status": status, "conclusion": conclusion, "html_url": "the run"})
+            runs.insert(0, {"id": commit, "head_sha": commit, "status": status, "conclusion": conclusion, "html_url": "the run"})
         self.write(state)
 
     def call(self, *command, **more):
@@ -207,6 +212,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(["v1.270118.1"], self.latest())
         self.works("stable", "app")
         self.assertEqual(["v1.270118.1"], self.latest())
+        self.assertEqual(["--latest=false"], self.read()["asked"])
 
     def test_the_widget_gets_its_place_back(self):
         self.beta("widget")
@@ -228,7 +234,8 @@ class ReleaseTest(unittest.TestCase):
         state["releases"] = [{"tag_name": "v1.270118.0", "name": "v1.270118.0", "body": "", "draft": False,
                               "prerelease": False, "latest": True}]
         self.write(state)
-        self.stops("Nothing has changed in the Plasma widget since v1.270118.0", "check", "widget", "HEAD")
+        head = self.git("rev-parse", "HEAD")
+        self.stops("Nothing has changed in the Plasma widget since v1.270118.0", "check", "widget", head)
         self.merge("contents/a", "feat(widget): one")
         self.beta("widget")
         self.assertIn("Changes since v1.270118.0:\n\n- One (#3)\n", self.releases()["v1.270118.2"]["body"])
@@ -242,7 +249,7 @@ class ReleaseTest(unittest.TestCase):
     def test_no_second_release_of_one_commit(self):
         self.beta("widget")
         self.stops("already published", "check", "widget", self.git("rev-parse", "HEAD"))
-        self.stops("already exists", "beta", "widget", self.git("rev-parse", "HEAD"), str(self.root / "file.zip"))
+        self.stops("already published", "beta", "widget", self.git("rev-parse", "HEAD"), str(self.root / "file.zip"))
 
     def test_a_tag_of_another_commit_stops_it(self):
         self.git("tag", "v1.270118.1", "HEAD^1")
@@ -267,6 +274,59 @@ class ReleaseTest(unittest.TestCase):
         state["runs"]["android.yml"].pop(0)
         self.write(state)
         self.works("check", "app", self.git("rev-parse", "HEAD"))
+
+    def test_a_run_that_left_the_product_out_does_not_hide_a_red_one(self):
+        broken = self.merge("contents/a", "feat(widget): broken")
+        self.checked(broken, conclusion="failure")
+        head = self.merge("docs/a", "docs: a word")
+        state = self.read()
+        state["left_out"] = [head]
+        self.write(state)
+        self.stops("not green", "check", "widget", head)
+        self.checked(broken)
+        self.checked(head)
+        self.works("check", "widget", head)
+
+    def test_an_older_commit_never_replaces_a_newer_release(self):
+        older = self.git("rev-parse", "HEAD")
+        self.merge("contents/a", "feat(widget): one")
+        self.beta("widget")
+        self.stops("is not newer", "beta", "widget", older, str(self.root / "file.zip"))
+        self.works("stable", "widget")
+        self.stops("is not newer", "beta", "widget", older, str(self.root / "file.zip"))
+
+    def test_a_beta_left_behind_never_becomes_stable(self):
+        self.beta("widget")
+        left = self.read()["releases"][0]
+        self.merge("translate/de.po", "fix(widget): a word")
+        self.beta("widget")
+        state = self.read()
+        state["releases"].insert(0, left)
+        self.write(state)
+        self.works("stable", "widget")
+        self.assertEqual(["Plasma widget 1.270118.2 (stable)"], self.names())
+        state = self.read()
+        state["releases"].append(left)
+        self.write(state)
+        self.stops("There is no beta", "stable", "widget")
+
+    def test_no_second_beta_without_a_change(self):
+        self.beta("widget")
+        head = self.merge("docs/a", "docs: a word")
+        self.stops("since v1.270118.1", "check", "widget", head)
+
+    def test_the_tenth_build_of_a_day_is_newer_than_the_ninth(self):
+        for _ in range(8):
+            self.merge("contents/a", "feat(widget): more")
+        self.beta("widget")
+        self.works("stable", "widget")
+        self.merge("contents/a", "feat(widget): the tenth")
+        self.beta("widget")
+        self.assertIn("Changes since v1.270118.9:\n\n- The tenth", self.releases()["v1.270118.10"]["body"])
+        self.works("stable", "widget")
+        self.beta("app")
+        self.works("stable", "app", GITHUB_IGNORES_LATEST="1")
+        self.assertEqual(["v1.270118.10"], self.latest())
 
     def test_a_draft_is_no_beta(self):
         self.beta("widget")

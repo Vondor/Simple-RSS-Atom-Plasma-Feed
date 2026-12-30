@@ -31,7 +31,7 @@ PRODUCTS = {
         "name": "Plasma widget",
         "tag": r"v[0-9]+\.[0-9]{6}\.[0-9]+",
         "prefix": "v",
-        "checks": "ci.yml",
+        "checks": ("ci.yml", "Package and translations"),
         "version": ["sh", "ci/build-version.sh"],
         "parts": ["contents", "translate/*.po", "metadata.json", "ci/build-plasmoid.sh"],
         "about": "The widget for KDE Plasma 6. The file ending in .plasmoid installs it, "
@@ -42,7 +42,7 @@ PRODUCTS = {
         "name": "Android app",
         "tag": r"android-v[0-9]+\.[0-9]{6}\.[0-9]+",
         "prefix": "android-v",
-        "checks": "android.yml",
+        "checks": ("android.yml", "Android: app, lint and dependencies"),
         "version": ["sh", "android/tools/build-version.sh"],
         "parts": [
             "android/app/src/main",
@@ -158,21 +158,28 @@ def check(product, commit):
     name = PRODUCTS[product]["name"]
     releases = releases_of(product)
     tag = tag_for(product, commit)
-    if tag in [one["tag_name"] for one in releases]:
-        raise Stop(f"{tag} is already published. There is nothing newer on main.")
-    if commit_of(tag) not in (None, commit):
-        raise Stop(f"The tag {tag} exists and belongs to another commit. Nothing was changed.")
+    must_be_new(releases, tag, commit)
+    newest = releases[0]["tag_name"] if releases else None
+    if newest and not changes(product, newest, commit):
+        raise Stop(f"Nothing has changed in the {name} since {newest}, so there is no beta to make.")
     since = last_stable(releases, commit)
-    if since and not changes(product, since, commit):
-        raise Stop(f"Nothing has changed in the {name} since {since}, so there is no beta to make.")
     checks_passed(product, commit)
     print(f"{tag}: the changes since {since or 'the beginning'} can go out as a beta.")
 
 
+def must_be_new(releases, tag, commit):
+    """Also right before publishing: a stopped run can be started again when a newer release is out."""
+    if releases and number(releases[0]["tag_name"]) >= number(tag):
+        raise Stop(f"{releases[0]['tag_name']} is already published, and {tag} is not newer. Nothing was changed.")
+    if commit_of(tag) not in (None, commit):
+        raise Stop(f"The tag {tag} exists and belongs to another commit. Nothing was changed.")
+
+
 def checks_passed(product, commit):
-    """The checks of main: a run counts if the product has not changed since the commit it ran for."""
-    workflow = PRODUCTS[product]["checks"]
-    path = f"repos/{os.environ['GH_REPO']}/actions/workflows/{workflow}/runs?branch=main&event=push&per_page=30"
+    """Looks for the newest run on main that checked this product. It counts if the product has not changed since."""
+    workflow, job = PRODUCTS[product]["checks"]
+    actions = f"repos/{os.environ['GH_REPO']}/actions"
+    path = f"{actions}/workflows/{workflow}/runs?branch=main&event=push&per_page=100"
     again = "Wait until they are green, then start this workflow again."
     for one in json.loads(run("gh", "api", path))["workflow_runs"]:
         tried = one["head_sha"]
@@ -184,15 +191,17 @@ def checks_passed(product, commit):
             raise Stop(f"The checks of main are still running: {one['html_url']}. {again}")
         if one["conclusion"] != "success":
             raise Stop(f"The checks of main are not green: {one['html_url']}. Repair that first.")
-        return
+        # A run is green, too, if it left this product out (D-034). Then the one before says how things are.
+        jobs = json.loads(run("gh", "api", f"{actions}/runs/{one['id']}/jobs?per_page=100"))["jobs"]
+        if any(each["name"] == job and each["conclusion"] == "success" for each in jobs):
+            return
     raise Stop(f"The checks of main have not started for the newest change. {again}")
 
 
 def beta(product, commit, files):
     releases = releases_of(product)
     tag = tag_for(product, commit)
-    if commit_of(tag) not in (None, commit):
-        raise Stop(f"The tag {tag} exists and belongs to another commit. Nothing was changed.")
+    must_be_new(releases, tag, commit)
     title = f"{PRODUCTS[product]['name']} {tag.rsplit('v', 1)[1]}{BETA}"
     text = notes(product, last_stable(releases, commit), commit)
     # The release is public only once all files are there; gh sees to that.
@@ -201,17 +210,20 @@ def beta(product, commit, files):
         *["--notes", text, "--prerelease", "--latest=false"],
     )
     say(f"{title} is public: https://github.com/{os.environ['GH_REPO']}/releases/tag/{tag}")
-    for old in betas(releases):
-        # Not a newer one, should an older commit be released late.
-        if number(old["tag_name"]) < number(tag):
-            run("gh", "release", "delete", old["tag_name"], "--yes")
-            say(f"It replaces the beta {old['tag_name']}, whose tag stays.")
+    remove(betas(releases))
+
+
+def remove(replaced):
+    for old in replaced:
+        run("gh", "release", "delete", old["tag_name"], "--yes")
+        say(f"It replaces the beta {old['tag_name']}, whose tag stays.")
 
 
 def stable(product):
     releases = releases_of(product)
     name = PRODUCTS[product]["name"]
-    if not betas(releases):
+    # Only a beta that is the newest release; an older one was left behind by a stopped run.
+    if not releases or betas(releases)[:1] != releases[:1]:
         raise Stop(f"There is no beta of the {name}. Start this workflow with 'beta' first.")
     chosen = betas(releases)[0]
     tag = chosen["tag_name"]
@@ -224,6 +236,7 @@ def stable(product):
     )
     say(f"{title} is the stable release now, with the files of the beta: "
         f"https://github.com/{os.environ['GH_REPO']}/releases/tag/{tag}")
+    remove(betas(releases)[1:])
     if product == "app":
         keep_widget_latest()
         say("Google Play gets nothing from here: android/RELEASE.md, 'Google Play'.")

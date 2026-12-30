@@ -163,7 +163,7 @@ with one workflow, under **Actions → [Release](https://github.com/Vondor/Simpl
 
 A new beta replaces the one before and lists all changes since the last stable
 version, so nothing gets lost in between; the old tag stays. The workflow stops
-if nothing has changed or the checks of `main` are not green. The newest stable
+if nothing has changed since the last release or the checks of `main` are not green. The newest stable
 widget is always the "latest release".
 
 **KDE Store:** after "stable", download both files from the release page and
