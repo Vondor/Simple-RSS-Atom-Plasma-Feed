@@ -26,6 +26,7 @@ The rest of this page is about the widget. The app has [its own page](android/RE
   articles whose title or source contains it.
 - **Hide articles**: words (or regular expressions) that permanently hide
   matching articles.
+- Feeds and hidden words can be added, changed and removed in the settings.
 - Configurable refresh interval (1 to 1440 minutes) and an optional custom
   title.
 - Click an article to open it in your default browser.

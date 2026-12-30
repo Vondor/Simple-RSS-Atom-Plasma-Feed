@@ -10,7 +10,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rssreader\n"
 "Report-Msgid-Bugs-To: dev@serpentsoftware.de\n"
-"POT-Creation-Date: 2026-12-29 17:29+0000\n"
+"POT-Creation-Date: 2026-12-30 13:24+0000\n"
 "PO-Revision-Date: 2026-07-23 18:11+0000\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: Klingon <https://www.kli.org/>\n"
@@ -23,6 +23,14 @@ msgstr ""
 #: contents/config/config.qml
 msgid "General"
 msgstr "motlh"
+
+#: contents/ui/configGeneral.qml
+msgid "Apply Change"
+msgstr "choH yIlaj"
+
+#: contents/ui/configGeneral.qml
+msgid "Discard Change"
+msgstr "choH yIqIl"
 
 #: contents/ui/configGeneral.qml
 msgid "Widget Title:"
@@ -43,6 +51,10 @@ msgstr "nejmeH chovnatlh yI'ang"
 #: contents/ui/configGeneral.qml
 msgid "RSS Feed Sources:"
 msgstr "RSS jabbI'ID mungmey:"
+
+#: contents/ui/configGeneral.qml
+msgid "Edit Source"
+msgstr "mung yIchoH"
 
 #: contents/ui/configGeneral.qml
 msgid "Remove Source"
@@ -73,6 +85,10 @@ msgid "Hide Articles Matching:"
 msgstr "ghItlhmey So'meH mu'mey:"
 
 #: contents/ui/configGeneral.qml
+msgid "Edit Pattern"
+msgstr "mu' pat yIchoH"
+
+#: contents/ui/configGeneral.qml
 msgid "Remove Pattern"
 msgstr "mu' pat yIteq"
 
@@ -83,6 +99,10 @@ msgstr "ghItlh So'lu'be'."
 #: contents/ui/configGeneral.qml
 msgid "Add a word…"
 msgstr "mu' yIchel…"
+
+#: contents/ui/configGeneral.qml
+msgid "This word is already in the list."
+msgstr ""
 
 #: contents/ui/configGeneral.qml
 msgid "Articles whose title or source contains one of these words are hidden. Upper and lower case do not matter. Regular expressions work too."
