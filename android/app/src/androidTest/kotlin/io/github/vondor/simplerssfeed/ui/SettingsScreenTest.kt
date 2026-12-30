@@ -3,6 +3,8 @@
 
 package io.github.vondor.simplerssfeed.ui
 
+import android.os.SystemClock
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
@@ -84,8 +86,19 @@ class SettingsScreenTest {
 
     private fun goBack() = compose.onNode(app.button(R.string.app_back)).performClick()
 
-    private fun add(feed: Boolean) =
-        compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1].performScrollTo().performClick()
+    /** Taps the button once it stays in its place: the keyboard, which comes after the typing, moves the page. */
+    private fun add(feed: Boolean) {
+        val button = compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1]
+        var place = Rect.Zero
+        var since = 0L
+        app.waitUntil {
+            val now = button.performScrollTo().fetchSemanticsNode().boundsInWindow
+            if (now != place) since = SystemClock.uptimeMillis()
+            place = now
+            SystemClock.uptimeMillis() - since >= STAYS_MS
+        }
+        button.performClick()
+    }
 
     @Test
     fun everythingIsStoredOnGoingBack() {
@@ -231,7 +244,8 @@ class SettingsScreenTest {
         openSettings()
         type(R.string.app_new_feed, address)
         add(feed = true)
-        compose.onNodeWithText(address).assertExists()
+        // The entry in the list; the field for a new one, which held the same text, is empty again.
+        compose.onNode(hasText(address) and !hasSetTextAction()).assertExists()
         compose.onNodeWithContentDescription("${app.text(R.string.app_remove_feed)}: $address").assertExists()
     }
 
@@ -267,5 +281,9 @@ class SettingsScreenTest {
         openSettings()
         compose.onNodeWithText(app.text(R.string.app_no_feeds)).assertExists()
         compose.onNodeWithText(app.text(R.string.app_nothing_hidden)).assertExists()
+    }
+
+    private companion object {
+        const val STAYS_MS = 300L
     }
 }
