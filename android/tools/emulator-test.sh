@@ -5,7 +5,7 @@
 # need a phone on it, and stops it again. Uses Google's own SDK tools only.
 #
 # Usage:  sh android/tools/emulator-test.sh <API level> [1|2]
-#           28 = Android 9, 36 = Android 16. With 1 or 2 only that half of the
+#           28 = Android 9, 36 = Android 16, 37.0 = Android 17. With 1 or 2 only that half of the
 #           tests; Android's test runner decides which test is in which half.
 # Needs:  ANDROID_HOME, Java, /dev/kvm that this user may use.
 # Leaves: build/emulator-<API level>.log, and in build/widget-test-<API level>/ the

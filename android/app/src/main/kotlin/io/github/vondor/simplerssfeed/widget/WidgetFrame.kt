@@ -16,7 +16,7 @@ import io.github.vondor.simplerssfeed.ui.updatedLine
 
 /**
  * Builds what the home screen shows of one widget, apart from the articles:
- * those come from [ArticleListService]. Every text is set here, also those that never
+ * those come from [ArticleListService] up to Android 14. Every text is set here, also those that never
  * change: the home screen would read them in the phone's language, not in the app's.
  *
  * @param context has the texts in the app's language
@@ -84,13 +84,35 @@ internal class WidgetFrame(
         views.setViewVisibility(R.id.widget_empty, visibleIf(list.rows.isEmpty()))
         views.setTextViewText(R.id.widget_empty, context.getString(emptyText()))
         views.setViewVisibility(R.id.widget_list, visibleIf(list.rows.isNotEmpty()))
-        // The newer way sends all rows at once on every Android version from 12 on; see WidgetPages.
-        @Suppress("DEPRECATION")
-        views.setRemoteAdapter(R.id.widget_list, ArticleListService.intent(context, appWidgetId, page))
+        addRows(views)
         views.setPendingIntentTemplate(R.id.widget_list, openArticle())
         // Whoever is on a later page keeps the way back.
         showPages(views, hasRoom = form != WidgetForm.ONE_PAGE_LIST || page > 0)
         return views
+    }
+
+    /**
+     * From Android 15 on the rows travel in the update itself. Android would send
+     * them at once anyway (see [WidgetPages]), but would first ask [ArticleListService]
+     * for them. Since the second edition of Android 16 it does that after the update has
+     * returned and without reading them anew; telling it to, as [WidgetUpdater] does on
+     * older versions, brings back the whole widget from before, with its old time.
+     */
+    private fun addRows(views: RemoteViews) {
+        if (WidgetPages.sendsAllRowsAtOnce) {
+            val items =
+                RemoteViews.RemoteCollectionItems
+                    .Builder()
+                    .setHasStableIds(false)
+                    .setViewTypeCount(1)
+            list.rows.slice(list.pages[page]).forEachIndexed { index, row ->
+                items.addItem(index.toLong(), ArticleListService.rowViews(context, row))
+            }
+            views.setRemoteAdapter(R.id.widget_list, items.build())
+        } else {
+            @Suppress("DEPRECATION")
+            views.setRemoteAdapter(R.id.widget_list, ArticleListService.intent(context, appWidgetId, page))
+        }
     }
 
     private fun title(shape: WidgetShape): RemoteViews? =

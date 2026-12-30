@@ -3,6 +3,7 @@
 package io.github.vondor.simplerssfeed.widget
 
 import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 
 /**
  * Splits a very long list into pages that Android can send to the home screen.
@@ -14,12 +15,14 @@ import android.os.Build
  * all transfers of a process at one time share about 1 MB (documentation of
  * TransactionTooLargeException). Measured on Android 16: 506,000 bytes arrive in
  * one piece, 1,012,456 do not. A page is well below that, so that two widgets
- * can change at the same time.
+ * can change at the same time. An update can hold the page twice, once for the
+ * upright phone and once for the lying one, so a page is half of 400,000.
  */
 internal object WidgetPages {
-    const val MAX_BYTES = 400_000
+    const val MAX_BYTES = 200_000
 
-    private val sendsAllRowsAtOnce = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
+    @get:ChecksSdkIntAtLeast(api = Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    val sendsAllRowsAtOnce = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM
 
     fun of(rows: List<ArticleRow>): List<IntRange> =
         if (sendsAllRowsAtOnce) split(rows.map { it.bytes }, MAX_BYTES) else listOf(rows.indices)
