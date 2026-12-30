@@ -288,19 +288,42 @@ Item {
         property string editName
         property string removeName
         property bool editing
+        // The changed text so far.
+        property string draftText
         property bool changeValid
         signal editRequested
         signal removeRequested
         signal changeTyped(string text)
         signal changeDone
         signal changeDropped
+        // The user went on to something else.
+        signal changeLeft
 
         hoverEnabled: true
-        onEditingChanged: {
-            if (editing) {
-                editField.text = entryText;
-                editField.forceActiveFocus();
-            }
+        // The list makes a row anew when it scrolls back into view, so the text
+        // comes from the page and the focus only from the edit button.
+        onEditingChanged: showDraft()
+        Component.onCompleted: showDraft()
+
+        function showDraft() {
+            if (editing)
+                editField.text = draftText;
+        }
+
+        // Back to the edit button once the field is gone; while it is still
+        // there, something is wrong with its text.
+        function moveFocus() {
+            (editing ? editField : editButton).forceActiveFocus();
+        }
+
+        function done() {
+            changeDone();
+            moveFocus();
+        }
+
+        function dropped() {
+            changeDropped();
+            moveFocus();
         }
 
         contentItem: RowLayout {
@@ -314,10 +337,14 @@ Item {
                 verticalAlignment: Text.AlignVCenter
             }
             EntryButton {
+                id: editButton
                 visible: !entry.editing
                 icon.name: "document-edit"
                 text: entry.editName
-                onClicked: entry.editRequested()
+                onClicked: {
+                    entry.editRequested();
+                    entry.moveFocus();
+                }
             }
             EntryButton {
                 visible: !entry.editing
@@ -331,26 +358,27 @@ Item {
                 Layout.fillWidth: true
                 Accessible.name: entry.editName
                 onTextEdited: entry.changeTyped(text)
-                onAccepted: entry.changeDone()
-                Keys.onEscapePressed: entry.changeDropped()
+                onActiveFocusChanged: {
+                    if (!activeFocus && entry.editing)
+                        entry.changeLeft();
+                }
+                // Handled here, or the settings window would take them and close.
+                Keys.onReturnPressed: entry.done()
+                Keys.onEnterPressed: entry.done()
+                Keys.onEscapePressed: entry.dropped()
             }
             EntryButton {
                 visible: entry.editing
                 enabled: entry.changeValid
                 icon.name: "dialog-ok-apply"
                 text: i18n("Apply Change")
-                onClicked: {
-                    entry.changeDone();
-                    // Still open: something is wrong with the text.
-                    if (entry.editing)
-                        editField.forceActiveFocus();
-                }
+                onClicked: entry.done()
             }
             EntryButton {
                 visible: entry.editing
                 icon.name: "dialog-cancel"
                 text: i18n("Discard Change")
-                onClicked: entry.changeDropped()
+                onClicked: entry.dropped()
             }
         }
     }
@@ -479,6 +507,7 @@ Item {
                                 editName: i18n("Edit Source")
                                 removeName: i18n("Remove Source")
                                 editing: index === page.feedEditRow
+                                draftText: page.feedEditText
                                 changeValid: page.feedEditText.trim() !== ""
                                 onEditRequested: page.startFeedEdit(index)
                                 onRemoveRequested: page.removeFeed(index)
@@ -488,6 +517,7 @@ Item {
                                     page.updateFeedsConfig();
                                 }
                                 onChangeDone: page.finishFeedEdit()
+                                onChangeLeft: page.showFeedEditProblem = true
                                 onChangeDropped: page.cancelFeedEdit()
                             }
 
@@ -587,6 +617,7 @@ Item {
                                 editName: i18n("Edit Pattern")
                                 removeName: i18n("Remove Pattern")
                                 editing: index === page.regexEditRow
+                                draftText: page.regexEditText
                                 changeValid: page.regexEditText.trim() !== ""
                                 onEditRequested: page.startRegexEdit(index)
                                 onRemoveRequested: page.removeRegex(index)
