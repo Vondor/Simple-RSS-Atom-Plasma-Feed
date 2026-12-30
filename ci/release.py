@@ -36,7 +36,9 @@ PRODUCTS = {
         "parts": ["contents", "translate/*.po", "metadata.json", "LICENSE", "ci/build-plasmoid.sh", "ci/build-release.sh"],
         "about": "The widget for KDE Plasma 6. The file ending in .plasmoid installs it, "
         "the one ending in .tar.gz is its source. It is also in the "
-        "[KDE Store](https://store.kde.org/p/2363221), which gets stable versions only.",
+        "[KDE Store](https://store.kde.org/p/2363221), which gets stable versions only.\n\n"
+        "**After an update, log out and back in.** Until then Plasma keeps running the old version: "
+        "new settings are not kept and new texts stay in English.",
     },
     "app": {
         "name": "Android app",

@@ -82,7 +82,10 @@ The build writes the build number of the checked-out commit into the
 package, so the widget shows which build it is. `kpackagetool6 -t Plasma/Applet -i .`
 also works, but then the widget shows the hand-set `Version` from
 `metadata.json` instead. To update an existing installation, use `-u` instead
-of `-i`; delete `dist/` first if it holds older builds.
+of `-i`; delete `dist/` first if it holds older builds. **After an update,
+log out and back in** (or run `systemctl --user restart plasma-plasmashell`):
+until then Plasma keeps running the old version, so new settings are not kept
+and new texts stay in English.
 To remove it: `kpackagetool6 -t Plasma/Applet -r org.kde.plasma.rssreader`.
 
 If the widget does not show up in the widget browser right away, run

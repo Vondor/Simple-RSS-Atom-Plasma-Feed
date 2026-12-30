@@ -39,7 +39,7 @@ Item {
     // Shared width for every row label: sized to whichever translated label
     // text is longest, so the label column lines up no matter the locale.
     // Re-evaluates automatically whenever any label's text/font changes.
-    property real formLabelWidth: Math.max(titleFieldLabel.implicitWidth, refreshTimeSpinBoxLabel.implicitWidth, feedsSourcesLabel.implicitWidth, regexSourcesLabel.implicitWidth)
+    property real formLabelWidth: Math.max(titleFieldLabel.implicitWidth, refreshTimeSpinBoxLabel.implicitWidth, showSearchLabel.implicitWidth, feedsSourcesLabel.implicitWidth, regexSourcesLabel.implicitWidth)
 
     // Relative height of the two list sections when the dialog has spare
     // vertical space. They're distributed in this ratio, so 2 : 1 means the
@@ -443,11 +443,29 @@ Item {
         }
 
         // --- Search field ----------------------------------------------
-        QQC2.CheckBox {
-            id: showSearchCheckBox
-            text: i18n("Show the search field")
+        // The text is a row label like the others, so the box itself has none.
+        RowLayout {
             Layout.fillWidth: true
-            Layout.leftMargin: page.formLabelWidth + Kirigami.Units.smallSpacing
+            spacing: Kirigami.Units.smallSpacing
+
+            QQC2.Label {
+                id: showSearchLabel
+                text: i18n("Show the search field:")
+                Layout.minimumWidth: page.formLabelWidth
+                Layout.preferredWidth: page.formLabelWidth
+
+                // A click on the text of a check box is expected to switch it.
+                TapHandler {
+                    onTapped: showSearchCheckBox.toggle()
+                }
+            }
+            QQC2.CheckBox {
+                id: showSearchCheckBox
+                Accessible.name: showSearchLabel.text
+            }
+            Item {
+                Layout.fillWidth: true
+            }
         }
 
         Kirigami.Separator {
