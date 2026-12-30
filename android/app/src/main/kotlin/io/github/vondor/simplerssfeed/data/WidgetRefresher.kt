@@ -28,9 +28,32 @@ class WidgetRefresher(
     suspend fun refresh(
         widgetId: Int,
         noTitle: String,
-    ): WidgetContent? {
+    ): WidgetContent? = keep(widgetId, load(widgetId, noTitle))
+
+    /** The first half of [refresh]: loads and stores nothing. */
+    internal suspend fun load(
+        widgetId: Int,
+        noTitle: String,
+    ): LoadedFeeds {
         val urls = store.settings(widgetId).feedsToLoad
-        val results = load(urls, noTitle)
-        return store.storeRefresh(widgetId, urls, results, now())
+        return LoadedFeeds(urls, load(urls, noTitle))
     }
+
+    /** The second half of [refresh]. */
+    internal suspend fun keep(
+        widgetId: Int,
+        loaded: LoadedFeeds,
+    ): WidgetContent? = store.storeRefresh(widgetId, loaded.urls, loaded.results, now())
+}
+
+/** What loading a widget's feeds gave, one result for each of the [urls]. */
+internal class LoadedFeeds(
+    val urls: List<String>,
+    val results: Map<String, FeedResult<LoadFailure>>,
+) {
+    /** Not one feed could be reached, so it is the phone's connection rather than the feeds. */
+    val isPhoneOffline: Boolean
+        get() =
+            urls.isNotEmpty() &&
+                results.values.all { it is FeedResult.Failed && it.error == LoadFailure.NoConnection }
 }

@@ -38,6 +38,19 @@ class WidgetRefresherTest {
     }
 
     @Test
+    fun knowsWhenThePhoneHasNoConnection() =
+        runBlocking {
+            suspend fun offline(vararg feeds: String): Boolean {
+                store.updateSettings(1) { it.copy(feeds = feeds.toList()) }
+                return refresher.load(1, "-").isPhoneOffline
+            }
+            assertTrue(offline("http://127.0.0.1:1/a", "http://127.0.0.1:1/b"))
+            assertFalse(offline("http://127.0.0.1:1/a", server.page("/b", "", status = "500 Broken")))
+            assertFalse(offline())
+            assertEquals("nothing is stored", 0, store.content(1).failed.size)
+        }
+
+    @Test
     fun aFeedThatFailsLaterKeepsItsArticles() =
         runBlocking {
             val a = server.page("/a", TestServer.feed("A", "One"))
