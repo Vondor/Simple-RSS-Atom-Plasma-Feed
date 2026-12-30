@@ -252,7 +252,7 @@ def stable(product):
     remove(betas(releases)[1:])
     if product == "app":
         keep_widget_latest()
-        say("Google Play gets nothing from here: android/RELEASE.md, 'Google Play'.")
+        say("On Google Play the version stays in the internal test: android/RELEASE.md, 'Google Play'.")
     else:
         say("The KDE Store gets nothing from here: upload both files at https://store.kde.org/p/2363221.")
 

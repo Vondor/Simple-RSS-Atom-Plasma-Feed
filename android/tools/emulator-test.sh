@@ -133,5 +133,9 @@ if [ "${result}" -ne 0 ]; then
     echo "Tests that failed:"
     find app/build/outputs/androidTest-results -name 'TEST-*.xml' -exec \
         grep -h -B 1 -A 12 '<failure' {} + | cut -c 1-300 || true
+    # When the app itself ended, the tests say only that. Android keeps the reason.
+    echo "Crashes that Android has noted:"
+    "${adb}" -s "${serial}" logcat -d -b crash -v time | tail -n 60 | cut -c 1-300 || true
+    "${adb}" -s "${serial}" logcat -d -v time | grep -E 'ActivityManager.*(Killing|has died|ANR in).*simplerssfeed' | tail -n 5 || true
 fi
 exit "${result}"

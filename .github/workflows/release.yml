@@ -6,10 +6,13 @@ name: Release
 #   beta     builds the newest main and publishes it as the product's beta, in
 #            place of the one before; tag v<number> or android-v<number>
 #   stable   builds nothing and turns that beta into the stable release
-# The rules are in ci/release.py. Nothing goes to the KDE Store or Google Play.
+# The rules are in ci/release.py. An app beta also goes to Google
+# Play's internal test; nothing goes to the KDE Store.
 #
 # Files uploaded to a run can be downloaded by everyone with a GitHub account,
-# because the repository is public. So the app is uploaded there unsigned only.
+# because the repository is public. So the APK is uploaded there unsigned only. The
+# bundle for Google Play is signed: no phone installs it, and Google takes it
+# only from the owner.
 on:
   workflow_dispatch:
     inputs:
@@ -81,8 +84,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: python3 ci/release.py check app "${GITHUB_SHA}"
-      - name: Is the release key's fingerprint there?
-        run: sh android/tools/sign-release.sh --check
       - name: Version number
         id: version
         run: echo "version=$(sh android/tools/build-version.sh)" >> "${GITHUB_OUTPUT}"
@@ -120,23 +121,26 @@ jobs:
     name: "Android app: sign and publish the beta"
     needs: app-build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     environment: android-release
     permissions:
       contents: write
     env:
       VERSION: ${{ needs.app-build.outputs.version }}
     steps:
-      - name: Is there a release key?
+      - name: Is there a key?
         env:
-          KEYSTORE: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_BASE64 }}
-          PASSWORD: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_PASSWORD }}
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           missing=""
-          if [ -z "${KEYSTORE}" ]; then missing="${missing} RSSFEED_RELEASE_KEYSTORE_BASE64"; fi
-          if [ -z "${PASSWORD}" ]; then missing="${missing} RSSFEED_RELEASE_KEYSTORE_PASSWORD"; fi
+          for name in SIGNING_KEYSTORE_B64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
+              if ! printenv "${name}" | grep . > /dev/null; then missing="${missing} ${name}"; fi
+          done
           if [ -n "${missing}" ]; then
-              echo "::error::Nothing was signed, because the environment android-release has no secret named:${missing}. Do 'Store the key' in android/RELEASE.md, then choose 'Re-run failed jobs' here."
+              echo "::error::Nothing was signed, because the environment android-release has no secret named:${missing}. Do 'Once: the key' in android/RELEASE.md, then choose 'Re-run failed jobs' here."
               exit 1
           fi
       - uses: actions/checkout@v5
@@ -149,24 +153,43 @@ jobs:
           path: ${{ runner.temp }}/unsigned
       - name: Android build tools
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;36.0.0" > /dev/null
-      - name: Sign with the release key
+      - name: Sign
         env:
-          KEYSTORE: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_BASE64 }}
-          PASSWORD: ${{ secrets.RSSFEED_RELEASE_KEYSTORE_PASSWORD }}
+          SIGNING_KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           umask 077
-          key="${RUNNER_TEMP}/release-key"
-          trap 'rm -rf "${key}"' EXIT
-          mkdir "${key}"
-          printf '%s\n' "${PASSWORD}" > "${key}/password.txt"
-          if ! printf '%s' "${KEYSTORE}" | base64 -d > "${key}/release.jks"; then
-              echo "::error::Nothing was signed: the stored key is damaged. Do 'Store the key' in android/RELEASE.md again, then choose 'Re-run failed jobs' here."
+          export SIGNING_KEYSTORE="${RUNNER_TEMP}/key.jks"
+          trap 'rm -f "${SIGNING_KEYSTORE}"' EXIT
+          if ! printf '%s' "${SIGNING_KEYSTORE_B64}" | base64 -d > "${SIGNING_KEYSTORE}"; then
+              echo "::error::Nothing was signed: the stored key is damaged. Do 'Once: the key' in android/RELEASE.md again, then choose 'Re-run failed jobs' here."
               exit 1
           fi
-          unset KEYSTORE PASSWORD
-          sh android/tools/sign-release.sh "${key}" \
-              "${RUNNER_TEMP}/unsigned/Simple-RSS-Feed-${VERSION}-unsigned.apk" "${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}.apk"
-      - name: Pack the source and publish
+          unset SIGNING_KEYSTORE_B64
+          for kind in apk aab; do
+              sh android/tools/sign-release.sh "${RUNNER_TEMP}/unsigned/Simple-RSS-Feed-${VERSION}-unsigned.${kind}" \
+                  "${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}.${kind}"
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: simple-rss-feed-google-play
+          path: ${{ runner.temp }}/Simple-RSS-Feed-*.aab
+          if-no-files-found: error
+          overwrite: true
+      # Before the release on GitHub: this can be repeated, that cannot.
+      - name: Google Play's internal test
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "${PLAY_SERVICE_ACCOUNT_JSON}" ]; then
+              echo "::notice::Not sent to Google Play, because there is no secret PLAY_SERVICE_ACCOUNT_JSON yet. The signed bundle is in this run's files; android/RELEASE.md, 'Google Play', says what to do with it."
+              exit 0
+          fi
+          python3 android/tools/play-upload.py "${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}.aab" \
+              "${VERSION}" "$(sh android/tools/build-version.sh --code)"
+      - name: Pack the source and publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -174,15 +197,6 @@ jobs:
           name="${RUNNER_TEMP}/Simple-RSS-Feed-${VERSION}"
           sh android/tools/source-archive.sh "${name}-source.tar.gz"
           python3 ci/release.py beta app "${GITHUB_SHA}" "${name}.apk" "${name}-source.tar.gz"
-          cat >> "${GITHUB_STEP_SUMMARY}" <<END
-          The bundle for Google Play, if this version goes there, on the owner's computer in the repository's folder:
-
-          \`\`\`
-          F=~/rssfeed-play-${VERSION}/Simple-RSS-Feed-${VERSION}
-          gh run download ${GITHUB_RUN_ID} -R ${GITHUB_REPOSITORY} -n simple-rss-feed-unsigned -D ~/rssfeed-play-${VERSION} &&
-          sh android/tools/sign-release.sh ~/rssfeed-release-key \$F-unsigned.aab \$F.aab
-          \`\`\`
-          END
 
   stable:
     name: Declare the beta stable

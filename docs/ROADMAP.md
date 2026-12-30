@@ -49,8 +49,8 @@ A 1:1 Android version of the widget, stage Alpha. One pull request per step.
 
 Later, in this order. The owner decided on GitHub and Google Play first, F-Droid after them.
 
-- **Google Play by hand.** Needs the owner's developer account and testers. The first upload has to be made by hand.
-- **Automatic upload to Google Play** as a further job of the release workflow: a beta goes to a testing track, "stable" promotes the same version to production. Needs the first upload by hand; a service account that may only release this app, made by the owner and stored in a protected environment like the release key; the bundle (`.aab`) signed in the job that has the key and never uploaded to the run, whose files are public. A new action or library for it needs the usual licence and safety check.
+- **Google Play, internal test.** Each app beta goes there by itself (`android/RELEASE.md`, "Google Play"). Needs the owner's first upload by hand and a service account that may only release to testing tracks, stored in the environment `android-release`.
+- **Google Play, public.** Needs a closed test with 12 people over 14 days, the finished store page, and "stable" promoting the same version to production in `android/tools/play-upload.py`.
 - **Sign-up for testers:** a link and a QR code in the README to a group that Google Play lets into the test. Makes sense once the app is in the Play Console.
 - **F-Droid.** Its [inclusion policy](https://www.f-droid.org/en/docs/Inclusion_Policy/) generally wants six months of public development first. The draft is `android/fdroid/`.
 - Not IzzyOnDroid: its [rules](https://izzyondroid.org/docs/general/AppInclusionPolicy/) refuse apps with AI-written code.

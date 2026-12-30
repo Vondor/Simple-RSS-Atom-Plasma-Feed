@@ -158,7 +158,7 @@ with one workflow, under **Actions → [Release](https://github.com/Vondor/Simpl
 | Choice | What it does |
 |---|---|
 | Plasma widget, beta | builds the newest `main` and publishes it as "Plasma widget … (beta)", with the `.plasmoid` and its source (`.tar.gz`) |
-| Android app, beta | the same with the `.apk` and its source; waits for the owner's approval before it is signed ([`android/RELEASE.md`](android/RELEASE.md)) |
+| Android app, beta | the same with the `.apk` and its source, and to Google Play's internal test; waits for the owner's approval before it is signed ([`android/RELEASE.md`](android/RELEASE.md)) |
 | either, stable | builds nothing: the product's beta becomes its stable release, with the same tag and files |
 
 A new beta replaces the one before and lists all changes since the last stable
