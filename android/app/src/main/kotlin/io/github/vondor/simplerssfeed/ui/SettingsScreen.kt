@@ -415,7 +415,12 @@ private fun EditRow(
     problem: String?,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // Once: after a turn of the phone the focus is where the user had it.
+    var opened by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!opened) focus.requestFocus()
+        opened = true
+    }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.End,

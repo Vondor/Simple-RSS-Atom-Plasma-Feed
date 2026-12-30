@@ -6,6 +6,7 @@ package io.github.vondor.simplerssfeed.ui
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -86,9 +87,10 @@ class SettingsScreenTest {
 
     private fun goBack() = compose.onNode(app.button(R.string.app_back)).performClick()
 
+    private fun add(feed: Boolean) = tap(compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1])
+
     /** Taps the button once it stays in its place: the keyboard, which comes after the typing, moves the page. */
-    private fun add(feed: Boolean) {
-        val button = compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1]
+    private fun tap(button: SemanticsNodeInteraction) {
         var place = Rect.Zero
         var since = 0L
         app.waitUntil {
@@ -254,18 +256,21 @@ class SettingsScreenTest {
         edit(feeds[0])
         app.checkControls()
         type(R.string.app_edit, "kde")
-        compose.onNode(app.button(R.string.app_ok)).performScrollTo().performClick()
+        tap(compose.onNode(app.button(R.string.app_ok)))
         compose.onNodeWithText(app.text(R.string.app_feed_wrong)).assertExists()
         // Turning the phone keeps the open change.
         app.recreate()
-        app.waitFor(field(R.string.app_edit))
+        app.waitFor(field(R.string.app_edit) and hasText("kde"))
+        // Known, by another entry.
+        type(R.string.app_edit, feeds[1])
+        compose.onNodeWithText(app.text(R.string.app_feed_known)).assertExists()
         type(R.string.app_edit, "news.example.org/rss")
         compose.onNode(field(R.string.app_edit)).performImeAction()
         compose.onNodeWithText("https://news.example.org/rss").assertExists()
 
         edit(feeds[1])
         type(R.string.app_edit, "other.example.org/rss")
-        compose.onNode(app.button(R.string.app_cancel)).performScrollTo().performClick()
+        tap(compose.onNode(app.button(R.string.app_cancel)))
         compose.onNodeWithText(feeds[1]).assertExists()
 
         // Not confirmed, but valid: it counts when the page is left.
