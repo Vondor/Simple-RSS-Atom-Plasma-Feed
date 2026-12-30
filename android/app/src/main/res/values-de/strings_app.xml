@@ -7,6 +7,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <resources>
     <string name="app_back">Zurück</string>
     <string name="app_close">Schließen</string>
+    <string name="app_edit">Bearbeiten</string>
+    <string name="app_cancel">Abbrechen</string>
+    <string name="app_pattern_known">Dieser Eintrag ist schon in der Liste.</string>
     <string name="app_refresh">Aktualisieren</string>
     <string name="app_refreshing">Wird aktualisiert</string>
     <string name="app_settings">Einstellungen</string>

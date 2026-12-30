@@ -6,6 +6,7 @@ package io.github.vondor.simplerssfeed.ui
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -86,9 +87,10 @@ class SettingsScreenTest {
 
     private fun goBack() = compose.onNode(app.button(R.string.app_back)).performClick()
 
+    private fun add(feed: Boolean) = tap(compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1])
+
     /** Taps the button once it stays in its place: the keyboard, which comes after the typing, moves the page. */
-    private fun add(feed: Boolean) {
-        val button = compose.onAllNodes(app.button(R.string.app_add))[if (feed) 0 else 1]
+    private fun tap(button: SemanticsNodeInteraction) {
         var place = Rect.Zero
         var since = 0L
         app.waitUntil {
@@ -236,6 +238,47 @@ class SettingsScreenTest {
         app.waitFor(hasText("Plasma 6.6", substring = true))
         assertEquals(feeds.take(1), app.settings(1).feeds)
         app.waitUntil { compose.onAllNodesWithText("City library", substring = true).fetchSemanticsNodes().isEmpty() }
+    }
+
+    private fun edit(entry: String) =
+        compose
+            .onNodeWithContentDescription("${app.text(R.string.app_edit)}: $entry")
+            .performScrollTo()
+            .performClick()
+
+    @Test
+    fun entriesCanBeChanged() {
+        val feeds = app.settings(1).feeds
+        openSettings()
+        type(R.string.app_new_pattern, "advert")
+        add(feed = false)
+
+        edit(feeds[0])
+        app.checkControls()
+        type(R.string.app_edit, "kde")
+        tap(compose.onNode(app.button(R.string.app_ok)))
+        compose.onNodeWithText(app.text(R.string.app_feed_wrong)).assertExists()
+        // Turning the phone keeps the open change.
+        app.recreate()
+        app.waitFor(field(R.string.app_edit) and hasText("kde"))
+        // Known, by another entry.
+        type(R.string.app_edit, feeds[1])
+        compose.onNodeWithText(app.text(R.string.app_feed_known)).assertExists()
+        type(R.string.app_edit, "news.example.org/rss")
+        compose.onNode(field(R.string.app_edit)).performImeAction()
+        compose.onNodeWithText("https://news.example.org/rss").assertExists()
+
+        edit(feeds[1])
+        type(R.string.app_edit, "other.example.org/rss")
+        tap(compose.onNode(app.button(R.string.app_cancel)))
+        compose.onNodeWithText(feeds[1]).assertExists()
+
+        // Not confirmed, but valid: it counts when the page is left.
+        edit("advert")
+        type(R.string.app_edit, "sponsored")
+        goBack()
+        app.waitUntil { app.settings(1).hiddenPatterns == listOf("sponsored") }
+        assertEquals(listOf("https://news.example.org/rss") + feeds.drop(1), app.settings(1).feeds)
     }
 
     @Test

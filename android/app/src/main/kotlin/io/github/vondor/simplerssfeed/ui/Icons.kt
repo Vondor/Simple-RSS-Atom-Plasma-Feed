@@ -24,6 +24,7 @@ internal object Icons {
     val Search = lines("Search", "M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 0 0 0-13M15.5 15.5L20 20")
     val Clear = lines("Clear", "M6 6l12 12M18 6L6 18")
     val Remove = lines("Remove", "M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13")
+    val Edit = lines("Edit", "M4 20l1-4L16 5l3 3L8 19zM14 7l3 3")
     val Forward = lines("Forward", "M9 6l6 6l-6 6", mirrored = true)
     val Less = lines("Less", "M7 12h10")
     val More = lines("More", "M7 12h10M12 7v10")

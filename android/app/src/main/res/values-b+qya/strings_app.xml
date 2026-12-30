@@ -8,6 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_clear_search">Á hehta cestalya</string>
     <string name="app_back">Á nanwenë</string>
     <string name="app_close">Á pahta</string>
+    <string name="app_edit">Á vista</string>
+    <string name="app_cancel">Á pusta</string>
     <string name="app_refresh">Á envinyata</string>
     <string name="app_refreshing">Envinyatëa</string>
     <string name="app_settings">Panyaler</string>

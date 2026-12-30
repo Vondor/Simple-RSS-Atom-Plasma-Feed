@@ -43,6 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_title">Ohne Titel</string>
 
     <!-- Stays English. -->
+    <string name="app_ok">OK</string>
     <string name="app_version">Version %1$s</string>
     <string name="app_privacy_links_title">Links</string>
 </resources>
