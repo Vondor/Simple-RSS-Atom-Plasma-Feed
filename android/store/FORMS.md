@@ -98,7 +98,7 @@ For Google's own review: no login. Steps 2 and 3 show the whole app; it does not
 
 ## Phone screenshots
 
-English is there; German is still missing. Taken from the real app on 30 December 2026, in `fastlane/metadata/android/<language>/images/phoneScreenshots/` as `1.png`, `2.png` and so on; they are shown in that order. Take new ones when the app looks different. Google takes [2 to 8](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en), PNG or JPEG, 9:16, each side 320 to 3,840 pixels, up to 8 MB. They show invented feeds, no real publisher's name and no status bar. Leave out the two texts named under "News".
+Taken from the real app on 30 December 2026, in `fastlane/metadata/android/<language>/images/phoneScreenshots/` as `1.png`, `2.png` and so on; they are shown in that order. Take new ones when the app looks different. Google takes [2 to 8](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en), PNG or JPEG, 9:16, each side 320 to 3,840 pixels, up to 8 MB. They show invented feeds, no real publisher's name and no status bar. Leave out the two texts named under "News".
 
 1. Home screen with the widget: title, search field, several articles from two or three feeds.
 2. The full list in the app.
