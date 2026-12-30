@@ -118,6 +118,28 @@ class WidgetButtonsTest {
     }
 
     @Test
+    fun aRefreshOnALaterPageLeadsToTheTopOfTheFirst() {
+        WidgetArticles.source = TestArticles.source(2_000)
+        val widget = home.addWidget()
+        articles(widget)
+        val pages = WidgetList.load(context, widget.appWidgetId).pages
+        assumeTrue("Up to Android 14 there is one page", pages.size > 2)
+        listOf(1, 2).forEach { number ->
+            WidgetUpdater.update(context, widget.appWidgetId, number)
+            home.waitFor("page ${number + 1}", widget) { firstTitle(widget) == title(pages[number]) }
+            home.waitFor("the middle of the page", widget) {
+                val there = widget.list!!.firstVisiblePosition >= 10
+                if (!there) widget.list!!.scrollListBy(400)
+                there
+            }
+            WidgetUpdater.update(context, widget.appWidgetId)
+            home.waitFor("the top of the first page", widget) {
+                widget.list?.firstVisiblePosition == 0 && firstTitle(widget) == title(pages[0])
+            }
+        }
+    }
+
+    @Test
     fun aNewSizeChangesTheFormAndKeepsThePage() {
         WidgetArticles.source = TestArticles.source(2_000)
         val widget = home.addWidget()

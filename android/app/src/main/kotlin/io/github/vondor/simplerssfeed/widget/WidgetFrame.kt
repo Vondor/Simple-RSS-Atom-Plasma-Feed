@@ -56,9 +56,15 @@ internal class WidgetFrame(
 
     private fun list(shape: WidgetShape): RemoteViews {
         val form = shape.form
-        // The same layout under two names: with the other name Android builds the
-        // list anew, so the next page starts at its top and not where the last one ended.
-        val layout = if (page % 2 == 0) R.layout.widget else R.layout.widget_other_page
+        // The same layout under three names: with another name Android builds the list
+        // anew, so a page starts at its top and not where the one before ended. The first
+        // page has a name of its own, as a refresh leads to it from every other page.
+        val layout =
+            when {
+                page == 0 -> R.layout.widget
+                page % 2 == 1 -> R.layout.widget_odd_page
+                else -> R.layout.widget_even_page
+            }
         val views = RemoteViews(context.packageName, layout)
 
         val hasSearch = content.showSearch && form == WidgetForm.LIST
