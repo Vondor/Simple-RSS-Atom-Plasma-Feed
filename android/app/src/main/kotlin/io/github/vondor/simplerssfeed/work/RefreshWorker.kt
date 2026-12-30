@@ -38,7 +38,14 @@ internal class RefreshWorker(
                 show()
             }
             val noTitle = Languages.texts(applicationContext).getString(R.string.no_title)
-            val content = WidgetRefresher(store).refresh(widgetId, noTitle)
+            val refresher = WidgetRefresher(store)
+            val loaded = refresher.load(widgetId, noTitle)
+            if (!inputData.getBoolean(AT_ONCE, false) && loaded.isPhoneOffline && runAttemptCount + 1 < TRIES) {
+                // Nobody waits for this one, and the articles are still good: no
+                // message about a connection that is back in a minute.
+                return Result.retry()
+            }
+            val content = refresher.keep(widgetId, loaded)
             when {
                 // Removed in the meantime, or without Android telling the app.
                 content == null -> scheduler.cancel(widgetId)
@@ -86,6 +93,9 @@ internal class RefreshWorker(
     companion object {
         const val WIDGET_ID = "widgetId"
         const val AT_ONCE = "atOnce"
+
+        /** Of one planned refresh, half a minute and then a minute apart. */
+        private const val TRIES = 3
         private const val CHANNEL = "refresh"
         private const val NOTIFICATION = 1
     }

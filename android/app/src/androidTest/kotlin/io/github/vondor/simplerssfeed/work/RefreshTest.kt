@@ -8,8 +8,12 @@ import android.view.View
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.workDataOf
 import io.github.vondor.simplerssfeed.R
 import io.github.vondor.simplerssfeed.core.model.WidgetSettings
 import io.github.vondor.simplerssfeed.core.net.TestServer
@@ -51,6 +55,34 @@ class RefreshTest {
             content.lastUpdated != null || content.failed.isNotEmpty()
         }
         assertEquals(TimeUnit.MINUTES.toMillis(15), interval(widget))
+        // Without it, Android cuts the refresh off from the network while the app sleeps.
+        assertEquals(NetworkType.CONNECTED, plan(widget).constraints.requiredNetworkType)
+    }
+
+    @Test
+    fun aPlanOfAnOlderVersionLearnsToAskForANetworkAndKeepsItsTime() {
+        val widget = home.addWidget()
+        val id = widget.appWidgetId
+        val old =
+            PeriodicWorkRequestBuilder<RefreshWorker>(45, TimeUnit.MINUTES)
+                .setInitialDelay(45, TimeUnit.MINUTES)
+                .setInputData(workDataOf(RefreshWorker.WIDGET_ID to id))
+                .build()
+        WorkManager
+            .getInstance(context)
+            .enqueueUniquePeriodicWork(
+                RefreshScheduler.repeatName(id),
+                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                old,
+            ).await()
+        val before = plan(widget)
+        assertEquals(NetworkType.NOT_REQUIRED, before.constraints.requiredNetworkType)
+
+        scheduler.keepRepeating(id, 45).await()
+        val after = plan(widget)
+        assertEquals(NetworkType.CONNECTED, after.constraints.requiredNetworkType)
+        assertEquals(before.id, after.id)
+        assertEquals(before.nextScheduleTimeMillis, after.nextScheduleTimeMillis)
     }
 
     @Test
@@ -199,10 +231,12 @@ class RefreshTest {
 
     /** Of the repeating refresh, which has to be planned. */
     private fun interval(widget: HostView): Long? {
-        val planned = work(RefreshScheduler.repeatName(widget.appWidgetId)).single()
+        val planned = plan(widget)
         assertEquals(WorkInfo.State.ENQUEUED, planned.state)
         return planned.periodicityInfo?.repeatIntervalMillis
     }
+
+    private fun plan(widget: HostView): WorkInfo = work(RefreshScheduler.repeatName(widget.appWidgetId)).single()
 
     private companion object {
         /** A slow emulator needs a while, and a dead feed 15 seconds. */

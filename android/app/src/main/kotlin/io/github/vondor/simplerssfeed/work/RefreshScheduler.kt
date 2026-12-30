@@ -4,10 +4,13 @@ package io.github.vondor.simplerssfeed.work
 
 import android.content.Context
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PowerManager
+import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.Operation
 import androidx.work.OutOfQuotaPolicy
@@ -27,8 +30,12 @@ import java.util.concurrent.TimeUnit
  * - one that repeats in the widget's interval. Each refresh at once starts its
  *   time anew, so the two do not meet.
  *
- * None waits for a network: a refresh without one has to end with "no
- * connection". WorkManager keeps the plan across a restart of the phone and an
+ * The repeating one waits for a network. That is more than a wish: Android cuts
+ * an app in the background off from the network, and only a work that asked for
+ * one gets through (AGENTS.md, "Refreshing"). Someone waits for the one
+ * at once, so without a network it has to end with "no connection".
+ *
+ * WorkManager keeps the plan across a restart of the phone and an
  * update of the app. Its names and data hold the widget's number only, because
  * it writes them to the log.
  */
@@ -64,6 +71,7 @@ class RefreshScheduler(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S || isSaving()) {
             request.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
         }
+        if (hasNetwork()) request.setConstraints(NEEDS_NETWORK)
         return work.enqueueUniqueWork(nowName(widgetId), ExistingWorkPolicy.REPLACE, request.build())
     }
 
@@ -73,11 +81,15 @@ class RefreshScheduler(
         minutes: Int,
     ): Operation = repeat(widgetId, minutes, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE)
 
-    /** Makes sure that the repeating refresh is planned; one that is planned already stays as it is. */
+    /**
+     * Makes sure that the repeating refresh is planned; one that is planned
+     * already keeps its time. An older version of the app may have planned it
+     * without asking for a network, so the rest is written anew.
+     */
     internal fun keepRepeating(
         widgetId: Int,
         minutes: Int,
-    ): Operation = repeat(widgetId, minutes, ExistingPeriodicWorkPolicy.KEEP)
+    ): Operation = repeat(widgetId, minutes, ExistingPeriodicWorkPolicy.UPDATE)
 
     /** Ends everything for a widget that was removed. */
     internal fun cancel(widgetId: Int) {
@@ -95,9 +107,22 @@ class RefreshScheduler(
             PeriodicWorkRequestBuilder<RefreshWorker>(interval, TimeUnit.MINUTES)
                 .setInitialDelay(interval, TimeUnit.MINUTES)
                 .setInputData(workDataOf(RefreshWorker.WIDGET_ID to widgetId))
+                .setConstraints(NEEDS_NETWORK)
                 .build()
         return work.enqueueUniquePeriodicWork(repeatName(widgetId), policy, request)
     }
+
+    /** Whether there is now what [NEEDS_NETWORK] asks for, which includes that Android found it to work. */
+    private fun hasNetwork(): Boolean =
+        try {
+            val connectivity = app.getSystemService(ConnectivityManager::class.java)
+            val network = connectivity.activeNetwork?.let(connectivity::getNetworkCapabilities)
+            network?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true &&
+                network.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } catch (_: SecurityException) {
+            // Some phones throw it here for no reason.
+            false
+        }
 
     private fun isSaving(): Boolean =
         app.getSystemService(PowerManager::class.java).isPowerSaveMode ||
@@ -105,6 +130,8 @@ class RefreshScheduler(
             ConnectivityManager.RESTRICT_BACKGROUND_STATUS_ENABLED
 
     internal companion object {
+        private val NEEDS_NETWORK = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+
         fun nowName(widgetId: Int) = "refresh-now-$widgetId"
 
         fun repeatName(widgetId: Int) = "refresh-repeat-$widgetId"
