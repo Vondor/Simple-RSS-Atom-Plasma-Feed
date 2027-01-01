@@ -65,7 +65,9 @@ PRODUCTS = {
         ],
         "about": "The app for Android 9 and newer. Open the file ending in .apk on the phone to install or "
         "update it; the one ending in .tar.gz is its source. Looking for the widget for KDE Plasma? "
-        "Its newest version is [here](https://github.com/{repo}/releases/latest).",
+        "Its newest version is [here](https://github.com/{repo}/releases/latest).\n\n"
+        "**If the widget does not refresh while the phone is locked,** the phone saves battery: "
+        "allow the app to use the battery without restrictions in the phone's settings.",
     },
 }
 
