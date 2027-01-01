@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Tests ci/release.py in a throw-away repository, with a stand-in for gh.
 
