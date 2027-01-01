@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <!-- widget_touch for the small widget: its frame lies on the wallpaper and so brings its own ground. -->

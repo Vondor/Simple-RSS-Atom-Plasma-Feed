@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Starts an emulator with plain Android (no Google apps), runs the tests that
 # need a phone on it, and stops it again. Uses Google's own SDK tools only.

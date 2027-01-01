@@ -46,7 +46,7 @@ The store you install the app from has its own rules. A store may show the maker
 
 Responsible for this app and for this text (the "controller" in data protection law):
 
-Fabian Drywa (SerpentSoftware), Germany\
+Fabian Stöhr (SerpentSoftware), Germany\
 Email: dev@serpentsoftware.de
 
 **If you write to us:** we receive your email address, your message and anything you attach. We use them only to answer you and to fix problems in the app. The legal basis is our legitimate interest in doing so (Art. 6(1)(f) GDPR). Our email provider stores the emails for us; we pass them on to nobody else. We delete them when they are no longer needed for this, unless the law requires us to keep them longer. You do not have to write to us, but without an email address we cannot reply. Please leave out private feed addresses.
@@ -111,7 +111,7 @@ Der Store, aus dem du die App installierst, hat eigene Regeln. Ein Store kann de
 
 Verantwortlich für diese App und diesen Text (der „Verantwortliche“ im Sinne des Datenschutzrechts):
 
-Fabian Drywa (SerpentSoftware), Deutschland\
+Fabian Stöhr (SerpentSoftware), Deutschland\
 E-Mail: dev@serpentsoftware.de
 
 **Wenn du uns schreibst:** Wir bekommen deine E-Mail-Adresse, deine Nachricht und alles, was du anhängst. Wir nutzen das nur, um dir zu antworten und Fehler in der App zu beheben. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 Buchst. f DSGVO). Unser E-Mail-Anbieter speichert die E-Mails für uns; sonst geben wir sie an niemanden weiter. Wir löschen sie, wenn sie dafür nicht mehr gebraucht werden, außer das Gesetz verlangt eine längere Aufbewahrung. Du musst uns nicht schreiben, aber ohne E-Mail-Adresse können wir nicht antworten. Bitte lass private Feed-Adressen weg.

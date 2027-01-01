@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Takes the widget's translations into the app, and checks that no text is missing in any language.
 
@@ -41,7 +41,7 @@ LANGUAGES = {
 
 HEADER = """<?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <!-- Written by tools/po-to-strings.py. Do not edit: change translate/{language}.po or tools/stays-english.txt. -->

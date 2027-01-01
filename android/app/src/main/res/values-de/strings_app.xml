@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <!-- German, by hand: what the Plasma widget does not have. The rest is in strings_generated.xml. -->
@@ -47,7 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_about">Über die App</string>
     <string name="app_licence">Lizenz</string>
     <string name="app_licence_short">GPL-3.0-or-later, frei und quelloffen</string>
-    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nDiese App ist freie Software. Du darfst sie unter der GNU General Public License, Version 3 oder jeder späteren Version, benutzen, weitergeben und verändern. Es gibt keinerlei Garantie. Darunter stehen auf Englisch eine zusätzliche Erlaubnis für App-Stores und die vollständige Lizenz.</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Stöhr\nDiese App ist freie Software. Du darfst sie unter der GNU General Public License, Version 3 oder jeder späteren Version, benutzen, weitergeben und verändern. Es gibt keinerlei Garantie. Darunter stehen auf Englisch eine zusätzliche Erlaubnis für App-Stores und die vollständige Lizenz.</string>
     <string name="app_privacy">Datenschutzerklärung</string>
     <string name="app_privacy_short">Keine Anmeldung, keine Werbung, kein Tracking</string>
     <string name="app_source_code">Quellcode</string>
@@ -66,7 +66,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_privacy_phone_title">Was auf dem Handy bleibt</string>
     <string name="app_privacy_phone">Titel, Feed-Adressen, ausgeblendete Wörter und die letzten Artikel sind nur in der App auf diesem Handy gespeichert. In der Sicherung von Android und in der Kopie auf ein neues Handy fehlen sie. Wenn du ein Widget entfernst, wird gelöscht, was dazugehört, und wenn du die App entfernst, wird alles gelöscht.</string>
     <string name="app_privacy_contact_title">Wer verantwortlich ist</string>
-    <string name="app_privacy_contact">Fabian Drywa (SerpentSoftware), Deutschland. E-Mail: dev@serpentsoftware.de. Schreib auch dorthin, wenn du eine Frage zu deinen Daten hast. Deine Rechte und was mit deiner E-Mail passiert, stehen in der vollständigen Datenschutzerklärung.</string>
+    <string name="app_privacy_contact">Fabian Stöhr (SerpentSoftware), Deutschland. E-Mail: dev@serpentsoftware.de. Schreib auch dorthin, wenn du eine Frage zu deinen Daten hast. Deine Rechte und was mit deiner E-Mail passiert, stehen in der vollständigen Datenschutzerklärung.</string>
     <string name="app_privacy_full">Vollständige Datenschutzerklärung</string>
     <string name="app_privacy_links">Artikel, der Quellcode, die Seite für Fehlerberichte und die vollständige Datenschutzerklärung öffnen sich in deinem Browser. Ab dort gelten die Regeln des Browsers und der jeweiligen Website.</string>
     <string name="refreshing">Die Feeds werden geladen</string>

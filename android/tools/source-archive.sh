@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+# SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Packs the source of the committed state as a .tar.gz that builds the app with
 # the right number: without git history the number comes from version.properties,

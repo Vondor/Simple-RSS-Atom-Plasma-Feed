@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+// SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // The Kotlin version here is also the one the Android plugin uses in :app.
