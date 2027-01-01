@@ -1,6 +1,10 @@
 # Simple RSS Feed for Android
 
-The Android version of the RSS Feed Plasmoid: a home screen widget that merges any number of RSS and Atom feeds into one list, newest first. **It is being built; there is nothing to install yet.**
+The Android version of the RSS Feed Plasmoid: a home screen widget that merges any number of RSS and Atom feeds into one list, newest first. It needs Android 9 or newer.
+
+**Install:** open the newest release named "Android app … (stable)" on the [release page](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) with your phone, tap the file ending in `.apk` and allow your browser to install apps when Android asks. Updates work the same way; widgets and feeds stay. A version in Google Play is being tested and not public yet. The two cannot update each other.
+
+**Problems and ideas:** [open an issue](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/issues) (public; leave out private feed addresses) or write to dev@serpentsoftware.de. If the widget does not refresh while the phone is locked, allow the app to use the battery without restrictions in the phone's settings.
 
 It does the same as the Plasma widget: search, hidden words, title, refresh interval, several independent widgets. No login, no ads, no tracking, no server. Where Android forces a difference, see [`AGENTS.md`](AGENTS.md), "Differences from the Plasma widget".
 

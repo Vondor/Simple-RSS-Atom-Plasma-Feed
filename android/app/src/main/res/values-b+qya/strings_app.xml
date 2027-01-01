@@ -33,7 +33,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_about">Pá i carmo</string>
     <string name="app_version">Nótë %1$s</string>
     <string name="app_licence">Lavië</string>
-    <string name="app_privacy">Muilë</string>
     <string name="app_source_code">Carmo tengwi</string>
     <string name="app_problem">Á nyarë loima</string>
     <string name="app_libraries">Rantar exion</string>

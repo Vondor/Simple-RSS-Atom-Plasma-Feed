@@ -44,6 +44,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "REPOSITORY_URL", quoted(brand.getProperty("repositoryUrl")))
+        buildConfigField("String", "PRIVACY_URL", quoted(brand.getProperty("privacyUrl")))
         buildConfigField("String", "ISSUES_URL", quoted(brand.getProperty("issuesUrl")))
     }
 

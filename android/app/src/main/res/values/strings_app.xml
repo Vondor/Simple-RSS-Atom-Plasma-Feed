@@ -97,7 +97,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_licence">Licence</string>
     <string name="app_licence_short">GPL-3.0-or-later, free and open source</string>
     <string name="app_licence_text">Copyright 2026 Fabian Drywa\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
-    <string name="app_privacy">Privacy</string>
+    <string name="app_privacy">Privacy policy</string>
     <string name="app_privacy_short">No login, no ads, no tracking</string>
     <string name="app_source_code">Source code</string>
     <string name="app_source_code_short">On GitHub</string>
@@ -112,9 +112,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_privacy_net_title">Where the app connects</string>
     <string name="app_privacy_net">It connects only to the feed addresses in your widgets\' settings, and to where those addresses redirect. A new widget starts with one feed, the announcements of KDE (kde.org), and loads it until you change it. The app loads the feeds at the interval you set, and when you refresh or change the settings.</string>
     <string name="app_privacy_server_title">What the feeds\' servers see</string>
-    <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it.</string>
+    <string name="app_privacy_server">Like any website, they see your phone\'s internet address and the time. The app tells them its own name, but nothing about you or your phone, and it keeps no cookies. A feed whose address starts with http:// is loaded without encryption, so others on the way can read it. The same happens if an https:// feed redirects to an http:// address.</string>
     <string name="app_privacy_phone_title">What stays on the phone</string>
     <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
+    <string name="app_privacy_contact_title">Who is responsible</string>
+    <string name="app_privacy_contact">Fabian Drywa (SerpentSoftware), Germany. Email: dev@serpentsoftware.de. Write there, too, if you have a question about your data. Your rights and what happens to your email are in the full privacy policy.</string>
+    <string name="app_privacy_full">Full privacy policy</string>
     <string name="app_privacy_links_title">Links</string>
-    <string name="app_privacy_links">An article, the source code and the issue page open in your browser. From there on, the rules of the browser and of that website apply.</string>
+    <string name="app_privacy_links">An article, the source code, the issue page and the full privacy policy open in your browser. From there on, the rules of the browser and of that website apply.</string>
 </resources>

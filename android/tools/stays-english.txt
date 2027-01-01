@@ -28,6 +28,7 @@ no_browser: tlh qya
 # About, licence and privacy.
 app_licence_short: tlh qya
 app_licence_text: tlh qya
+app_privacy: tlh qya
 app_privacy_short: tlh qya
 app_source_code_short: tlh qya
 app_problem_short: tlh qya
@@ -41,6 +42,9 @@ app_privacy_server_title: tlh qya
 app_privacy_server: tlh qya
 app_privacy_phone_title: tlh qya
 app_privacy_phone: tlh qya
+app_privacy_contact_title: tlh qya
+app_privacy_contact: tlh qya
+app_privacy_full: tlh qya
 app_privacy_links: tlh qya
 
 # The example in the phone's list of widgets.

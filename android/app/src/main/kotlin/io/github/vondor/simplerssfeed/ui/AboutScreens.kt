@@ -76,7 +76,8 @@ private fun AboutRow(
 }
 
 @Composable
-internal fun PrivacyScreen(onBack: () -> Unit) =
+internal fun PrivacyScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
     PageFrame(stringResource(R.string.app_privacy), onBack) {
         val scroll = rememberScrollState()
         Column(
@@ -93,12 +94,17 @@ internal fun PrivacyScreen(onBack: () -> Unit) =
                 R.string.app_privacy_server_title to R.string.app_privacy_server,
                 R.string.app_privacy_phone_title to R.string.app_privacy_phone,
                 R.string.app_privacy_links_title to R.string.app_privacy_links,
+                R.string.app_privacy_contact_title to R.string.app_privacy_contact,
             ).forEach { (title, text) ->
                 Heading(stringResource(title))
                 Text(stringResource(text), style = Styles.normal)
             }
+            LinkRow(stringResource(R.string.app_privacy_full), BuildConfig.PRIVACY_URL) {
+                openWebPage(context, BuildConfig.PRIVACY_URL)
+            }
         }
     }
+}
 
 @Composable
 internal fun LicenceScreen(onBack: () -> Unit) {
