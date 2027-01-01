@@ -48,7 +48,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_licence">Lizenz</string>
     <string name="app_licence_short">GPL-3.0-or-later, frei und quelloffen</string>
     <string name="app_licence_text">Copyright 2026 Fabian Drywa\nDiese App ist freie Software. Du darfst sie unter der GNU General Public License, Version 3 oder jeder späteren Version, benutzen, weitergeben und verändern. Es gibt keinerlei Garantie. Darunter stehen auf Englisch eine zusätzliche Erlaubnis für App-Stores und die vollständige Lizenz.</string>
-    <string name="app_privacy">Datenschutz</string>
+    <string name="app_privacy">Datenschutzerklärung</string>
     <string name="app_privacy_short">Keine Anmeldung, keine Werbung, kein Tracking</string>
     <string name="app_source_code">Quellcode</string>
     <string name="app_source_code_short">Auf GitHub</string>
@@ -62,10 +62,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_privacy_net_title">Womit sich die App verbindet</string>
     <string name="app_privacy_net">Sie verbindet sich nur mit den Feed-Adressen in den Einstellungen deiner Widgets und dorthin, wohin diese Adressen weiterleiten. Ein neues Widget beginnt mit einem Feed, den Ankündigungen von KDE (kde.org), und lädt ihn, bis du das änderst. Die App lädt die Feeds in dem Intervall, das du einstellst, und wenn du aktualisierst oder die Einstellungen änderst.</string>
     <string name="app_privacy_server_title">Was die Server der Feeds sehen</string>
-    <string name="app_privacy_server">Wie jede Website sehen sie die Internetadresse deines Handys und die Uhrzeit. Die App nennt ihnen ihren eigenen Namen, aber nichts über dich oder dein Handy, und sie speichert keine Cookies. Ein Feed, dessen Adresse mit http:// beginnt, wird unverschlüsselt geladen, sodass andere auf dem Weg mitlesen können.</string>
+    <string name="app_privacy_server">Wie jede Website sehen sie die Internetadresse deines Handys und die Uhrzeit. Die App nennt ihnen ihren eigenen Namen, aber nichts über dich oder dein Handy, und sie speichert keine Cookies. Ein Feed, dessen Adresse mit http:// beginnt, wird unverschlüsselt geladen, sodass andere auf dem Weg mitlesen können. Das gilt auch, wenn ein Feed mit https:// an eine http://-Adresse weiterleitet.</string>
     <string name="app_privacy_phone_title">Was auf dem Handy bleibt</string>
     <string name="app_privacy_phone">Titel, Feed-Adressen, ausgeblendete Wörter und die letzten Artikel sind nur in der App auf diesem Handy gespeichert. In der Sicherung von Android und in der Kopie auf ein neues Handy fehlen sie. Wenn du ein Widget entfernst, wird gelöscht, was dazugehört, und wenn du die App entfernst, wird alles gelöscht.</string>
-    <string name="app_privacy_links">Artikel, der Quellcode und die Seite für Fehlerberichte öffnen sich in deinem Browser. Ab dort gelten die Regeln des Browsers und der jeweiligen Website.</string>
+    <string name="app_privacy_contact_title">Wer verantwortlich ist</string>
+    <string name="app_privacy_contact">Fabian Drywa (SerpentSoftware), Deutschland. E-Mail: dev@serpentsoftware.de. Schreib auch dorthin, wenn du eine Frage zu deinen Daten hast. Deine Rechte und was mit deiner E-Mail passiert, stehen in der vollständigen Datenschutzerklärung.</string>
+    <string name="app_privacy_full">Vollständige Datenschutzerklärung</string>
+    <string name="app_privacy_links">Artikel, der Quellcode, die Seite für Fehlerberichte und die vollständige Datenschutzerklärung öffnen sich in deinem Browser. Ab dort gelten die Regeln des Browsers und der jeweiligen Website.</string>
     <string name="refreshing">Die Feeds werden geladen</string>
     <string name="widget_newer">Neuere</string>
     <string name="widget_older">Ältere</string>

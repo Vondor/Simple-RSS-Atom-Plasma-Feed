@@ -267,6 +267,7 @@ class WidgetStoreTest {
                 assertEquals(text, File(folder, "$i/settings.json.bad").readText())
                 // The new file is a good one.
                 store.updateSettings(i) { it.copy(title = "New") }
+                assertFalse(text, File(folder, "$i/settings.json.bad").exists())
                 reopen()
                 assertEquals("New", store.settings(i).title)
             }
@@ -282,7 +283,7 @@ class WidgetStoreTest {
             val content = store.content(1)
             assertEquals("Mine", content.title)
             assertEquals(emptyList<Article>(), content.articles)
-            assertTrue(File(folder, "1/articles.json.bad").isFile)
+            assertFalse(File(folder, "1/articles.json.bad").exists())
             assertEquals(listOf(article), refresh(1, a to FeedResult.Loaded(listOf(article)))!!.articles)
         }
 

@@ -11,7 +11,7 @@
 | App or game, price | App, free |
 | Category | "Tools". **Not "News & Magazines"**, see "News" below |
 | Contact | dev@serpentsoftware.de |
-| Privacy policy | `https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/blob/main/android/store/PRIVACY.md`. Keep the file at this path: Play Console points to it. **Before a public release** Google also wants it inside the app, clearly labelled as a privacy policy and with a contact; the app's text under "About" → "Privacy" (`…/ui/AboutScreens.kt`) has neither yet |
+| Privacy policy | `https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/blob/main/android/store/PRIVACY.md`. Keep the file at this path: Play Console points to it. Google also wants it inside the app, clearly labelled as a privacy policy and with a contact: "About" → "Privacy policy" (`…/ui/AboutScreens.kt`), which links to this file |
 
 ## Data safety
 

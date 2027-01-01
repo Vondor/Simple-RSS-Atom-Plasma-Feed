@@ -12,6 +12,7 @@ This text is about the Android app "Simple RSS Feed" (`de.serpentsoftware.simple
 - For each feed: the titles, sources, dates and links of the last articles, when they were loaded, and why a feed last failed. Each time a feed loads, its new articles replace the old ones.
 - The language you chose for the app. From Android 13 on, Android keeps this choice, not the app.
 - The plan for the next refresh.
+- If the file with a widget's settings is ever damaged, a copy of it, until you change the settings or remove the widget.
 
 What you type into the search field is not stored for later and not sent anywhere.
 
@@ -33,7 +34,7 @@ What a server does with this is up to whoever runs it; their privacy policy appl
 
 ## Links
 
-When you tap an article, it opens in your browser, or in an app on your phone that handles that website. The same goes for the source code and the page for reporting problems. From there on, the rules of the browser or app and of that website apply. What you write in a problem report on GitHub is public.
+When you tap an article, it opens in your browser, or in an app on your phone that handles that website. The same goes for the source code, the page for reporting problems and this text. From there on, the rules of the browser or app and of that website apply. What you write in a problem report on GitHub is public.
 
 ## What the maker learns
 
@@ -50,7 +51,7 @@ Email: dev@serpentsoftware.de
 
 **If you write to us:** we receive your email address, your message and anything you attach. We use them only to answer you and to fix problems in the app. The legal basis is our legitimate interest in doing so (Art. 6(1)(f) GDPR). Our email provider stores the emails for us; we pass them on to nobody else. We delete them when they are no longer needed for this, unless the law requires us to keep them longer. You do not have to write to us, but without an email address we cannot reply. Please leave out private feed addresses.
 
-**If you test the app before its release:** we enter the email address you gave us for the test in Google Play, so that Google can give you access. The legal basis is our legitimate interest in running the test (Art. 6(1)(f) GDPR). We remove it when you leave the test or the test ends. Google's own privacy policy applies to your Google account.
+**If you test the app before its release:** we enter the email address you gave us for the test in Google Play, so that Google can give you access. Or you join our Google Group for testers yourself: then we see the name and email address you join with; other members cannot see the list of members. The legal basis is our legitimate interest in running the test (Art. 6(1)(f) GDPR). We remove your address when you leave the test or the test ends. You can leave the group yourself at any time. Google's own privacy policy applies to your Google account.
 
 **Your rights:** you can ask us what we have stored about you and get a copy. You can have it corrected or deleted, or have its use restricted.
 
@@ -60,7 +61,7 @@ We cannot see or delete what is stored in the app on your phone; you can delete 
 
 **Complaints:** you can complain to a data protection authority, for example where you live. In Germany this is the authority of your federal state.
 
-Date of this text: 30 December 2026
+Date of this text: 1 January 2027
 
 ---
 
@@ -76,6 +77,7 @@ Dieser Text gilt für die Android-App „Simple RSS Feed“ (`de.serpentsoftware
 - Für jeden Feed: Titel, Quelle, Datum und Link der letzten Artikel, wann sie geladen wurden und warum ein Feed zuletzt nicht geladen werden konnte. Bei jedem Laden ersetzen die neuen Artikel eines Feeds die alten.
 - Die Sprache, die du für die App gewählt hast. Ab Android 13 merkt sich das Android und nicht die App.
 - Der Plan für die nächste Aktualisierung.
+- Falls die Datei mit den Einstellungen eines Widgets einmal beschädigt ist, eine Kopie davon, bis du die Einstellungen änderst oder das Widget entfernst.
 
 Was du ins Suchfeld tippst, wird nicht für später gespeichert und nirgendwohin geschickt.
 
@@ -97,7 +99,7 @@ Was ein Server damit macht, entscheidet, wer ihn betreibt; dafür gilt dessen Da
 
 ## Links
 
-Wenn du auf einen Artikel tippst, öffnet er sich in deinem Browser oder in einer App auf deinem Handy, die für diese Website zuständig ist. Das gilt auch für den Quellcode und die Seite für Fehlerberichte. Ab dort gelten die Regeln des Browsers oder der App und der jeweiligen Website. Was du auf GitHub in einen Fehlerbericht schreibst, ist öffentlich.
+Wenn du auf einen Artikel tippst, öffnet er sich in deinem Browser oder in einer App auf deinem Handy, die für diese Website zuständig ist. Das gilt auch für den Quellcode, die Seite für Fehlerberichte und diesen Text. Ab dort gelten die Regeln des Browsers oder der App und der jeweiligen Website. Was du auf GitHub in einen Fehlerbericht schreibst, ist öffentlich.
 
 ## Was der Entwickler erfährt
 
@@ -114,7 +116,7 @@ E-Mail: dev@serpentsoftware.de
 
 **Wenn du uns schreibst:** Wir bekommen deine E-Mail-Adresse, deine Nachricht und alles, was du anhängst. Wir nutzen das nur, um dir zu antworten und Fehler in der App zu beheben. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 Buchst. f DSGVO). Unser E-Mail-Anbieter speichert die E-Mails für uns; sonst geben wir sie an niemanden weiter. Wir löschen sie, wenn sie dafür nicht mehr gebraucht werden, außer das Gesetz verlangt eine längere Aufbewahrung. Du musst uns nicht schreiben, aber ohne E-Mail-Adresse können wir nicht antworten. Bitte lass private Feed-Adressen weg.
 
-**Wenn du die App vor der Veröffentlichung testest:** Wir tragen die E-Mail-Adresse, die du uns für den Test gegeben hast, bei Google Play ein, damit Google dir Zugang gibt. Rechtsgrundlage ist unser berechtigtes Interesse, den Test durchzuführen (Art. 6 Abs. 1 Buchst. f DSGVO). Wir entfernen sie, wenn du den Test verlässt oder er endet. Für dein Google-Konto gilt die Datenschutzerklärung von Google.
+**Wenn du die App vor der Veröffentlichung testest:** Wir tragen die E-Mail-Adresse, die du uns für den Test gegeben hast, bei Google Play ein, damit Google dir Zugang gibt. Oder du trittst selbst unserer Google-Gruppe für Tester bei: Dann sehen wir den Namen und die E-Mail-Adresse, mit denen du beitrittst; andere Mitglieder können die Mitgliederliste nicht sehen. Rechtsgrundlage ist unser berechtigtes Interesse, den Test durchzuführen (Art. 6 Abs. 1 Buchst. f DSGVO). Wir entfernen deine Adresse, wenn du den Test verlässt oder er endet. Die Gruppe kannst du jederzeit selbst verlassen. Für dein Google-Konto gilt die Datenschutzerklärung von Google.
 
 **Deine Rechte:** Du kannst uns fragen, was wir über dich gespeichert haben, und eine Kopie bekommen. Du kannst es berichtigen, löschen oder die Nutzung einschränken lassen.
 
@@ -124,4 +126,4 @@ Was in der App auf deinem Handy gespeichert ist, können wir weder sehen noch l�
 
 **Beschwerde:** Du kannst dich bei einer Datenschutzbehörde beschweren, zum Beispiel dort, wo du wohnst. In Deutschland ist das die Behörde deines Bundeslandes.
 
-Stand dieses Textes: 30. Dezember 2026
+Stand dieses Textes: 1. Januar 2027

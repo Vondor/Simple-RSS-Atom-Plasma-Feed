@@ -78,6 +78,7 @@ class WidgetStore internal constructor(
             files.settings()
             val settings = files.settings.updateData { StoredSettings(change(it.orDefaults())) }.orDefaults()
             files.updateState { it.only(settings.feedsToLoad) }
+            files.forgetBroken()
             changeCount.update { it + 1 }
             settings
         }
@@ -203,10 +204,24 @@ private class WidgetFiles(
     folder: File,
 ) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val brokenSettings = File(folder, "settings.json.bad")
 
-    val settings = store(File(folder, "settings.json"), StoredSettings.serializer(), StoredSettings(WidgetSettings()))
+    val settings =
+        store(
+            File(folder, "settings.json"),
+            StoredSettings.serializer(),
+            StoredSettings(WidgetSettings()),
+            // Kept for whoever wants to save something from it, until the user has set the widget up again.
+            keepBroken = { it.copyTo(brokenSettings, overwrite = true) },
+        )
     private val articles =
-        store(File(folder, "articles.json"), StoredArticles.serializer(), StoredArticles(WidgetState()))
+        store(
+            File(folder, "articles.json"),
+            StoredArticles.serializer(),
+            StoredArticles(WidgetState()),
+            // They are loaded again, and a copy would outlive the feeds they came from.
+            keepBroken = {},
+        )
 
     /** Written down on first use, so a widget keeps its feeds if a later version has other defaults. */
     suspend fun settings(): WidgetSettings =
@@ -223,6 +238,12 @@ private class WidgetFiles(
     suspend fun content(): WidgetContent =
         WidgetContent.of(settings(), articles.data.first()?.toState() ?: WidgetState())
 
+    /** Deletes the copies of damaged files: also that of the articles, which earlier versions made. */
+    fun forgetBroken() {
+        brokenSettings.delete()
+        File(brokenSettings.parentFile, "articles.json.bad").delete()
+    }
+
     /** Ends when nothing is written any more. */
     suspend fun close() = scope.coroutineContext.job.cancelAndJoin()
 
@@ -230,13 +251,13 @@ private class WidgetFiles(
         file: File,
         serializer: KSerializer<T>,
         defaults: T,
+        keepBroken: (File) -> Unit,
     ): DataStore<T?> =
         DataStoreFactory.create(
             serializer = StoredSerializer(serializer),
             corruptionHandler =
                 ReplaceFileCorruptionHandler {
-                    // Kept for whoever wants to save something from it.
-                    file.copyTo(File(file.path + ".bad"), overwrite = true)
+                    keepBroken(file)
                     defaults
                 },
             scope = scope,

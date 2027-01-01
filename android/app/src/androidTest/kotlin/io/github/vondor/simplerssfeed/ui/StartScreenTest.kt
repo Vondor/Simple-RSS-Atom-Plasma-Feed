@@ -181,13 +181,19 @@ class StartScreenTest {
         row(R.string.app_privacy)
         app.waitForText(R.string.app_privacy_net)
         compose.onNodeWithText(app.text(R.string.app_privacy_links)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(app.text(R.string.app_privacy_contact)).performScrollTo().assertIsDisplayed()
+        row(R.string.app_privacy_full)
+        app.waitUntil { browser.opened.size == 1 }
         compose.onNode(app.button(R.string.app_back)).performClick()
 
         row(R.string.app_source_code)
-        app.waitUntil { browser.opened.size == 1 }
-        row(R.string.app_problem)
         app.waitUntil { browser.opened.size == 2 }
-        assertEquals(listOf(BuildConfig.REPOSITORY_URL, BuildConfig.ISSUES_URL), browser.opened)
+        row(R.string.app_problem)
+        app.waitUntil { browser.opened.size == 3 }
+        assertEquals(
+            listOf(BuildConfig.PRIVACY_URL, BuildConfig.REPOSITORY_URL, BuildConfig.ISSUES_URL),
+            browser.opened,
+        )
     }
 
     @Test
