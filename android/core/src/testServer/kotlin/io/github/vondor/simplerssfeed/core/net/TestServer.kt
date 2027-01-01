@@ -123,6 +123,8 @@ class TestServer : Closeable {
                     input.read()
                 } catch (_: IOException) {
                     // Closed as well.
+                } catch (_: OutOfMemoryError) {
+                    // See serve: the same memory, so this thread can be the one that gets none.
                 }
                 hungUp[path]?.countDown()
             }
@@ -131,6 +133,9 @@ class TestServer : Closeable {
             client.getOutputStream().flush()
         } catch (_: IOException) {
             // The other side hung up, which some tests want.
+        } catch (_: OutOfMemoryError) {
+            // On a phone the server shares the app's memory. When endless headers have used it up,
+            // the error can hit this thread instead of the app's, and would end the whole test run.
         } finally {
             client.close()
             open -= client
