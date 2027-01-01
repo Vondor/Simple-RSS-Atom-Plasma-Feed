@@ -4,7 +4,13 @@ The Android version of the RSS Feed Plasmoid: a home screen widget that merges a
 
 **Install:** open the newest release named "Android app … (stable)" on the [release page](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) with your phone, tap the file ending in `.apk` and allow your browser to install apps when Android asks. Updates work the same way; widgets and feeds stay. A version in Google Play is being tested and not public yet. The two cannot update each other.
 
-**Become a tester on Google Play:** join the [testers' group](https://groups.google.com/g/serpentsoftware) with the Google account of your phone, or scan this code. Only the group's managers see who is a member, and you can leave at any time; our [privacy policy](store/PRIVACY.md) says more. The link to the test itself follows here as soon as Google Play has opened it.
+**Become a tester on Google Play**, with the Google account of your phone in all three steps:
+
+1. Join the [testers' group](https://groups.google.com/g/serpentsoftware), or scan the code below.
+2. Open the [test page](https://play.google.com/apps/testing/de.serpentsoftware.simplerssfeed) and agree to become a tester. If it says that the app is not available for your account, step 1 is missing or a few minutes too fresh.
+3. Follow the link to Google Play there and install the app.
+
+Only the group's managers see who is a member, and you can leave at any time; our [privacy policy](store/PRIVACY.md) says more.
 
 <img src="store/testers-qr.svg" alt="QR code: the testers' group" width="160">
 
