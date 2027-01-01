@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <!-- Written by tools/po-to-strings.py. Do not edit: change translate/tlh.po or tools/stays-english.txt. -->
@@ -55,7 +55,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_add_if_nothing">If nothing happens: hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
     <string name="app_add_by_hand">To add a widget, hold an empty spot on the home screen, choose Widgets, then %1$s.</string>
     <string name="app_licence_short">GPL-3.0-or-later, free and open source</string>
-    <string name="app_licence_text">Copyright 2026 Fabian Drywa\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
+    <string name="app_licence_text">Copyright 2026 Fabian Stöhr\nThis app is free software. You may use it, share it and change it under the GNU General Public License, version 3 or any later version. It comes without any warranty. Below are an additional permission for app stores and the full licence.</string>
     <string name="app_privacy">Privacy policy</string>
     <string name="app_privacy_short">No login, no ads, no tracking</string>
     <string name="app_source_code_short">On GitHub</string>
@@ -71,7 +71,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_privacy_phone_title">What stays on the phone</string>
     <string name="app_privacy_phone">Titles, feed addresses, hidden words and the last articles are stored only in the app on this phone. They are left out of Android\'s backup and of the copy to a new phone. Removing a widget deletes what belongs to it, and removing the app deletes everything.</string>
     <string name="app_privacy_contact_title">Who is responsible</string>
-    <string name="app_privacy_contact">Fabian Drywa (SerpentSoftware), Germany. Email: dev@serpentsoftware.de. Write there, too, if you have a question about your data. Your rights and what happens to your email are in the full privacy policy.</string>
+    <string name="app_privacy_contact">Fabian Stöhr (SerpentSoftware), Germany. Email: dev@serpentsoftware.de. Write there, too, if you have a question about your data. Your rights and what happens to your email are in the full privacy policy.</string>
     <string name="app_privacy_full">Full privacy policy</string>
     <string name="app_privacy_links_title">Links</string>
     <string name="app_privacy_links">An article, the source code, the issue page and the full privacy policy open in your browser. From there on, the rules of the browser and of that website apply.</string>

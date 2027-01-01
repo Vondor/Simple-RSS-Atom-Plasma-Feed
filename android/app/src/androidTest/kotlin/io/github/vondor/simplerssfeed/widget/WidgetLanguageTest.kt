@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
+// SPDX-FileCopyrightText: 2026 Fabian Stöhr <dev@serpentsoftware.de>
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package io.github.vondor.simplerssfeed.widget
