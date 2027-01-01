@@ -4,6 +4,10 @@ The Android version of the RSS Feed Plasmoid: a home screen widget that merges a
 
 **Install:** open the newest release named "Android app … (stable)" on the [release page](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) with your phone, tap the file ending in `.apk` and allow your browser to install apps when Android asks. Updates work the same way; widgets and feeds stay. A version in Google Play is being tested and not public yet. The two cannot update each other.
 
+**Become a tester on Google Play:** join the [testers' group](https://groups.google.com/g/serpentsoftware) with the Google account of your phone, or scan this code. Only the group's managers see who is a member, and you can leave at any time; our [privacy policy](store/PRIVACY.md) says more. The link to the test itself follows here as soon as Google Play has opened it.
+
+<img src="store/testers-qr.svg" alt="QR code: the testers' group" width="160">
+
 **Problems and ideas:** [open an issue](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/issues) (public; leave out private feed addresses) or write to dev@serpentsoftware.de. If the widget does not refresh while the phone is locked, allow the app to use the battery without restrictions in the phone's settings.
 
 It does the same as the Plasma widget: search, hidden words, title, refresh interval, several independent widgets. No login, no ads, no tracking, no server. Where Android forces a difference, see [`AGENTS.md`](AGENTS.md), "Differences from the Plasma widget".
