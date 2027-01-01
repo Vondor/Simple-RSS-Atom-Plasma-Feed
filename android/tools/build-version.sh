@@ -1,19 +1,19 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Fabian Drywa <dev@serpentsoftware.de>
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Prints the app's version number, 0.YYMMDD.N, worked out from the same git
-# history and by the same rule as the widget's (ci/build-version.sh, D-025);
-# only the first figure differs. Without git history (a source archive) it
+# Prints the app's version number, 1.YYMMDD.N, worked out from the same git
+# history and by the same rule as the widget's (ci/build-version.sh, D-025).
+# Without git history (a source archive) it
 # comes from version.properties. A shallow clone would count wrong, so it stops.
 #
 # Usage:  sh android/tools/build-version.sh [--code | --properties] [commit]
-#           (nothing)     0.270118.3
-#           --code        27011803, that is MAJOR * 100000000 + YYMMDD * 100 + N
+#           (nothing)     1.270118.3
+#           --code        127011803, that is MAJOR * 100000000 + YYMMDD * 100 + N
 #           --properties  both, as in version.properties
 # Needs:  git, unless this is a source archive.
 
 set -eu
-MAJOR=0 # 1 once the owner declares the first stable version
+MAJOR=1 # 0 until 2026: the betas before the first stable version
 
 cd "$(dirname "$0")/.."
 show=name
