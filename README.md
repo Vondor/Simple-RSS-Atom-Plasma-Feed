@@ -15,6 +15,18 @@ desktop or panel.
 | **KDE Plasma 6** (widget) | [KDE Store](https://store.kde.org/p/2363221/) or [latest release](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases/latest) | [releases named "Plasma widget … (beta)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) |
 | **Android 9 and newer** (app) | the `.apk` of the newest [release named "Android app … (stable)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases?q=%22Android+app%22) | [releases named "Android app … (beta)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases?q=%22Android+app%22) |
 
+### Test the Android app on Google Play
+
+Use the Google account of your phone in all three steps:
+
+1. Join the [testers' group](https://groups.google.com/g/serpentsoftware), or scan this code with your phone:
+
+   <img src="android/store/testers-qr.svg" alt="QR code: the testers' group" width="160">
+2. Open the [test page](https://play.google.com/apps/testing/de.serpentsoftware.simplerssfeed) and agree to become a tester. If it says that the app is not available for your account, step 1 is missing or a few minutes too fresh.
+3. Follow the link to Google Play there and install the app.
+
+Only the group's managers see who is a member, and you can leave at any time.
+
 The rest of this page is about the widget. The app has [its own page](android/README.md), which also says how to install it.
 
 ## Features
