@@ -85,6 +85,6 @@ So the widget uses `RemoteViewsService` up to Android 14. From Android 15 on it 
 
 ## Versions
 
-`0.YYMMDD.N` until the owner declares the first stable version, from git like the widget's (D-025). App tags start with `android-v`, so they never start the widget's release (`v*`).
+`1.YYMMDD.N`, from git like the widget's (D-025). The betas of 2026 were `0.YYMMDD.N`; the owner decided on 1 January 2027 that the app, a copy of the long used widget, goes to 1 with its first stable version. The version code grows with the first figure, so Android and Google Play take every `1.` as newer. App tags start with `android-v`, so they never start the widget's release (`v*`).
 
 Releases of app and widget come from one workflow, `.github/workflows/release.yml`, which the owner starts by hand and which asks for the product and for beta or stable (rules in `ci/release.py`, D-033). An app beta is built, waits for the owner's approval, is signed, sent to Google Play's internal test (`tools/play-upload.py`) and published on GitHub; "stable" only renames the beta. **An agent never starts this workflow and never approves the environment `android-release`.** A run's files are public, so the APK is there unsigned only; the signed bundle is for Google Play and no phone installs it. The "latest release" always stays the widget's. Steps and key: [`RELEASE.md`](RELEASE.md).

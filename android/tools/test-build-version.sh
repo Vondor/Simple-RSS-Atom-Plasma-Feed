@@ -28,7 +28,7 @@ file 0.270118.3 27011803
 expect "file: name" 0.270118.3 sh "${script}"
 expect "file: code" 27011803 sh "${script}" --code
 file 1.270118.0 127011800
-expect "file: code after the first stable version" 127011800 sh "${script}" --code
+expect "file: version 1 is newer than every 0." 127011800 sh "${script}" --code
 file 0.270118.3 27011804
 expect "file: name and code disagree" stopped sh "${script}"
 file 0.270118.100 27011900
@@ -43,9 +43,9 @@ commit() { GIT_COMMITTER_DATE="$1" git commit -q --allow-empty -m test; }
 commit "2027-01-17T12:00:00Z"
 commit "2027-01-18T00:30:00Z"
 commit "2027-01-19T01:00:00+0200"
-expect "git: second build of the day, in UTC" 0.270118.1 sh "${script}"
-expect "git: code" 27011801 sh "${script}" --code
-expect "git: an earlier commit" 0.270117.0 sh "${script}" HEAD~2
+expect "git: second build of the day, in UTC" 1.270118.1 sh "${script}"
+expect "git: code" 127011801 sh "${script}" --code
+expect "git: an earlier commit" 1.270117.0 sh "${script}" HEAD~2
 expect "git: no such commit" stopped sh "${script}" nothing
 
 # The archive lies outside, because git would find the repository around it.
@@ -54,7 +54,7 @@ trap 'rm -rf "${work}" "${unpacked}"' EXIT
 before=$(git status --porcelain)
 sh android/tools/source-archive.sh "${unpacked}/feeds-source.tar.gz"
 tar -xzf "${unpacked}/feeds-source.tar.gz" -C "${unpacked}"
-expect "source of a release: number without git" 27011801 sh "${unpacked}/feeds-source/${script}" --code
+expect "source of a release: number without git" 127011801 sh "${unpacked}/feeds-source/${script}" --code
 expect "source of a release: the repository stays as it was" "${before}" git status --porcelain
 git clone -q --depth 1 "file://${work}" shallow
 expect "shallow clone" stopped sh "shallow/${script}"

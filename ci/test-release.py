@@ -193,8 +193,8 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(4, len(found))
         self.assertIn("- For the desktop (#3)", found["v1.270118.2"]["body"])
         self.assertNotIn("phone (#", found["v1.270118.2"]["body"])
-        self.assertIn("- For the phone (#4)", found["android-v0.270118.3"]["body"])
-        self.assertNotIn("desktop", found["android-v0.270118.3"]["body"])
+        self.assertIn("- For the phone (#4)", found["android-v1.270118.3"]["body"])
+        self.assertNotIn("desktop", found["android-v1.270118.3"]["body"])
 
     def test_stable_keeps_tag_files_and_text(self):
         self.beta("widget")
@@ -229,7 +229,7 @@ class ReleaseTest(unittest.TestCase):
         self.beta("widget")
         self.beta("app")
         found = self.releases()
-        self.assertIn(f"https://github.com/{REPO}/releases/latest", found["android-v0.270118.1"]["body"])
+        self.assertIn(f"https://github.com/{REPO}/releases/latest", found["android-v1.270118.1"]["body"])
         self.assertNotIn("Android", found["v1.270118.1"]["body"])
 
     def test_a_release_from_before_these_rules_counts_as_stable(self):
