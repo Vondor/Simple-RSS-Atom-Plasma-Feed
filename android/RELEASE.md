@@ -70,6 +70,8 @@ Each beta goes to the **internal test**: up to 100 people whom you name, no wait
 4. `gh secret set PLAY_SERVICE_ACCOUNT_JSON --env android-release -R Vondor/Simple-RSS-Atom-Plasma-Feed < <the JSON file>`, then delete the file.
 5. **Testing → Internal testing → Testers**: choose your list, save, and open the link shown there on the phone.
 
+**The closed test** is for people from outside; they join the [testers' group](https://groups.google.com/g/serpentsoftware) by themselves. The workflow sends nothing there. When you like a version in the internal test, open its release in the Play Console and choose **Promote release → Closed testing**. Set up once under **Testing → Closed testing → Testers**: the group's address, dev@serpentsoftware.de for feedback. The group must let anyone join and show its members only to its managers, as `store/PRIVACY.md` says. Whoever is in the internal test has to leave it before the closed one works for them.
+
 If the upload fails, repair what the run names and choose "Re-run failed jobs" (see below). If that never helps, there is a way by hand: the run has the file `simple-rss-feed-google-play` under "Artifacts", at the bottom of its page, for 90 days. Unpack it and upload the `.aab` under **Internal testing → Create new release**. A note that the version number is very high is harmless.
 
 An upload also sends other changes of this app that wait in the Play Console, so leave nothing half-finished there. If Google is just reviewing something, the run stops and changes nothing.
