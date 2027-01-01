@@ -13,9 +13,9 @@ desktop or panel.
 | For | Stable | Beta |
 |---|---|---|
 | **KDE Plasma 6** (widget) | [KDE Store](https://store.kde.org/p/2363221/) or [latest release](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases/latest) | [releases named "Plasma widget … (beta)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) |
-| **Android** (app) | not yet | not yet; it will be among the [releases](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases) as "Android app …" |
+| **Android 9 and newer** (app) | the `.apk` of the newest [release named "Android app … (stable)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases?q=%22Android+app%22) | [releases named "Android app … (beta)"](https://github.com/Vondor/Simple-RSS-Atom-Plasma-Feed/releases?q=%22Android+app%22) |
 
-The rest of this page is about the widget. The app has [its own page](android/README.md).
+The rest of this page is about the widget. The app has [its own page](android/README.md), which also says how to install it.
 
 ## Features
 
