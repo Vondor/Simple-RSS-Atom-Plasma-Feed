@@ -201,7 +201,7 @@ contributor, human or AI, are in [AGENTS.md](AGENTS.md), and its decisions in
 
 ## Credits
 
-Made by Fabian Drywa ([dev@serpentsoftware.de](mailto:dev@serpentsoftware.de)).
+Made by Fabian Stöhr ([dev@serpentsoftware.de](mailto:dev@serpentsoftware.de)).
 The code was created with the help of Gemini AI and refined with Claude AI;
 the design and the German translation are by a human. The Klingon and Quenya
 translations are made by AI until a speaker reviews them.
@@ -218,7 +218,7 @@ the [KDE Store page](https://store.kde.org/p/2363221).
 
 ## License
 
-Copyright © 2026 Fabian Drywa
+Copyright © 2026 Fabian Stöhr
 
 This program is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free Software

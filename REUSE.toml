@@ -18,13 +18,13 @@ path = [
     "translate/template.pot",
     "translate/metadata-strings.h",
 ]
-SPDX-FileCopyrightText = "2026 Fabian Drywa <dev@serpentsoftware.de>"
+SPDX-FileCopyrightText = "2026 Fabian Stöhr <dev@serpentsoftware.de>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # Docs and configuration, under the code's licence (docs/DECISIONS.md, D-010).
 [[annotations]]
 path = ["**.md", ".github/**", ".gitignore", "REUSE.toml", "docs/*.md"]
-SPDX-FileCopyrightText = "2026 Fabian Drywa <dev@serpentsoftware.de>"
+SPDX-FileCopyrightText = "2026 Fabian Stöhr <dev@serpentsoftware.de>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # The publisher's logo (SerpentSoftware, the maintainer's publisher name). It
